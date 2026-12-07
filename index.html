@@ -593,9 +593,7 @@
       const provider = getAiProvider(), apiKey = getApiKey();
       if (!apiKey) throw new Error("أدخل مفتاح الـ API في ⚙️ Config أولاً.");
 
-      // الاستدعاء المباشر لنماذج Gemini الرسمية المستقرة دون خطأ models/gemini-2.5-flash
-      // الاستدعاء المباشر لنماذج Gemini الرسمية (v1 و v1beta) دون أخطاء
-      // دعم مفاتيح جوجل بنظامها الجديد AQ... والقديم AIzaSy...
+      // 1. دعم Google Gemini (سواء مفاتيح AIzaSy... أو OAuth AQ...)
       if (provider === "gemini" || apiKey.startsWith("AQ.") || apiKey.startsWith("AIza")) {
         const isOAuth = apiKey.startsWith("AQ.");
         const models = ["gemini-1.5-flash", "gemini-2.5-flash", "gemini-1.5-pro"];
@@ -603,7 +601,6 @@
 
         for (const m of models) {
           try {
-            // إذا كان المفتاح AQ... نرسله عبر Authorization Header حصراً
             const url = isOAuth
               ? `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent`
               : `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -627,7 +624,9 @@
 
             const data = await res.json();
             if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              return JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+              let txt = data.candidates[0].content.parts[0].text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+              const match = txt.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+              return JSON.parse(match ? match[1] : txt);
             }
             lastErr = data?.error?.message || `HTTP ${res.status}`;
           } catch (e) { lastErr = e.message; }
@@ -635,21 +634,70 @@
         throw new Error(lastErr);
       }
 
-      // المزودات الأخرى (DeepSeek / OpenAI)
-      const endpoint = provider === "deepseek" ? "https://api.deepseek.com/v1/chat/completions" : "https://api.openai.com/v1/chat/completions";
-      const model = provider === "deepseek" ? "deepseek-chat" : "gpt-4o-mini";
-      const res = await fetch(endpoint, {
+      // 2. دعم Anthropic (Claude)
+      if (provider === "anthropic") {
+        const res = await fetch("https://api.anthropic.com/v1/messages", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-api-key": apiKey,
+            "anthropic-version": "2023-06-01",
+            "anthropic-dangerous-direct-browser-access": "true"
+          },
+          body: JSON.stringify({
+            model: "claude-3-5-sonnet-20241022",
+            system: `4 langues obligatoires: ar, fr, en, es. Réponds uniquement en JSON.\n${sys}`,
+            messages: [{ role: "user", content: prompt }],
+            max_tokens: 2048
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data?.error?.message || `Erreur ${res.status}`);
+        let txt = data.content[0].text.trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+        const m = txt.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+        return JSON.parse(m ? m[1] : txt);
+      }
+
+      // 3. دعم كافة المزودين المجانيين والمدفوعين المتوافقين مع معيار OpenAI
+      const providerConfigs = {
+        openrouter: { url: "https://openrouter.ai/api/v1/chat/completions", model: "meta-llama/llama-3.3-70b-instruct:free" },
+        groq:       { url: "https://api.groq.com/openai/v1/chat/completions", model: "llama-3.3-70b-versatile" },
+        mistral:    { url: "https://api.mistral.ai/v1/chat/completions", model: "mistral-small-latest" },
+        nvidia:     { url: "https://integrate.api.nvidia.com/v1/chat/completions", model: "meta/llama-3.1-70b-instruct" },
+        github:     { url: "https://models.inference.ai.azure.com/chat/completions", model: "gpt-4o-mini" },
+        cerebras:   { url: "https://api.cerebras.ai/v1/chat/completions", model: "llama3.1-8b" },
+        deepseek:   { url: "https://api.deepseek.com/v1/chat/completions", model: "deepseek-chat" },
+        openai:     { url: "https://api.openai.com/v1/chat/completions", model: "gpt-4o-mini" }
+      };
+
+      const cfg = providerConfigs[provider];
+      if (!cfg) throw new Error("مزود غير مدعوم.");
+
+      const payload = {
+        model: cfg.model,
+        messages: [
+          { role: "system", content: `Tu es un expert en langue allemande. Réponds UNIQUEMENT en JSON valide (aucun texte avant ou après). 4 langues obligatoires: ar, fr, en, es.\n${sys}` },
+          { role: "user", content: prompt }
+        ],
+        temperature: 0.65
+      };
+
+      if (["openai", "deepseek", "groq", "mistral"].includes(provider)) {
+        payload.response_format = { type: "json_object" };
+      }
+
+      const res = await fetch(cfg.url, {
         method: "POST",
         headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model,
-          messages: [{ role: "system", content: `4 langues obligatoires: ar, fr, en, es.\n${sys}` }, { role: "user", content: prompt }],
-          response_format: { type: "json_object" }
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || "Erreur de connexion.");
-      return JSON.parse(data.choices[0].message.content.trim());
+      if (!res.ok) throw new Error(data?.error?.message || `Erreur ${res.status}`);
+
+      let rawText = data.choices?.[0]?.message?.content || "";
+      rawText = rawText.trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      const jsonMatch = rawText.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+      return JSON.parse(jsonMatch ? jsonMatch[1] : rawText);
     }
 
     async function testConnection() {
