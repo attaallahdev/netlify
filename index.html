@@ -588,18 +588,31 @@
       if (!apiKey) throw new Error("أدخل مفتاح الـ API في ⚙️ Config أولاً.");
 
       // الاستدعاء المباشر لنماذج Gemini الرسمية المستقرة دون خطأ models/gemini-2.5-flash
+      // الاستدعاء المباشر لنماذج Gemini الرسمية (v1 و v1beta) دون أخطاء
       if (provider === "gemini" || apiKey.startsWith("AIzaSy")) {
-        const models = ["gemini-1.5-flash", "gemini-1.5-flash-latest"];
+        // تجربة الإصدار المستقر v1 أولاً ثم v1beta مع النماذج الصحيحة
+        const targets = [
+          { ver: "v1", m: "gemini-1.5-flash" },
+          { ver: "v1beta", m: "gemini-1.5-flash" },
+          { ver: "v1", m: "gemini-1.5-pro" },
+          { ver: "v1beta", m: "gemini-2.0-flash" }
+        ];
         let lastErr = "";
-        for (const m of models) {
+        for (const t of targets) {
           try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const url = `https://generativelanguage.googleapis.com/${t.ver}/models/${t.m}:generateContent?key=${encodeURIComponent(apiKey)}`;
             const payload = {
               contents: [{ role: "user", parts: [{ text: prompt }] }],
-              systemInstruction: { parts: [{ text: `Strict 4 langues: ar, fr, en, es. Pas de russe.\n${sys}` }] },
               generationConfig: { responseMimeType: "application/json", temperature: 0.65 }
             };
-            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            if (t.ver === "v1beta") {
+              payload.systemInstruction = { parts: [{ text: `Strict 4 langues: ar, fr, en, es. Pas de russe.\n${sys}` }] };
+            }
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload)
+            });
             const data = await res.json();
             if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
               return JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
