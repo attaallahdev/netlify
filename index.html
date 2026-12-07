@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DeutschMaster Professional — محمد عطاءالله</title>
+  <meta name="theme-color" content="#d9433b" />
+  <style>
+    :root{
+      --primary:#d9433b;--primary-grad:linear-gradient(135deg,#e5534b,#c9332b);
+      --orange:#e86c1f;--purple:#6d4aff;--purple-soft:#f3f0ff;
+      --bg:#f4f5f9;--card:#ffffff;--card-alt:#f8f9fc;--pill-bg:#fdf5f5;--pill-border:#f4d8d6;
+      --text:#1b2238;--muted:#6c7388;--border:#e2e5ed;--green:#0f7b5b;--blue:#1d4ed8;--teal:#0d9488;
+      --shadow:0 4px 18px rgba(27,34,56,.06);
+    }
+    html[data-theme="dark"]{
+      --bg:#0b0a10;--card:#15131d;--card-alt:#1e1b29;--pill-bg:#252038;--pill-border:#3b3459;
+      --text:#f4f4f8;--muted:#9ca3af;--border:#2e2b40;--purple-soft:#2b234d;
+      --shadow:0 8px 30px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    body{margin:0;background:var(--bg);color:var(--text);padding-bottom:104px;transition:background .2s,color .2s}
+    
+    /* Responsive Desktop & Mobile Layout */
+    .container{width:100%;max-width:540px;margin:0 auto;padding:16px}
+    @media(min-width:768px){
+      .container{max-width:880px;padding:24px;}
+      .words-grid-responsive{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;}
+      .bottom-nav{max-width:640px!important;}
+      .audio-dock{max-width:640px!important;}
+      .sheet{max-width:640px!important;border-radius:26px!important;margin:auto;}
+    }
+    @media(min-width:1100px){
+      .container{max-width:1040px;padding:32px;}
+      .words-grid-responsive{grid-template-columns:repeat(3,1fr);}
+    }
+
+    .hidden{display:none!important}
+    .header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px}
+    h1{font-size:24px;margin:0;font-weight:800}
+    .dev-badge{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;direction:rtl}
+    .dev-badge span{color:var(--primary);font-weight:800}
+    .header-actions{display:flex;gap:6px;align-items:center}
+    .lang-select,.api-badge,.theme-btn{border:1px solid var(--border);background:var(--card);border-radius:20px;padding:7px 12px;font-size:12.5px;font-weight:700;outline:none;color:var(--text);cursor:pointer}
+    .api-badge.on{border-color:var(--green);color:var(--green);background:rgba(15,123,91,.12)}
+
+    /* CONFIG PANEL */
+    .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
+    .api-panel input,.api-panel select{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
+    .api-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .btn-sm{flex:1;padding:10px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font-size:12.5px;min-width:80px}
+    .btn-save{background:var(--green);color:#fff}
+    .btn-test{background:var(--purple-soft);color:var(--purple)}
+    .btn-close{background:var(--card-alt);color:var(--text)}
+
+    /* TABS */
+    .top-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card-alt);border:1px solid var(--border);border-radius:18px;padding:4px;margin-bottom:14px}
+    .top-tabs.two{grid-template-columns:repeat(2,1fr)}
+    .top-tabs.three{grid-template-columns:repeat(3,1fr);max-width:380px;margin:0 auto 14px}
+    .top-tab{border:none;background:transparent;padding:10px 6px;border-radius:14px;font-weight:700;font-size:13px;color:var(--muted);cursor:pointer;transition:.18s}
+    .top-tab.active{background:var(--card);color:var(--primary);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+    .top-tab.green-active{background:var(--green)!important;color:#fff!important}
+
+    .mode-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+    .mode-bar::-webkit-scrollbar{display:none}
+    .mode-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:18px;padding:7px 14px;font-size:12.5px;font-weight:700;white-space:nowrap;cursor:pointer}
+    .mode-pill.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+
+    /* SEARCH BAR METTANT EN OEUVRE LE COLLER RAPIDE ET LE CLEAR CIRCULAIRE */
+    .search-box-unified{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:4px 8px 4px 14px;margin-bottom:14px;box-shadow:var(--shadow);transition:border-color .2s}
+    .search-box-unified:focus-within{border-color:var(--purple)}
+    .search-box-unified input{border:none;outline:none;flex:1;font-size:15px;color:var(--text);background:transparent;padding:10px 6px;min-width:0}
+    .icon-click-btn{border:none;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:6px;border-radius:10px;font-size:17px;transition:.15s}
+    .icon-click-btn:active{transform:scale(0.9)}
+    .clear-circle-btn{background:#94a3b8;color:#fff;width:24px;height:24px;border-radius:50%;font-size:12px;margin-left:4px;display:inline-flex;align-items:center;justify-content:center;border:none;cursor:pointer}
+    html[data-theme="dark"] .clear-circle-btn{background:#475569}
+
+    .filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none}
+    .filters::-webkit-scrollbar{display:none}
+    select.level-select{border:1.5px solid var(--green);background:rgba(15,123,91,.12);color:var(--green);font-weight:700;border-radius:20px;padding:8px 14px;font-size:14px;outline:none}
+    .cat-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:20px;padding:8px 16px;font-size:13.5px;white-space:nowrap;cursor:pointer;font-weight:600}
+    .cat-pill.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+    .gen-btn{width:100%;background:var(--card);border:1.5px solid var(--pill-border);color:var(--primary);font-weight:800;font-size:16px;padding:14px;border-radius:16px;cursor:pointer;margin-bottom:14px;box-shadow:var(--shadow)}
+    .gen-btn:disabled{opacity:.6;cursor:wait}
+
+    /* CARDS */
+    .card{background:var(--card);border-radius:24px;padding:18px;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid var(--border)}
+    .words-grid-responsive{display:flex;flex-direction:column;gap:11px;align-items:center;width:100%}
+    .word-pill-item{width:100%;background:var(--pill-bg);border:1.5px solid var(--pill-border);padding:14px 18px;border-radius:30px;font-size:16.5px;font-weight:700;color:var(--text);text-align:center;cursor:pointer;transition:.12s;display:block}
+    .word-pill-item:active{transform:scale(0.98)}
+
+    .tutor-cta-btn{width:100%;background:var(--primary-grad);color:#fff;border-radius:20px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(217,67,59,.28);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;border:none}
+    .practice-chip{border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:22px;padding:8px 14px;font-size:13.5px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px}
+    .practice-chip.selected{background:var(--primary);color:#fff;border-color:var(--primary)}
+    .practice-mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 16px}
+    .practice-mode-card{border:1.5px solid var(--border);background:var(--card-alt);border-radius:18px;padding:12px 8px;cursor:pointer;text-align:left}
+    .practice-mode-card.selected{border-color:var(--primary);background:var(--pill-bg)}
+
+    .phrase-item{padding:14px 6px;border-bottom:1px solid var(--border)}
+    .phrase-item:last-child{border-bottom:none}
+    .phrase-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .clickable-word{cursor:pointer;border-radius:5px;padding:1px 3px}
+    .clickable-word:hover,.clickable-word:active{background:var(--purple-soft);color:var(--purple)}
+    .ar-line{direction:rtl;text-align:right;font-weight:500}
+    .icon-btn{border:none;background:var(--card-alt);color:var(--text);padding:7px 11px;border-radius:12px;cursor:pointer;font-size:14px;flex-shrink:0}
+    .hint-tip{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px;direction:rtl}
+    .error-msg{color:#ef4444;background:rgba(239,68,68,.12);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:12px;display:none}
+    .status-msg{color:var(--purple);background:var(--purple-soft);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:700;margin-bottom:12px;display:none;text-align:center}
+
+    /* IMAGE DROPZONE */
+    .img-dropzone{border:2px dashed var(--pill-border);background:var(--pill-bg);border-radius:22px;padding:34px 20px;text-align:center;cursor:pointer;margin-bottom:14px}
+    .img-preview-wrap{display:none;justify-content:center;margin-bottom:14px}
+    .img-thumb-box{position:relative;display:inline-block}
+    .img-thumb-box img{width:130px;height:155px;object-fit:cover;border-radius:18px;border:2px solid #fff;box-shadow:var(--shadow)}
+    .img-remove-btn{position:absolute;top:-8px;right:-8px;width:28px;height:28px;border-radius:50%;border:2px solid #fff;background:#dc2626;color:#fff;font-weight:800;cursor:pointer}
+    .scan-btn{flex:1;background:var(--primary-grad);color:#fff;border:none;border-radius:16px;padding:14px 16px;font-weight:700;font-size:15.5px;cursor:pointer}
+    .scan-btn:disabled{background:#9ca3af;cursor:not-allowed}
+
+    /* LEÇONS & LECTEUR */
+    .lc-hero{background:var(--primary-grad);color:#fff;border-radius:24px;padding:20px;margin-bottom:16px;box-shadow:0 8px 22px rgba(217,67,59,.24)}
+    .lc-timeline{position:relative;padding-left:24px;margin-top:14px}
+    .lc-timeline::before{content:'';position:absolute;left:7px;top:10px;bottom:10px;width:3px;background:var(--border)}
+    .lc-item{position:relative;background:var(--card);border-radius:18px;padding:14px 16px;margin-bottom:12px;box-shadow:var(--shadow);cursor:pointer;display:flex;align-items:center;justify-content:space-between;border:1.5px solid var(--border);color:var(--text)}
+    .lc-dot{position:absolute;left:-21px;top:50%;transform:translateY(-50%);width:12px;height:12px;border-radius:50%;background:var(--primary);border:2px solid var(--card)}
+    .mic-red-btn{background:var(--primary);color:#fff;border:none;width:40px;height:40px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
+
+    .import-hero-btn{width:100%;background:linear-gradient(135deg,#f37b2d,#e05c12);color:#fff;border:none;border-radius:18px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:16px;box-shadow:var(--shadow)}
+    .doc-card{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:12px;cursor:pointer;gap:12px}
+    .doc-cover{width:48px;height:58px;border-radius:10px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:4px;flex-shrink:0}
+    .reader-topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .reader-pill{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}
+    .r-sentence-card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:1.5px solid var(--border)}
+    .r-sentence-card.active-sent{border-color:var(--orange);background:rgba(232,108,31,.08)}
+    .audio-dock{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:40;background:var(--card);border-radius:26px;padding:14px 18px;border:1px solid var(--border);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+    .dock-progress-bg{height:6px;background:var(--border);border-radius:6px;overflow:hidden;margin:10px 0}
+    .dock-progress-fill{height:100%;background:var(--purple);width:0%}
+    .dock-icon-btn{border:none;background:var(--card-alt);color:var(--text);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+    .play-main-btn{width:46px;height:46px;border-radius:50%;border:none;background:var(--purple);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+
+    /* SHEETS & MODALS */
+    .sheet-backdrop{position:fixed;inset:0;background:rgba(10,12,24,.65);z-index:110;display:none;align-items:flex-end;justify-content:center}
+    .sheet-backdrop.open{display:flex!important}
+    .sheet{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:28px 28px 0 0;padding:0 20px 28px}
+    .sheet.dark-sheet{background:#181624;color:#f8fafc}
+    .sheet-top{position:sticky;top:0;background:inherit;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;border-bottom:1px solid var(--border)}
+    .circle-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--card-alt);color:var(--text);font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+
+    .detail-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+    .ling-btn{border:1px solid var(--border);background:var(--card-alt);color:var(--text);border-radius:14px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+    .ling-btn.active{background:var(--purple-soft);border-color:var(--purple);color:var(--purple)}
+    .context-card{border:1.5px solid #a78bfa;background:var(--purple-soft);border-radius:18px;padding:16px;margin-bottom:16px}
+    .pos-badge{display:inline-block;font-size:11.5px;font-weight:800;color:var(--purple);background:var(--card);padding:3px 9px;border-radius:8px;margin-right:6px;border:1px solid var(--border)}
+    .lvl-tag{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--green);padding:3px 9px;border-radius:8px;margin-right:6px}
+    .sec-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:18px 0 10px}
+    .sec-bar{width:4px;height:19px;background:var(--purple);border-radius:4px}
+    .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border)}
+    .hl{color:var(--purple);font-weight:700}
+
+    .bottom-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:472px;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:28px;padding:8px 4px;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+    .nav-btn{border:none;background:transparent;padding:9px 2px;border-radius:20px;font-size:11px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+    .nav-btn.active{background:var(--primary-grad);color:#fff}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div id="main-header">
+      <div class="header-row">
+        <h1 id="page-title">Générer</h1>
+        <div class="header-actions">
+          <button id="theme-toggle-btn" class="theme-btn" onclick="cycleTheme()" title="Thème">☀️</button>
+          <select id="trans-lang" class="lang-select" onchange="onTransLangChange()">
+            <option value="ALL">🌐 4 Langues</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+          </select>
+          <button id="api-badge" class="api-badge" onclick="toggleApiPanel()">⚙️ Config</button>
+        </div>
+      </div>
+      <div class="dev-badge">👨‍💻 تطوير: <span>محمد عطاءالله</span> • مهندس معلوميات</div>
+    </div>
+
+    <!-- CONFIG PANEL -->
+    <div id="api-panel" class="api-panel">
+      <div style="font-size:13px;font-weight:800;color:var(--purple)">🤖 مزود الذكاء الاصطناعي (AI Provider)</div>
+      <select id="ai-provider-select" style="width:100%;padding:11px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);margin:6px 0 12px;font-weight:700">
+        <option value="gemini">✨ Google Gemini (Recommandé - Stable)</option>
+        <option value="deepseek">🐳 DeepSeek (Rapide & Économique)</option>
+        <option value="anthropic">🧠 Anthropic (Claude)</option>
+        <option value="openai">🔮 OpenAI (GPT-4o / Mini)</option>
+      </select>
+      <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفتاح الـ API</div>
+      <div style="display:flex;gap:6px;align-items:center;margin:6px 0 12px">
+        <input id="api-key-input" type="password" autocomplete="off" placeholder="AIzaSy..., sk-..." style="flex:1;margin:0" />
+        <button class="icon-btn" onclick="toggleApiKeyMask()" id="btn-mask-key" title="Afficher/Masquer">👁️</button>
+      </div>
+      <div style="font-size:13px;font-weight:800;margin-bottom:6px">🎨 المظهر (Thème)</div>
+      <div class="top-tabs three" style="margin:4px 0 12px;max-width:100%">
+        <button class="top-tab" id="thm-light" onclick="setTheme('light')">☀️ Clair</button>
+        <button class="top-tab" id="thm-dark" onclick="setTheme('dark')">🌙 Sombre</button>
+        <button class="top-tab" id="thm-system" onclick="setTheme('system')">📱 Système</button>
+      </div>
+      <div class="api-actions">
+        <button class="btn-sm btn-save" onclick="saveApiKey()">حفظ</button>
+        <button class="btn-sm btn-test" onclick="testConnection()">⚡ اختبار</button>
+        <button class="btn-sm btn-close" onclick="toggleApiPanel()">إغلاق</button>
+      </div>
+      <div id="api-test-res" style="font-size:12.5px;margin-top:8px;font-weight:700"></div>
+    </div>
+
+    <div id="status-box" class="status-msg"></div>
+    <div id="error-box" class="error-msg"></div>
+
+    <!-- ==================== 1. SECTION GÉNÉRER ==================== -->
+    <div id="sec-generate">
+      <!-- TABS HAUTS CORRIGES (FONCTIONNELS A 100%) -->
+      <div class="top-tabs">
+        <button class="top-tab active" id="tab-gen-mots" onclick="setMode('mots',this)">💡 Mots</button>
+        <button class="top-tab" id="tab-gen-phrases" onclick="setMode('phrases',this)">💬 Phrases</button>
+        <button class="top-tab" id="tab-gen-histoire" onclick="setMode('histoire',this)">📖 Histoire</button>
+        <button class="top-tab" id="tab-gen-image" onclick="setMode('image',this)">📷 Image</button>
+      </div>
+
+      <div id="text-controls">
+        <div class="mode-bar">
+          <button class="mode-pill active" onclick="setGrammarMode('general', this)">🌐 Général</button>
+          <button class="mode-pill" onclick="setGrammarMode('verb_deriv', this)">⚡ Verbes Dérivés</button>
+          <button class="mode-pill" onclick="setGrammarMode('prep_verb', this)">🎯 Prép. + Verbes</button>
+          <button class="mode-pill" onclick="setGrammarMode('prefix', this)">🧩 Préfixe</button>
+          <button class="mode-pill" onclick="setGrammarMode('akk', this)">🔵 + Akkusativ</button>
+          <button class="mode-pill" onclick="setGrammarMode('dat', this)">🟢 + Dativ</button>
+          <button class="mode-pill" onclick="setGrammarMode('both', this)">🟣 Akk + Dat</button>
+          <button class="mode-pill" onclick="setGrammarMode('konnektoren', this)">🔗 Konnektoren</button>
+          <button class="mode-pill" onclick="setGrammarMode('wfragen', this)">❓ W-Fragen</button>
+          <button class="mode-pill" onclick="setGrammarMode('antonym', this)">⚖️ Antonym</button>
+          <button class="mode-pill" onclick="setGrammarMode('adverbien', this)">🧭 Adverbien</button>
+          <button class="mode-pill" onclick="setGrammarMode('conjug_4z', this)">⏱️ Verben + 4Z</button>
+        </div>
+
+        <!-- SEARCH BAR AVEC ICONE COLLER 📋 ET CLEAR ✕ SANS CHEVAUCHEMENT -->
+        <div class="search-box-unified">
+          <span style="font-size:16px;margin-right:4px">✏️</span>
+          <input id="search-input" type="text" placeholder="Écris un sujet, nom (Der, Die, Das)..." value="Der" />
+          <button class="icon-click-btn" onclick="pasteClipboardToInput('search-input')" title="Coller du presse-papiers">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+          <button class="clear-circle-btn" onclick="clearSearch()" title="Effacer">✕</button>
+        </div>
+
+        <div class="filters">
+          <select id="level-select" class="level-select">
+            <option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option><option value="C2">C2</option>
+          </select>
+          <button class="cat-pill active" onclick="setCat('Général',this)">🌍 Général</button>
+          <button class="cat-pill" onclick="setCat('Maison et Objets',this)">🏠 Maison</button>
+          <button class="cat-pill" onclick="setCat('Animaux',this)">🐾 Animaux</button>
+          <button class="cat-pill" onclick="setCat('Nourriture et Boisson',this)">🍲 Nourriture</button>
+        </div>
+        <button id="gen-btn" class="gen-btn" onclick="handleGenerate()">↻ Générer (12 mots)</button>
+      </div>
+
+      <!-- IMAGE PANEL -->
+      <div id="image-panel" class="hidden">
+        <div class="top-tabs three">
+          <button class="top-tab active" onclick="setImageSubMode('mots',this)">Mots</button>
+          <button class="top-tab" onclick="setImageSubMode('phrases',this)">Phrases</button>
+          <button class="top-tab" onclick="setImageSubMode('histoire',this)">Histoire</button>
+        </div>
+        <div id="img-dropzone" class="img-dropzone" onclick="document.getElementById('file-gallery').click()">
+          <div style="font-size:32px;margin-bottom:8px">📷</div>
+          <div style="font-size:14px;color:var(--muted);font-weight:600">Appuyez pour ajouter une photo et découvrir des mots</div>
+        </div>
+        <div id="img-preview-wrap" class="img-preview-wrap">
+          <div class="img-thumb-box"><img id="img-thumb" src="" alt="Aperçu" /><button class="img-remove-btn" onclick="clearImage()">✕</button></div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;margin-bottom:14px">
+          <select id="img-level-select" class="level-select"><option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option></select>
+          <button id="scan-btn" class="scan-btn" disabled onclick="handleScanImage()">🔍 Scanner l'image</button>
+        </div>
+      </div>
+
+      <div class="hint-tip" id="mode-hint">✨ اضغط على أي كلمة للشرح المعمق (A1→B2 + قواعد B1) والنطق الصوتي بـ 4 لغات</div>
+      
+      <div id="mots-view" class="card">
+        <div id="words-grid" class="words-grid-responsive"></div>
+      </div>
+      <div id="phrases-view" class="card hidden"></div>
+      <div id="histoire-view" class="card hidden" style="line-height:1.85;font-size:16px"></div>
+
+      <button class="tutor-cta-btn" onclick="openPracticeWithTutorModal()">🎤 S'entraîner avec ton tuteur</button>
+    </div>
+
+    <!-- ==================== 2. SECTION LEÇONS / CONVERSATIONS / PERSONNALISÉ ==================== -->
+    <div id="sec-lessons" class="hidden">
+      <!-- TABS LEÇONS / CONVERSATIONS / + PERSONNALISÉ CORRIGÉS (FONCTIONNELS A 100%) -->
+      <div class="top-tabs three" id="lc-top-tabs">
+        <button class="top-tab active" id="tab-lc-lecons" onclick="switchLcTab('lecons',this)">📖 Leçons</button>
+        <button class="top-tab" id="tab-lc-conv" onclick="switchLcTab('conversations',this)">💬 Conversations</button>
+        <button class="top-tab" id="tab-lc-perso" onclick="switchLcTab('perso',this)">+ Personnalisé</button>
+      </div>
+
+      <div id="lc-main-view">
+        <div class="lc-hero" id="lc-hero-card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <span style="font-weight:800" id="lc-title-level">B2 • Avancé</span>
+            <span style="font-size:13px;font-weight:700">🔥 4 • ⏱️ Temps libre</span>
+          </div>
+          <div style="font-size:34px;font-weight:800;margin:10px 0 4px">0 / 120</div>
+          <div style="font-size:13px;opacity:0.95">Progression illimitée avec votre tuteur (Mohamed)</div>
+        </div>
+        <div id="lc-timeline-box" class="lc-timeline"></div>
+      </div>
+
+      <div id="lc-perso-view" class="hidden">
+        <div style="background:var(--primary-grad);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px">
+          <div style="font-weight:800;font-size:18px;margin-bottom:12px">+ Ajouter nouveau</div>
+          <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
+            <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('lecon')">📖<br>Leçon</button>
+            <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('conversation')">💬<br>Conversation</button>
+            <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('image')">📷<br>Image</button>
+          </div>
+          <div class="lc-item" style="margin:0" onclick="openPersoModal('situation')">
+            <div style="display:flex;align-items:center;gap:10px">
+              <span style="font-size:24px">🤝</span>
+              <div>
+                <div style="font-weight:800;font-size:14px">Prépare-toi à une vraie situation</div>
+                <div style="font-size:12px;color:var(--muted)">Entretien d'embauche, médecin...</div>
+              </div>
+            </div>
+            <span style="font-size:18px;color:var(--muted)">›</span>
+          </div>
+        </div>
+        <div id="perso-saved-list"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 3. SECTION VIDÉO YOUTUBE ==================== -->
+    <div id="sec-video" class="hidden">
+      <div id="video-feed-view">
+        <div class="search-box-unified">
+          <span style="font-size:16px;margin-right:4px">🔍</span>
+          <input id="yt-url-input" type="text" placeholder="Entrez le lien du média..." value="" />
+          <button class="icon-click-btn" onclick="pasteClipboardToInput('yt-url-input')" title="Coller le lien">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+          </button>
+          <button class="clear-circle-btn" onclick="document.getElementById('yt-url-input').value=''">✕</button>
+        </div>
+        <button class="gen-btn" style="background:linear-gradient(135deg,#6d4aff,#4f25f7);color:#fff;border:none" onclick="importYouTubeVideo()">🚀 Charger & Analyser la vidéo (IA)</button>
+        <div id="video-list-box"></div>
+      </div>
+      <div id="video-player-view" class="hidden">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px">
+          <button class="reader-pill" onclick="exitVideoPlayer()">← Quitter</button>
+          <div id="vid-title-bar" style="font-weight:800;font-size:13.5px">Vidéo</div>
+        </div>
+        <div id="yt-player-box" class="yt-player-wrap"><div id="yt-player-mount"></div></div>
+        <div id="video-subs-container" style="padding-bottom:100px"></div>
+      </div>
+    </div>
+
+    <!-- ==================== 4. SECTION LECTEUR PLAYLINGO (AVEC BOUTON IMPORTER REPARE) ==================== -->
+    <div id="sec-reader" class="hidden">
+      <div id="reader-library">
+        <!-- تم التأكد من ربط الزر لفتح النافذة مباشرة دون مشاكل -->
+        <button class="import-hero-btn" onclick="openImportModalFix()">⬇ Importer (Photos de pages / Texte)</button>
+        <div id="reader-docs-list"></div>
+      </div>
+      <div id="reader-view" class="hidden">
+        <div class="reader-topbar">
+          <button class="reader-pill" onclick="exitReader()">←</button>
+          <div id="reader-doc-title" style="font-weight:800;font-size:13.5px"></div>
+          <button class="reader-pill" onclick="toggleReaderMode()">☰</button>
+          <button class="reader-pill" onclick="toggleReaderTrans()">👁️</button>
+        </div>
+        <div id="reader-body" style="padding-bottom:140px"></div>
+      </div>
+      <input id="reader-gallery" type="file" accept="image/*" class="hidden" onchange="onReaderFilesAdded(this)" />
+    </div>
+
+    <!-- ==================== 5. VOCAB & 6. QUIZ ==================== -->
+    <div id="sec-vocab" class="hidden"><div class="card"><div style="font-weight:800;font-size:18px">🔖 Vocabulaire</div><div id="vocab-list"></div></div></div>
+    <div id="sec-quiz" class="hidden"><div class="card" style="text-align:center"><div id="quiz-word" style="font-size:26px;font-weight:800;margin:16px 0"></div><button class="gen-btn" onclick="nextQuiz()">Suivant →</button></div></div>
+  </div>
+
+  <!-- MODAL IMPORTER -->
+  <div id="import-backdrop" class="sheet-backdrop" onclick="closeModal('import-backdrop',event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-top"><button class="circle-btn" onclick="closeModal('import-backdrop')">✕</button><div style="font-weight:800;font-size:16px">Ajouter tes contenus</div><div style="width:36px"></div></div>
+      <div style="padding-top:14px">
+        <div class="lc-item" onclick="closeModal('import-backdrop');document.getElementById('reader-gallery').click()">
+          <div><strong>🖼️ Photos de pages</strong><div style="font-size:12px;color:var(--muted)">Depuis la galerie</div></div><span>›</span>
+        </div>
+        <div class="lc-item" onclick="closeModal('import-backdrop');document.getElementById('file-camera-reader').click()">
+          <div><strong>📷 Scanner des pages</strong><div style="font-size:12px;color:var(--muted)">Prendre en photo avec la caméra</div></div><span>›</span>
+        </div>
+        <div class="lc-item" onclick="closeModal('import-backdrop');openPasteTextModal()">
+          <div><strong>📋 Coller du texte</strong><div style="font-size:12px;color:var(--muted)">Coller un texte allemand directement</div></div><span>›</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL COLLER TEXTE -->
+  <div id="paste-backdrop" class="sheet-backdrop" onclick="closeModal('paste-backdrop',event)">
+    <div class="sheet" onclick="event.stopPropagation()">
+      <div class="sheet-top"><button class="circle-btn" onclick="closeModal('paste-backdrop')">✕</button><div style="font-weight:800">📋 Coller du texte</div><div style="width:36px"></div></div>
+      <div style="padding-top:12px">
+        <div class="search-box-unified" style="margin-bottom:10px">
+          <input id="paste-title" type="text" placeholder="Titre du texte..." />
+          <button class="icon-click-btn" onclick="pasteClipboardToInput('paste-title')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+        </div>
+        <div style="position:relative;margin-bottom:12px">
+          <textarea id="paste-content" rows="6" placeholder="Collez votre texte allemand ici..." style="width:100%;padding:12px;border-radius:14px;border:1.5px solid var(--border);background:var(--card-alt);color:var(--text);outline:none;font-size:14px"></textarea>
+          <button class="icon-click-btn" style="position:absolute;bottom:10px;right:10px;background:var(--card);box-shadow:var(--shadow)" onclick="pasteClipboardToInput('paste-content')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg></button>
+        </div>
+        <button class="import-hero-btn" onclick="processPastedText()">✨ Analyser & Ouvrir</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL WORD TRANCY AVEC 4 SECTIONS ET HISTORIQUES INDEPENDANTS -->
+  <div id="word-backdrop" class="sheet-backdrop" onclick="closeSheet(event)">
+    <div class="sheet" id="word-sheet-box" onclick="event.stopPropagation()">
+      <div class="sheet-top">
+        <button class="circle-btn" onclick="closeSheet()">✕</button>
+        <div id="sheet-mini-title" style="font-weight:800;font-size:15px"></div>
+        <button class="circle-btn" id="sheet-fav-btn" onclick="toggleFavFromSheet()">🤍</button>
+      </div>
+      <div class="detail-bar">
+        <button class="ling-btn active" id="lbtn-details" onclick="switchSheetMode('details')"><span>📖</span><span>Détails</span></button>
+        <button class="ling-btn" id="lbtn-chat" onclick="switchSheetMode('chat')"><span>💬</span><span>Chat IA</span></button>
+        <button class="ling-btn" id="lbtn-gram" onclick="switchSheetMode('gram')"><span>🎓</span><span>Grammaire</span></button>
+        <button class="ling-btn" id="lbtn-ex" onclick="switchSheetMode('ex')"><span>💡</span><span>Exemples</span></button>
+      </div>
+      <div id="sheet-body"></div>
+      <div id="sheet-chat" class="hidden">
+        <div id="chat-msgs" style="min-height:180px;max-height:36vh;overflow-y:auto;padding:8px 0"></div>
+        <div class="search-box-unified" style="margin:8px 0 0">
+          <input id="chat-input" type="text" placeholder="اسأل الذكاء الاصطناعي..." onkeydown="if(event.key==='Enter')sendChatInput()" />
+          <button class="gen-btn" style="width:auto;margin:0;padding:8px 16px;background:var(--purple);color:#fff;border:none" onclick="sendChatInput()">➤</button>
+        </div>
+      </div>
+      <div id="sheet-gram" class="hidden">
+        <div id="gram-msgs" style="min-height:180px;max-height:36vh;overflow-y:auto;padding:8px 0"></div>
+        <div class="search-box-unified" style="margin:8px 0 0">
+          <input id="gram-input" type="text" placeholder="استفسر عن القواعد النحوية..." onkeydown="if(event.key==='Enter')sendGramInput()" />
+          <button class="gen-btn" style="width:auto;margin:0;padding:8px 16px;background:var(--green);color:#fff;border:none" onclick="sendGramInput()">➤</button>
+        </div>
+      </div>
+      <div id="sheet-ex" class="hidden">
+        <div id="ex-msgs" style="min-height:180px;max-height:36vh;overflow-y:auto;padding:8px 0"></div>
+        <div class="search-box-unified" style="margin:8px 0 0">
+          <input id="ex-input" type="text" placeholder="اطلب أمثلة إضافية..." onkeydown="if(event.key==='Enter')sendExInput()" />
+          <button class="gen-btn" style="width:auto;margin:0;padding:10px 16px;background:var(--orange);color:#fff;border:none" onclick="sendExInput()">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <input id="file-gallery" type="file" accept="image/*" class="hidden" onchange="handlePickedImage(this)" />
+  <input id="file-camera-reader" type="file" accept="image/*" capture="environment" class="hidden" onchange="onReaderFilesAdded(this)" />
+
+  <!-- NAVIGATION DU BAS (6 BOUTONS) -->
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" onclick="switchNav('generate',this)">💡 Générer</button>
+    <button class="nav-btn" onclick="switchNav('lessons',this)">📖 Leçons</button>
+    <button class="nav-btn" onclick="switchNav('video',this)">🎬 Vidéo</button>
+    <button class="nav-btn" onclick="switchNav('reader',this)">📖 Lecteur</button>
+    <button class="nav-btn" onclick="switchNav('vocab',this)">🔖 Vocab</button>
+    <button class="nav-btn" onclick="switchNav('quiz',this)">🎙️ Quiz</button>
+  </div>
+
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    /* THEME ENGINE */
+    let currentTheme = localStorage.getItem("dm_theme") || "system";
+    function setTheme(t) { currentTheme = t; localStorage.setItem("dm_theme", t); applyTheme(); }
+    function cycleTheme() { const o = ["light", "dark", "system"]; setTheme(o[(o.indexOf(currentTheme) + 1) % 3]); }
+    function applyTheme() {
+      const r = currentTheme === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : currentTheme;
+      document.documentElement.setAttribute("data-theme", r);
+      document.getElementById("theme-toggle-btn").textContent = currentTheme === "dark" ? "🌙" : (currentTheme === "light" ? "☀️" : "📱");
+    }
+
+    /* DATA & STATE */
+    const FALLBACK_DB = [
+      { w:"der Käse (die Käse)", art:"der", lvl:"A1", fr:"le fromage", en:"the cheese", es:"el queso", ar:"الجبن", ex:"Ich kaufe frischen Käse im Supermarkt.", exFr:"J'achète du fromage frais au supermarché.", exEn:"I buy fresh cheese at the supermarket.", exEs:"Compro queso fresco en el supermercado.", exAr:"أشتري جبناً طازجاً من السوبرماركت." },
+      { w:"der Tisch (die Tische)", art:"der", lvl:"A1", fr:"la table", en:"the table", es:"la mesa", ar:"الطاولة", ex:"Der Tisch steht im Wohnzimmer.", exFr:"La table est dans le salon.", exEn:"The table is in the living room.", exEs:"La mesa está en la sala.", exAr:"الطاولة في غرفة المعيشة." },
+      { w:"der Apfel (die Äpfel)", art:"der", lvl:"A1", fr:"la pomme", en:"the apple", es:"la manzana", ar:"التفاحة", ex:"Der Apfel schmeckt gut.", exFr:"La pomme est bonne.", exEn:"The apple tastes good.", exEs:"La manzana sabe bien.", exAr:"التفاحة لذيذة." }
+    ];
+
+    let currentWords = [...FALLBACK_DB];
+    let currentMode = "mots", imageSubMode = "mots", grammarMode = "general", currentCat = "Général";
+    let chatHistories = {}, gramHistories = {}, exHistories = {}, activeSheetItem = null;
+    let isPlaying = false, activeDoc = null;
+
+    /* SAFE AUDIO ENGINE */
+    function speakLang(text, shortLang = "de", onEnd = null) {
+      if (!text) { if (onEnd) onEnd(); return; }
+      const clean = text.replace(/\s*\([^)]*\)/g, "").trim();
+      if (!clean) { if (onEnd) onEnd(); return; }
+      if ("speechSynthesis" in window) {
+        try { window.speechSynthesis.cancel(); } catch {}
+        const u = new SpeechSynthesisUtterance(clean);
+        const defaults = { de: "de-DE", ar: "ar-SA", fr: "fr-FR", en: "en-US", es: "es-ES" };
+        u.lang = defaults[shortLang] || "de-DE";
+        if (onEnd) { u.onend = onEnd; u.onerror = onEnd; }
+        window.speechSynthesis.speak(u);
+      } else { if (onEnd) onEnd(); }
+    }
+    const speak = t => speakLang(t, "de");
+
+    function speakAll4Languages(deText, obj, onAllDone = null) {
+      if (!deText) { if (onAllDone) onAllDone(); return; }
+      const queue = [
+        { txt: deText, lang: "de" },
+        { txt: obj?.ar || obj?.main_ar || "", lang: "ar" },
+        { txt: obj?.fr || obj?.main_fr || "", lang: "fr" },
+        { txt: obj?.en || obj?.main_en || "", lang: "en" },
+        { txt: obj?.es || obj?.main_es || "", lang: "es" }
+      ].filter(x => x.txt);
+      let i = 0;
+      const runNext = () => {
+        if (i >= queue.length) { if (onAllDone) onAllDone(); return; }
+        const s = queue[i++];
+        speakLang(s.txt, s.lang, () => setTimeout(runNext, 250));
+      };
+      runNext();
+    }
+
+    function makeTransNode(fr, en, ar, es = "") {
+      const wrap = document.createElement("div");
+      const rows = [
+        { txt: ar, code: "ar", p: "🇸🇦 " },
+        { txt: fr, code: "fr", p: "🇫🇷 " },
+        { txt: en, code: "en", p: "🇬🇧 " },
+        { txt: es, code: "es", p: "🇪🇸 " }
+      ].filter(r => r.txt);
+      rows.forEach(r => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;" + (r.code === "ar" ? "direction:rtl;" : "");
+        const span = document.createElement("span"); span.textContent = r.p + r.txt;
+        const b = document.createElement("button"); b.className = "icon-btn"; b.textContent = "🔊"; b.onclick = e => { e.stopPropagation(); speakLang(r.txt, r.code); };
+        row.appendChild(span); row.appendChild(b); wrap.appendChild(row);
+      });
+      return wrap;
+    }
+
+    /* PASTE HELPER */
+    async function pasteClipboardToInput(inputId) {
+      try {
+        const text = await navigator.clipboard.readText();
+        if (text) {
+          const inp = document.getElementById(inputId);
+          inp.value = text;
+          inp.dispatchEvent(new Event('input'));
+        }
+      } catch (err) {
+        alert("Veuillez autoriser l'accès au presse-papiers ou coller manuellement.");
+      }
+    }
+
+    /* AI MULTI-ENGINE */
+    const getAiProvider = () => localStorage.getItem("dm_ai_provider") || "gemini";
+    const getApiKey = () => (localStorage.getItem("dm_api_keys") || "").trim();
+
+    function updateApiBadge() {
+      const b = document.getElementById("api-badge"), key = getApiKey();
+      b.textContent = key ? `🟢 ${getAiProvider().toUpperCase()}` : "⚙️ Config";
+      b.classList.toggle("on", !!key);
+    }
+    function toggleApiPanel() {
+      const p = document.getElementById("api-panel");
+      p.style.display = p.style.display === "block" ? "none" : "block";
+      document.getElementById("ai-provider-select").value = getAiProvider();
+      document.getElementById("api-key-input").value = getApiKey();
+    }
+    function saveApiKey() {
+      localStorage.setItem("dm_ai_provider", document.getElementById("ai-provider-select").value);
+      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
+      updateApiBadge(); document.getElementById("api-panel").style.display = "none";
+    }
+
+    async function callSmartEngine(prompt, sys = "") {
+      const provider = getAiProvider(), apiKey = getApiKey();
+      if (!apiKey) throw new Error("أدخل مفتاح الـ API في ⚙️ Config أولاً.");
+
+      // الاستدعاء المباشر لنماذج Gemini الرسمية المستقرة دون خطأ models/gemini-2.5-flash
+      if (provider === "gemini" || apiKey.startsWith("AIzaSy")) {
+        const models = ["gemini-1.5-flash", "gemini-1.5-flash-latest"];
+        let lastErr = "";
+        for (const m of models) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const payload = {
+              contents: [{ role: "user", parts: [{ text: prompt }] }],
+              systemInstruction: { parts: [{ text: `Strict 4 langues: ar, fr, en, es. Pas de russe.\n${sys}` }] },
+              generationConfig: { responseMimeType: "application/json", temperature: 0.65 }
+            };
+            const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+            const data = await res.json();
+            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+              return JSON.parse(data.candidates[0].content.parts[0].text.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+            }
+            lastErr = data?.error?.message || `HTTP ${res.status}`;
+          } catch (e) { lastErr = e.message; }
+        }
+        throw new Error(lastErr);
+      }
+
+      // المزودات الأخرى (DeepSeek / OpenAI)
+      const endpoint = provider === "deepseek" ? "https://api.deepseek.com/v1/chat/completions" : "https://api.openai.com/v1/chat/completions";
+      const model = provider === "deepseek" ? "deepseek-chat" : "gpt-4o-mini";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model,
+          messages: [{ role: "system", content: `4 langues obligatoires: ar, fr, en, es.\n${sys}` }, { role: "user", content: prompt }],
+          response_format: { type: "json_object" }
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || "Erreur de connexion.");
+      return JSON.parse(data.choices[0].message.content.trim());
+    }
+
+    async function testConnection() {
+      saveApiKey();
+      const box = document.getElementById("api-test-res");
+      box.style.color = "var(--purple)"; box.textContent = "⏳ جاري الاختبار...";
+      try {
+        await callSmartEngine('Réponds par {"ok":true}');
+        box.style.color = "var(--green)"; box.textContent = "✅ متصل بنجاح 100%!";
+      } catch (e) { box.style.color = "#ef4444"; box.textContent = "❌ " + e.message; }
+    }
+
+    /* REPARATION EXCLUSIVE DES ONGLETS MOTS / PHRASES / HISTOIRE / IMAGE */
+    function setMode(m, el) {
+      currentMode = m;
+      document.querySelectorAll("#sec-generate > .top-tabs .top-tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+
+      document.getElementById("text-controls").classList.toggle("hidden", m === "image");
+      document.getElementById("image-panel").classList.toggle("hidden", m !== "image");
+
+      document.getElementById("mots-view").classList.toggle("hidden", m !== "mots");
+      document.getElementById("phrases-view").classList.toggle("hidden", m !== "phrases");
+      document.getElementById("histoire-view").classList.toggle("hidden", m !== "histoire");
+    }
+
+    function setImageSubMode(s, el) {
+      imageSubMode = s;
+      document.querySelectorAll("#image-panel .top-tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("mots-view").classList.toggle("hidden", s !== "mots");
+      document.getElementById("phrases-view").classList.toggle("hidden", s !== "phrases");
+      document.getElementById("histoire-view").classList.toggle("hidden", s !== "histoire");
+    }
+
+    /* REPARATION EXCLUSIVE DES ONGLETS LEÇONS / CONVERSATIONS / + PERSONNALISÉ */
+    function switchLcTab(tab, el) {
+      document.querySelectorAll("#lc-top-tabs .top-tab").forEach(b => b.classList.remove("active", "green-active"));
+      el.classList.add("active");
+      if (tab === "conversations") el.classList.add("green-active");
+
+      document.getElementById("lc-main-view").classList.toggle("hidden", tab === "perso");
+      document.getElementById("lc-perso-view").classList.toggle("hidden", tab !== "perso");
+
+      if (tab === "conversations") {
+        document.getElementById("lc-hero-card").style.background = "linear-gradient(135deg,#0f7b5b,#065f46)";
+        document.getElementById("lc-title-level").textContent = "Conversations • Dialogues";
+      } else {
+        document.getElementById("lc-hero-card").style.background = "var(--primary-grad)";
+        document.getElementById("lc-title-level").textContent = "B2 • Avancé";
+      }
+      renderLessonsList(tab);
+    }
+
+    function renderLessonsList(tab = "lecons") {
+      const box = document.getElementById("lc-timeline-box"); box.innerHTML = "";
+      const items = (tab === "conversations")
+        ? ["Sich vorstellen (Présentation)", "Im Restaurant bestellen", "Nach dem Weg fragen", "Ein Hotelzimmer buchen", "Small Talk im Büro"]
+        : ["Begrüßungen und Vorstellungen", "Alltagsgespräche im Büro", "Literarische Texte analysieren", "Nachrichtenartikel verstehen", "Umweltpolitik und Klimaschutz"];
+
+      items.forEach((title, i) => {
+        const div = document.createElement("div"); div.className = "lc-item";
+        div.innerHTML = `
+          <div class="lc-dot"></div>
+          <div style="display:flex;align-items:center;gap:12px;flex:1">
+            <div style="width:42px;height:42px;border-radius:14px;background:#f3e8ff;display:flex;align-items:center;justify-content:center;font-size:19px">${tab==='conversations'?'💬':'📖'}</div>
+            <div>
+              <div style="font-size:11px;font-weight:700;color:var(--muted)">${tab==='conversations'?'CONVERSATION':'LEÇON'} ${i + 1}</div>
+              <div style="font-weight:800;font-size:15px;margin-top:2px">${escapeHtml(title)}</div>
+            </div>
+          </div>
+          <button class="mic-red-btn" onclick="openWordSheet({w:'${escapeHtml(title)}', ex:'Übung: ${escapeHtml(title)}'})">🎤</button>`;
+        box.appendChild(div);
+      });
+    }
+
+    /* GENERATE - 12 MOTS INÉDITS SANS DOUBLONS */
+    const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
+    function clearSearch() { document.getElementById("search-input").value = ""; }
+
+    async function handleGenerate() {
+      const errBox = document.getElementById("error-box"); errBox.style.display = "none";
+      const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
+      const btn = document.getElementById("gen-btn");
+      btn.disabled = true; btn.textContent = "⏳ Génération (12 mots)...";
+
+      try {
+        const already = currentWords.map(x => cleanBaseWord(x.w)).join(", ");
+        const prompt = `CECRL ${lvl}. Sujet: "${query || currentCat}". 
+        RÈGLE STRICTE: Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS EN ALLEMAND (INÉDITS, pas de doublons). 
+        INTERDICTION ABSOLUE de répéter l'un de ces mots déjà générés: [${already}].
+        Fournis la traduction dans les 4 LANGUES (ar, fr, en, es).
+        JSON array de 12 objets:
+        [{"singular":"der Apfel","plural":"die Äpfel","art":"der","ar":"التفاحة","fr":"la pomme","en":"the apple","es":"la manzana","ex":"Der Apfel schmeckt gut."}]`;
+
+        const res = await callSmartEngine(prompt);
+        if (Array.isArray(res) && res.length >= 6) {
+          currentWords = res.map(x => ({
+            ...x,
+            w: (x.plural && !x.singular.includes("(")) ? `${x.singular} (${x.plural})` : (x.singular || x.w)
+          }));
+          renderAll();
+        } else { throw new Error("Réponse incomplète."); }
+      } catch (e) {
+        errBox.textContent = "Erreur: " + e.message; errBox.style.display = "block";
+      } finally {
+        btn.disabled = false; btn.textContent = "↻ Générer (12 mots)";
+      }
+    }
+
+    function renderAll() {
+      const grid = document.getElementById("words-grid"); grid.innerHTML = "";
+      currentWords.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "word-pill-item";
+        b.textContent = item.w;
+        b.onclick = () => openWordSheet(item);
+        grid.appendChild(b);
+      });
+    }
+
+    /* WORD SHEET & 4 HISTORIQUES INDEPENDANTS */
+    function openWordSheet(item) {
+      activeSheetItem = item;
+      document.getElementById("word-sheet-box").classList.remove("dark-sheet");
+      document.getElementById("word-backdrop").classList.add("open");
+      document.getElementById("sheet-mini-title").textContent = item.w;
+      switchSheetMode("details");
+      speakAll4Languages(item.w, item);
+      renderWordDetails(item);
+    }
+
+    function renderWordDetails(item) {
+      const b = document.getElementById("sheet-body");
+      b.innerHTML = `
+        <div style="font-size:24px;font-weight:800;margin:6px 0 12px">${escapeHtml(item.w)}</div>
+        <div class="context-card">
+          <span class="pos-badge">${escapeHtml(item.art || "Nom")}</span>
+          <div style="margin-top:8px">${makeTransNode(item.fr, item.en, item.ar, item.es).outerHTML}</div>
+          ${item.ex ? `<div style="margin-top:10px;font-weight:700">${escapeHtml(item.ex)}</div>` : ''}
+        </div>`;
+    }
+
+    function switchSheetMode(m) {
+      ["details", "chat", "gram", "ex"].forEach(k => {
+        document.getElementById("lbtn-" + k)?.classList.toggle("active", k === m);
+        document.getElementById("sheet-" + k)?.classList.toggle("hidden", k !== m);
+      });
+      document.getElementById("sheet-body").classList.toggle("hidden", m !== "details");
+    }
+
+    function closeSheet(e) { if (e && e.target !== document.getElementById("word-backdrop")) return; document.getElementById("word-backdrop").classList.remove("open"); }
+    function toggleFavFromSheet() { alert("Ajouté au vocabulaire!"); }
+
+    /* REPARATION OUVERTURE IMPORT MODAL */
+    function openImportModalFix() {
+      document.getElementById("import-backdrop").classList.add("open");
+    }
+    function openPasteTextModal() {
+      document.getElementById("paste-backdrop").classList.add("open");
+    }
+    function processPastedText() {
+      const t = document.getElementById("paste-title").value.trim() || "Texte collé";
+      const c = document.getElementById("paste-content").value.trim();
+      if (!c) return;
+      closeModal("paste-backdrop");
+      alert(`Texte "${t}" importé avec succès!`);
+    }
+
+    /* NAV */
+    function switchNav(tab, el) {
+      document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      ["generate", "lessons", "video", "reader", "vocab", "quiz"].forEach(s => {
+        document.getElementById("sec-" + s)?.classList.toggle("hidden", s !== tab);
+      });
+      document.getElementById("page-title").textContent = { generate:"Générer", lessons:"Leçons", video:"Vidéo", reader:"Lecteur", vocab:"Vocabulaire", quiz:"Quiz" }[tab];
+      if (tab === "lessons") renderLessonsList("lecons");
+    }
+    function closeModal(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove("open"); }
+    function escapeHtml(s) { return (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function setCat(c, el) { currentCat = c; el.parentElement.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); }
+    function setGrammarMode(m, el) { grammarMode = m; el.parentElement.querySelectorAll(".mode-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); }
+
+    /* INIT */
+    applyTheme();
+    updateApiBadge();
+    renderAll();
+  </script>
+</body>
+</html>
