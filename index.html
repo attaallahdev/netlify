@@ -936,7 +936,7 @@
           } catch {}
         }
 
-        const modelsToTry = [...new Set([cachedModel," gemini-3.5-flash-lite","gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"].filter(Boolean))];
+        const modelsToTry = [...new Set([cachedModel," gemini-3.5-flash-lite","gemini-2.5-flash-lite", "Gemma 4 31B", "gemini-flash-lite-latest"].filter(Boolean))];
         let lastErr = "Erreur réseau ou clé invalide.";
 
         for (const m of modelsToTry) {
