@@ -969,7 +969,7 @@
     }
 
    */
-    async function callGeminiCore(partsArray, sys = "", forceModel = null) {
+    /*async function callGeminiCore(partsArray, sys = "", forceModel = null) {
   const keys = getApiKeys();
   if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
   const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
@@ -1058,7 +1058,93 @@
       if (imgObj) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
       return callGeminiCore(parts, sys);
     }
+*/
+    async function callGeminiCore(partsArray, sys = "", forceModel = null) {
+  const keys = getApiKeys();
+  if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
+  const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
+  let cachedModel = forceModel || localStorage.getItem("dm_fast_gemini_model");
 
+  for (let attempt = 0; attempt < keys.length; attempt++) {
+    let apiKey = keys[geminiKeyIdx % keys.length];
+    for (let k = 0; k < keys.length; k++) {
+      const i = (geminiKeyIdx + k) % keys.length;
+      if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
+        apiKey = keys[i]; 
+        geminiKeyIdx = (i + 1) % keys.length; 
+        break;
+      }
+    }
+
+    // 1. Détection dynamique
+    if (!cachedModel) {
+      try {
+        const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const listData = await listRes.json();
+        if (listRes.ok && Array.isArray(listData.models)) {
+          const candidates = listData.models
+            .filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(m.name) && !/tts|audio|image|robotics|2\.0/i.test(m.name))
+            .map(m => m.name.replace(/^models\//, ""))
+            .sort((a, b) => (/lite/i.test(a) ? -1 : 1));
+          if (candidates.length) {
+            cachedModel = candidates[0];
+            localStorage.setItem("dm_fast_gemini_model", cachedModel);
+          }
+        }
+      } catch {}
+    }
+
+    // 2. Modèles de secours officiels (sans espaces, compatibles à 100% avec l'API)
+    const candidatesList = [
+      cachedModel,
+      "gemini-2.5-flash",
+      "gemini-2.5-flash-lite",
+      "gemini-2.0-flash",
+      "gemini-1.5-flash-latest"
+    ];
+
+    // Sécurité anti-crash : exclut automatiquement tout nom contenant des espaces
+    const modelsToTry = [...new Set(candidatesList.filter(m => m && !/\s/.test(m)))];
+    let lastErr = "Erreur réseau ou clé invalide.";
+
+    for (const m of modelsToTry) {
+      try {
+        const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const genCfg = { responseMimeType: "application/json", temperature: 0.55 };
+        
+        if (/2\.5-flash/i.test(m) && !/lite/i.test(m) && !forceModel) {
+          genCfg.thinkingConfig = { thinkingBudget: 0 };
+        }
+
+        const res = await fetch(url, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ role: "user", parts: partsArray }],
+            systemInstruction: { parts: [{ text: fullSys }] },
+            generationConfig: genCfg
+          })
+        });
+
+        const data = await res.json();
+        if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+          if (!forceModel) localStorage.setItem("dm_fast_gemini_model", m);
+          return parseSmartJSON(data.candidates[0].content.parts[0].text);
+        }
+
+        lastErr = data?.error?.message || `HTTP ${res.status}`;
+        if (res.status === 429) { 
+          geminiCooldown[apiKey] = Date.now() + 60000; 
+          break; 
+        }
+      } catch (e) { 
+        lastErr = e.message; 
+      }
+    }
+
+    if (attempt === keys.length - 1) throw new Error(lastErr);
+  }
+}
     function parseSmartJSON(txt) {
       let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
       try { return JSON.parse(c); } catch {
