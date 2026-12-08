@@ -936,9 +936,12 @@
           } catch {}
         }
 
+        /*
         const modelsToTry = [...new Set([cachedModel, "gemini-3.8-flash","gemini-4-hydrogen","gemma-4-26b-a4b-it","gemini-flash-lite-latest","gemini-flash-latest","gemini-3.1-flash-lite"].filter(Boolean))];
         let lastErr = "Erreur réseau ou clé invalide.";
-
+*/
+      const modelsToTry = [...new Set([cachedModel,"gemma-4-26b-a4b-it"].filter(Boolean))];
+        let lastErr = "Erreur réseau ou clé invalide.";  
         for (const m of modelsToTry) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
