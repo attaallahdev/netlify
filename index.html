@@ -1007,8 +1007,8 @@
     // Votre liste originale nettoyée avec .trim() pour supprimer les espaces qui bloquent l'API
     const rawList = [
       cachedModel,
-      "Gemini 4 Hydrogen",
-      "Gemini 3.8 Flash",
+      " Gemini 4 Hydrogen ",
+      " Gemini 3.8 Flash ",
     ];
 
     const modelsToTry = [...new Set(rawList.filter(Boolean).map(m => m.trim()))];
