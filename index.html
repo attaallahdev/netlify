@@ -968,10 +968,129 @@
       }
     }
 
+    /* ==========================================================================
+       محرك GEMINI الذكي: استدعاء ListModels التلقائي واختيار النموذج الصالح 100%
+       ========================================================================== */
+    let geminiKeyIdx = 0;
+    const geminiCooldown = {};
+
+    // قراءة المفاتيح المحفوظة
+    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
+    const getApiKey = () => getApiKeys()[0] || "";
+
+    // 1. دالة فحص واستكشاف النماذج النشطة في حسابك بدقة عبر ListModels كما تطلب Google
+    async function getSupportedGeminiModel(apiKey) {
+      let cached = localStorage.getItem("dm_working_gemini_model");
+      if (cached) return cached;
+
+      try {
+        const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
+        const data = await res.json();
+        
+        if (data && Array.isArray(data.models)) {
+          // استخراج فقط النماذج المصرح بها لحسابك والتي تدعم generateContent فعلياً
+          const supported = data.models
+            .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
+            .map(m => m.name.replace(/^models\//, ""))
+            .filter(name => !name.includes("vision") && !name.includes("audio") && !name.includes("tts") && !name.includes("embedding"));
+
+          if (supported.length > 0) {
+            // تفضيل أسرع النماذج المستقرة الموجودة في حسابك لتفادي 404 نهائياً
+            const best = supported.find(n => n.includes("flash") && n.includes("1.5")) ||
+                         supported.find(n => n.includes("flash")) ||
+                         supported[0];
+            
+            localStorage.setItem("dm_working_gemini_model", best);
+            return best;
+          }
+        }
+      } catch (e) {
+        console.error("ListModels failed:", e);
+      }
+      // نموذج افتراضي رسمي ومستقر في v1beta كاحتياط
+      return "gemini-1.5-flash";
+    }
+
+    // 2. دالة الاتصال الرئيسية callSmartEngine (مع تدوير المفاتيح والترجمة الرباعية الإلزامية)
     async function callSmartEngine(prompt, sys = "", imgObj = null) {
-      const parts = [{ text: prompt }];
-      if (imgObj) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
-      return callGeminiCore(parts, sys);
+      const keys = getApiKeys();
+      if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
+
+      const fullSys = `RÈGLE LANGUES: Fournis TOUJOURS les traductions dans LES 4 LANGUES (ar, fr, en, es). Format JSON strict sans texte additionnel ni balises markdown.\n${sys}`.trim();
+
+      for (let attempt = 0; attempt < keys.length; attempt++) {
+        // تدوير ذكي للمفاتيح وتجنب المفاتيح في فترة الراحة
+        let apiKey = keys[geminiKeyIdx % keys.length];
+        for (let k = 0; k < keys.length; k++) {
+          const i = (geminiKeyIdx + k) % keys.length;
+          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
+            apiKey = keys[i];
+            geminiKeyIdx = (i + 1) % keys.length;
+            break;
+          }
+        }
+
+        // استخراج النموذج المتاح والمؤكد في حسابك
+        const modelName = await getSupportedGeminiModel(apiKey);
+
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const parts = [{ text: prompt }];
+          if (imgObj) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts }],
+              systemInstruction: { parts: [{ text: fullSys }] },
+              generationConfig: { responseMimeType: "application/json", temperature: 0.6 }
+            })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            localStorage.setItem("dm_working_gemini_model", modelName);
+            let raw = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+            try {
+              return JSON.parse(raw);
+            } catch {
+              const match = raw.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+              if (match) return JSON.parse(match[1]);
+              throw new Error("تنسيق JSON غير صالح.");
+            }
+          }
+
+          // إذا كان الخطأ 404 أو 429 نقوم بمسح الكاش ليعيد الاكتشاف تلقائياً
+          localStorage.removeItem("dm_working_gemini_model");
+          if (res.status === 429) {
+            geminiCooldown[apiKey] = Date.now() + 60000;
+          }
+          throw new Error(data?.error?.message || `HTTP ${res.status}`);
+        } catch (e) {
+          if (attempt === keys.length - 1) throw e;
+        }
+      }
+    }
+
+    // 3. دالة فحص الاتصال واكتشاف النموذج النشط وعرضه في نافذة Config
+    async function testConnection() {
+      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
+      localStorage.removeItem("dm_working_gemini_model");
+      updateApiBadge();
+      const box = document.getElementById("api-test-res");
+      box.style.color = "var(--purple)";
+      box.textContent = "⏳ جاري استدعاء ListModels واكتشاف النماذج النشطة في حسابك...";
+      
+      try {
+        await callSmartEngine('Réponds par {"ok":true}');
+        const active = localStorage.getItem("dm_working_gemini_model");
+        box.style.color = "var(--green)";
+        box.textContent = `✅ متصل بنجاح 100%! النموذج المعتمد لحسابك: ${active}`;
+      } catch (e) {
+        box.style.color = "#ef4444";
+        box.textContent = "❌ " + e.message;
+      }
     }
 
     function parseSmartJSON(txt) {
