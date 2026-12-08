@@ -878,109 +878,51 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== GEMINI FAST ENGINE ==================== */
+    /* ==========================================================================
+       محرك GOOGLE GEMINI الذكي الموحد (اكتشاف تلقائي + تدوير المفاتيح + بدون أي تكرار)
+       ========================================================================== */
     let geminiKeyIdx = 0;
     const geminiCooldown = {};
+
+    // 1. جلب المفاتيح وحفظها
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
     const getApiKey = () => getApiKeys()[0] || "";
 
     function toggleApiKeyMask() {
       const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
-      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      btn.textContent = isPwd ? "🙈" : "👁️";
     }
+
     function updateApiBadge() {
       const b = document.getElementById("api-badge"), cnt = getApiKeys().length;
-      b.textContent = cnt ? `🟢 GEMINI (${cnt})` : "⚙️ Config"; b.classList.toggle("on", cnt > 0);
+      if (!b) return;
+      b.textContent = cnt ? `🟢 GEMINI (${cnt})` : "⚙️ Config";
+      b.classList.toggle("on", cnt > 0);
     }
+
     function toggleApiPanel() {
-      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
+      const p = document.getElementById("api-panel");
+      if (!p) return;
+      p.style.display = p.style.display === "block" ? "none" : "block";
+      const inp = document.getElementById("api-key-input");
+      if (inp) inp.value = localStorage.getItem("dm_api_keys") || "";
     }
+
     function saveApiKey() {
-      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge(); document.getElementById("api-panel").style.display = "none";
+      const inp = document.getElementById("api-key-input");
+      if (!inp) return;
+      localStorage.setItem("dm_api_keys", inp.value.trim());
+      localStorage.removeItem("dm_verified_gemini_model"); // مسح الكاش القديم لتحديث الفحص
+      updateApiBadge();
+      const p = document.getElementById("api-panel");
+      if (p) p.style.display = "none";
     }
 
-    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). INTERDICTION ABSOLUE d'utiliser le russe ou une autre langue.`;
-
-    async function callGeminiCore(partsArray, sys = "", forceModel = null) {
-      const keys = getApiKeys();
-      if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
-      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
-      let cachedModel = forceModel || localStorage.getItem("dm_fast_gemini_model");
-
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        let apiKey = keys[geminiKeyIdx % keys.length];
-        for (let k = 0; k < keys.length; k++) {
-          const i = (geminiKeyIdx + k) % keys.length;
-          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
-            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
-          }
-        }
-
-        if (!cachedModel) {
-          try {
-            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-            const listData = await listRes.json();
-            if (listRes.ok && Array.isArray(listData.models)) {
-              const candidates = listData.models
-                .filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(m.name) && !/tts|audio|image|robotics|2\.0/i.test(m.name))
-                .map(m => m.name.replace(/^models\//, ""))
-                .sort((a, b) => (/lite/i.test(a) ? -1 : 1));
-              if (candidates.length) {
-                cachedModel = candidates[0];
-                localStorage.setItem("dm_fast_gemini_model", cachedModel);
-              }
-            }
-          } catch {}
-        }
-
-        const modelsToTry = [...new Set([cachedModel, "gemini-2.5-flash-lite", "gemini-2.5-flash", "gemini-flash-lite-latest"].filter(Boolean))];
-        let lastErr = "Erreur réseau ou clé invalide.";
-
-        for (const m of modelsToTry) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const genCfg = { responseMimeType: "application/json", temperature: 0.55 };
-            if (/2\.5-flash/i.test(m) && !/lite/i.test(m) && !forceModel) genCfg.thinkingConfig = { thinkingBudget: 0 };
-
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: partsArray }],
-                systemInstruction: { parts: [{ text: fullSys }] },
-                generationConfig: genCfg
-              })
-            });
-
-            const data = await res.json();
-            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              if (!forceModel) localStorage.setItem("dm_fast_gemini_model", m);
-              return parseSmartJSON(data.candidates[0].content.parts[0].text);
-            }
-            lastErr = data?.error?.message || `HTTP ${res.status}`;
-            if (res.status === 429) { geminiCooldown[apiKey] = Date.now() + 60000; break; }
-          } catch (e) { lastErr = e.message; }
-        }
-        if (attempt === keys.length - 1) throw new Error(lastErr);
-      }
-    }
-
-    /* ==========================================================================
-       محرك GEMINI الذكي: استدعاء ListModels التلقائي واختيار النموذج الصالح 100%
-       ========================================================================== */
-    let geminiKeyIdx = 0;
-    const geminiCooldown = {};
-
-    // قراءة المفاتيح المحفوظة
-    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
-    const getApiKey = () => getApiKeys()[0] || "";
-
-    // 1. دالة فحص واستكشاف النماذج النشطة في حسابك بدقة عبر ListModels كما تطلب Google
-    async function getSupportedGeminiModel(apiKey) {
-      let cached = localStorage.getItem("dm_working_gemini_model");
+    // 2. استدعاء ListModels الرسمي من Google واختيار النموذج المتاح لحسابك حصراً
+    async function getActiveGeminiModel(apiKey) {
+      let cached = localStorage.getItem("dm_verified_gemini_model");
       if (cached) return cached;
 
       try {
@@ -988,38 +930,37 @@
         const data = await res.json();
         
         if (data && Array.isArray(data.models)) {
-          // استخراج فقط النماذج المصرح بها لحسابك والتي تدعم generateContent فعلياً
-          const supported = data.models
+          // استخراج النماذج المعتمدة لتوليد النصوص (generateContent)
+          const valid = data.models
             .filter(m => Array.isArray(m.supportedGenerationMethods) && m.supportedGenerationMethods.includes("generateContent"))
             .map(m => m.name.replace(/^models\//, ""))
-            .filter(name => !name.includes("vision") && !name.includes("audio") && !name.includes("tts") && !name.includes("embedding"));
+            .filter(name => !/vision|audio|tts|embedding|imagen/i.test(name));
 
-          if (supported.length > 0) {
-            // تفضيل أسرع النماذج المستقرة الموجودة في حسابك لتفادي 404 نهائياً
-            const best = supported.find(n => n.includes("flash") && n.includes("1.5")) ||
-                         supported.find(n => n.includes("flash")) ||
-                         supported[0];
+          if (valid.length > 0) {
+            // تفضيل أسرع وأحدث نموذج Flash صالح في حسابك
+            const chosen = valid.find(n => n.includes("1.5-flash")) ||
+                           valid.find(n => n.includes("flash")) ||
+                           valid[0];
             
-            localStorage.setItem("dm_working_gemini_model", best);
-            return best;
+            localStorage.setItem("dm_verified_gemini_model", chosen);
+            return chosen;
           }
         }
       } catch (e) {
-        console.error("ListModels failed:", e);
+        console.warn("تعذر استدعاء قائمة النماذج:", e);
       }
-      // نموذج افتراضي رسمي ومستقر في v1beta كاحتياط
-      return "gemini-1.5-flash";
+      return "gemini-1.5-flash"; // الموديل القياسي الأكثر استقراراً في v1beta
     }
 
-    // 2. دالة الاتصال الرئيسية callSmartEngine (مع تدوير المفاتيح والترجمة الرباعية الإلزامية)
-    async function callSmartEngine(prompt, sys = "", imgObj = null) {
+    // 3. الدالة الشاملة callSmartEngine (تدعم النصوص، الصور، والـ Video مع تدوير المفاتيح)
+    async function callSmartEngine(prompt, sys = "", imgOrFile = null) {
       const keys = getApiKeys();
       if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
 
-      const fullSys = `RÈGLE LANGUES: Fournis TOUJOURS les traductions dans LES 4 LANGUES (ar, fr, en, es). Format JSON strict sans texte additionnel ni balises markdown.\n${sys}`.trim();
+      const fullSys = `RÈGLE LANGUES: Fournis TOUJOURS les traductions dans LES 4 LANGUES (ar, fr, en, es). Pas de texte hors JSON. Format JSON strict sans balises markdown.\n${sys}`.trim();
 
       for (let attempt = 0; attempt < keys.length; attempt++) {
-        // تدوير ذكي للمفاتيح وتجنب المفاتيح في فترة الراحة
+        // تدوير ذكي للمفاتيح وتخطي المفاتيح المتوقفة مؤقتاً
         let apiKey = keys[geminiKeyIdx % keys.length];
         for (let k = 0; k < keys.length; k++) {
           const i = (geminiKeyIdx + k) % keys.length;
@@ -1030,13 +971,18 @@
           }
         }
 
-        // استخراج النموذج المتاح والمؤكد في حسابك
-        const modelName = await getSupportedGeminiModel(apiKey);
+        // جلب اسم النموذج المفحوص والمؤكد في حسابك
+        const modelName = await getActiveGeminiModel(apiKey);
 
         try {
           const url = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`;
-          const parts = [{ text: prompt }];
-          if (imgObj) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+          const parts = [];
+          if (typeof prompt === "string") parts.push({ text: prompt });
+          else if (Array.isArray(prompt)) parts.push(...prompt);
+
+          if (imgOrFile && imgOrFile.mimeType && imgOrFile.base64) {
+            parts.push({ inlineData: { mimeType: imgOrFile.mimeType, data: imgOrFile.base64 } });
+          }
 
           const res = await fetch(url, {
             method: "POST",
@@ -1044,25 +990,25 @@
             body: JSON.stringify({
               contents: [{ role: "user", parts }],
               systemInstruction: { parts: [{ text: fullSys }] },
-              generationConfig: { responseMimeType: "application/json", temperature: 0.6 }
+              generationConfig: { responseMimeType: "application/json", temperature: 0.55 }
             })
           });
 
           const data = await res.json();
           if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-            localStorage.setItem("dm_working_gemini_model", modelName);
+            localStorage.setItem("dm_verified_gemini_model", modelName);
             let raw = data.candidates[0].content.parts[0].text.trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
             try {
               return JSON.parse(raw);
             } catch {
-              const match = raw.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
-              if (match) return JSON.parse(match[1]);
-              throw new Error("تنسيق JSON غير صالح.");
+              const m = raw.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+              if (m) return JSON.parse(m[1]);
+              throw new Error("استجابة النموذج ليست بصيغة JSON صحيحة.");
             }
           }
 
-          // إذا كان الخطأ 404 أو 429 نقوم بمسح الكاش ليعيد الاكتشاف تلقائياً
-          localStorage.removeItem("dm_working_gemini_model");
+          // إذا ظهر خطأ في النموذج أو كوتا 429
+          localStorage.removeItem("dm_verified_gemini_model");
           if (res.status === 429) {
             geminiCooldown[apiKey] = Date.now() + 60000;
           }
@@ -1073,45 +1019,27 @@
       }
     }
 
-    // 3. دالة فحص الاتصال واكتشاف النموذج النشط وعرضه في نافذة Config
+    // 4. دالة فحص واختبار الاتصال مع إظهار الموديل النشط الحقيقي
     async function testConnection() {
-      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
-      localStorage.removeItem("dm_working_gemini_model");
+      const inp = document.getElementById("api-key-input");
+      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
+      localStorage.removeItem("dm_verified_gemini_model");
       updateApiBadge();
+
       const box = document.getElementById("api-test-res");
+      if (!box) return;
       box.style.color = "var(--purple)";
-      box.textContent = "⏳ جاري استدعاء ListModels واكتشاف النماذج النشطة في حسابك...";
-      
+      box.textContent = "⏳ جاري فحص الحساب واكتشاف النموذج النشط عبر ListModels...";
+
       try {
         await callSmartEngine('Réponds par {"ok":true}');
-        const active = localStorage.getItem("dm_working_gemini_model");
+        const active = localStorage.getItem("dm_verified_gemini_model");
         box.style.color = "var(--green)";
-        box.textContent = `✅ متصل بنجاح 100%! النموذج المعتمد لحسابك: ${active}`;
+        box.textContent = `✅ متصل بنجاح 100%! النموذج المعتمد: ${active}`;
       } catch (e) {
         box.style.color = "#ef4444";
         box.textContent = "❌ " + e.message;
       }
-    }
-
-    function parseSmartJSON(txt) {
-      let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      try { return JSON.parse(c); } catch {
-        const m = c.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
-        if (m) return JSON.parse(m[1]);
-        throw new Error("Format JSON invalide reçu.");
-      }
-    }
-
-    async function testConnection() {
-      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge();
-      const box = document.getElementById("api-test-res");
-      box.style.color = "var(--purple)"; box.textContent = "⏳ جاري الاختبار...";
-      try {
-        await callSmartEngine('Réponds par {"ok":true}');
-        box.style.color = "var(--green)"; box.textContent = `✅ متصل بنجاح وسريع! (${localStorage.getItem("dm_fast_gemini_model")})`;
-      } catch (e) { box.style.color = "#ef4444"; box.textContent = "❌ " + e.message; }
     }
 
     /* ==================== UI HELPERS ==================== */
@@ -1741,7 +1669,7 @@ JSON STRICT:
 Transcris INTÉGRALEMENT les phrases allemandes prononcées avec timestamp exact.
 Traduis en 4 langues (ar, fr, en, es).
 JSON STRICT: {"summary":"...","keyPoints":[{"time":"0:00","seconds":0,"summary":"..."}],"subtitles":[{"start":0,"duration":5,"de":"...",${ALL4_SCHEMA}}]}`;
-            const vidRes = await callGeminiCore([{ fileData: { fileUri: fullYtUrl } }, { text: vidPrompt }], "", "gemini-2.5-flash");
+            const vidRes = await callSmartEngine([{ fileData: { fileUri: fullYtUrl } }, { text: vidPrompt }]);
             if (Array.isArray(vidRes?.subtitles) && vidRes.subtitles.length) {
               subs = vidRes.subtitles.map((s, i) => ({ ...s, index: i, timeLabel: `${Math.floor(s.start / 60)}:${String(Math.floor(s.start % 60)).padStart(2, "0")}` }));
               summaryAi = vidRes.summary || ""; keyPoints = vidRes.keyPoints || [];
