@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>DeutschMaster — محمد عطاءالله</title>
+  <meta name="theme-color" content="#d9433b" />
+  <style>
+    :root{
+      --primary:#d9433b;--primary-grad:linear-gradient(135deg,#e5534b,#c9332b);
+      --orange:#e86c1f;--purple:#6d4aff;--purple-soft:#f3f0ff;
+      --bg:#f4f5f9;--card:#ffffff;--card-alt:#f8f9fc;--pill-bg:#fdf5f5;--pill-border:#f4d8d6;
+      --text:#1b2238;--muted:#6c7388;--border:#e2e5ed;--green:#0f7b5b;--blue:#1d4ed8;--teal:#0d9488;
+      --shadow:0 4px 18px rgba(27,34,56,.06);
+    }
+    html[data-theme="dark"]{
+      --bg:#0b0a10;--card:#15131d;--card-alt:#1e1b29;--pill-bg:#252038;--pill-border:#3b3459;
+      --text:#f4f4f8;--muted:#9ca3af;--border:#2e2b40;--purple-soft:#2b234d;
+      --shadow:0 8px 30px rgba(0,0,0,.45);
+    }
+    *{box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+    html,body{margin:0;padding:0;max-width:100%;overflow-x:hidden;background:var(--bg);color:var(--text);transition:background .2s,color .2s}
+    body{padding-bottom:104px}
+
+    .container{width:100%;max-width:540px;margin:0 auto;padding:14px;min-width:0}
+    .container > *{max-width:100%;min-width:0}
+    .words-grid-responsive{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;width:100%}
+    .phrases-grid-responsive{display:flex;flex-direction:column;gap:6px}
+    .scenario-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:10px}
+    .docs-grid-responsive{display:flex;flex-direction:column;gap:10px}
+
+    @media(min-width:768px){
+      .container{max-width:920px;padding:24px}
+      .words-grid-responsive{grid-template-columns:repeat(3,1fr);gap:12px}
+      .phrases-grid-responsive{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+      .docs-grid-responsive{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+      .scenario-grid{grid-template-columns:repeat(3,1fr)}
+      .bottom-nav,.audio-dock{max-width:680px!important}
+      .sheet{max-width:680px!important;border-radius:26px!important;margin:auto}
+    }
+    @media(min-width:1100px){
+      .container{max-width:1160px;padding:30px}
+      .words-grid-responsive{grid-template-columns:repeat(4,1fr)}
+      .scenario-grid{grid-template-columns:repeat(4,1fr)}
+    }
+
+    .hidden{display:none!important}
+    .header-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:6px;flex-wrap:wrap}
+    h1{font-size:22px;margin:0;font-weight:800}
+    .dev-badge{font-size:12px;color:var(--muted);font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px;direction:rtl}
+    .dev-badge span{color:var(--primary);font-weight:800}
+    .header-actions{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+    .lang-select,.api-badge,.theme-btn{border:1px solid var(--border);background:var(--card);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;outline:none;color:var(--text);cursor:pointer}
+    .api-badge.on{border-color:var(--green);color:var(--green);background:rgba(15,123,91,.12)}
+
+    /* CONFIG PANEL */
+    .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
+    .api-panel input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
+    .api-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .btn-sm{flex:1;padding:10px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font-size:12.5px;min-width:80px}
+    .btn-save{background:var(--green);color:#fff}
+    .btn-test{background:var(--purple-soft);color:var(--purple)}
+    .btn-close{background:var(--card-alt);color:var(--text)}
+
+    /* TABS & MODE BARS */
+    .top-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card-alt);border:1px solid var(--border);border-radius:18px;padding:4px;margin-bottom:14px}
+    .top-tabs.two{grid-template-columns:repeat(2,1fr)}
+    .top-tabs.three{grid-template-columns:repeat(3,1fr);max-width:420px;margin:0 auto 14px}
+    .top-tab{border:none;background:transparent;padding:10px 4px;border-radius:14px;font-weight:700;font-size:12.5px;color:var(--muted);cursor:pointer;transition:.18s}
+    .top-tab.active{background:var(--card);color:var(--primary);box-shadow:0 2px 10px rgba(0,0,0,.08)}
+    .top-tab.green-active{background:var(--green)!important;color:#fff!important}
+
+    .mode-bar{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:12px;scrollbar-width:none;max-width:100%}
+    .mode-bar::-webkit-scrollbar{display:none}
+    .mode-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:18px;padding:7px 13px;font-size:12px;font-weight:700;white-space:nowrap;cursor:pointer}
+    .mode-pill.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+    .mode-pill.cat-akk.active{background:var(--blue);border-color:var(--blue)}
+    .mode-pill.cat-dat.active{background:var(--green);border-color:var(--green)}
+    .mode-pill.cat-both.active{background:var(--orange);border-color:var(--orange)}
+    .mode-pill.cat-special.active{background:var(--teal);border-color:var(--teal)}
+
+    /* SEARCH BAR */
+    .search-box-unified{display:flex;align-items:center;background:var(--card);border:1.5px solid var(--border);border-radius:18px;padding:4px 10px 4px 14px;margin-bottom:14px;box-shadow:var(--shadow);max-width:100%;min-width:0}
+    .search-box-unified:focus-within{border-color:var(--purple)}
+    .search-box-unified.mode-highlight{border-color:var(--purple);box-shadow:0 0 0 3px var(--purple-soft)}
+    .search-box-unified input{border:none;outline:none;flex:1;font-size:15px;color:var(--text);background:transparent;padding:10px 6px;min-width:0}
+    .icon-click-btn{border:none;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:6px;border-radius:10px;font-size:17px;flex-shrink:0}
+    .clear-circle-btn{background:#94a3b8;color:#fff;width:24px;height:24px;border-radius:50%;font-size:12px;margin-left:4px;display:inline-flex;align-items:center;justify-content:center;border:none;cursor:pointer;flex-shrink:0}
+
+    .filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px;scrollbar-width:none;max-width:100%}
+    .filters::-webkit-scrollbar{display:none}
+    select.level-select{border:1.5px solid var(--green);background:rgba(15,123,91,.12);color:var(--green);font-weight:700;border-radius:20px;padding:8px 14px;font-size:14px;outline:none}
+    .cat-pill{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:20px;padding:8px 14px;font-size:13px;white-space:nowrap;cursor:pointer;font-weight:600}
+    .cat-pill.active{background:var(--purple);color:#fff;border-color:var(--purple)}
+    .gen-btn{width:100%;background:var(--card);border:1.5px solid var(--pill-border);color:var(--primary);font-weight:800;font-size:16px;padding:14px;border-radius:16px;cursor:pointer;margin-bottom:14px;box-shadow:var(--shadow)}
+    .gen-btn:disabled{opacity:.6;cursor:wait}
+
+    /* CARDS & WORDS */
+    .card{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid var(--border);max-width:100%;min-width:0}
+    .word-pill-item{width:100%;min-width:0;word-break:break-word;background:var(--pill-bg);border:1.5px solid var(--pill-border);padding:11px 12px;border-radius:22px;font-size:14.5px;font-weight:700;color:var(--text);text-align:center;cursor:pointer;transition:.12s;display:block}
+    .word-pill-item:active{transform:scale(0.98)}
+
+    .tutor-cta-btn{width:100%;background:var(--primary-grad);color:#fff;border-radius:20px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 8px 22px rgba(217,67,59,.28);display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:14px;border:none}
+    .phrase-item{padding:14px 12px;border-bottom:1px solid var(--border);background:var(--card-alt);border-radius:16px;margin-bottom:8px}
+    .phrase-head{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+    .clickable-word{cursor:pointer;border-radius:5px;padding:1px 3px}
+    .clickable-word:hover,.clickable-word:active{background:var(--purple-soft);color:var(--purple)}
+    .ar-line{direction:rtl;text-align:right;font-weight:500}
+    .icon-btn{border:none;background:var(--card);color:var(--text);padding:6px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;flex-shrink:0;border:1px solid var(--border)}
+    .hint-tip{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px;direction:rtl}
+    .error-msg{color:#ef4444;background:rgba(239,68,68,.12);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:12px;display:none;direction:auto}
+    .status-msg{color:var(--purple);background:var(--purple-soft);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:700;margin-bottom:12px;display:none;text-align:center}
+
+    /* LECTEUR */
+    .import-hero-btn{width:100%;background:linear-gradient(135deg,#f37b2d,#e05c12);color:#fff;border:none;border-radius:18px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:16px;box-shadow:var(--shadow)}
+    .doc-card{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;gap:12px}
+    .doc-cover{width:58px;height:70px;border-radius:12px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:2px;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
+    .doc-cover img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+    .reader-page-preview{width:100%;max-height:260px;object-fit:contain;border-radius:18px;margin-bottom:16px;background:#050508;display:block;border:2px solid var(--border);box-shadow:var(--shadow)}
+    .reader-topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .reader-pill{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}
+    .r-sentence-card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:1.5px solid var(--border)}
+    .r-sentence-card.active-sent{border-color:var(--orange);background:rgba(232,108,31,.08)}
+    .r-book-wrap{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:20px;font-size:17.5px;line-height:1.9;margin-bottom:16px}
+    .r-book-sent.active-sent{background:rgba(232,108,31,.25);border-radius:6px;padding:2px}
+    .audio-dock{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 24px);max-width:456px;z-index:40;background:var(--card);border-radius:26px;padding:14px 18px;border:1px solid var(--border);box-shadow:0 12px 35px rgba(0,0,0,.2)}
+    .dock-progress-bg{height:6px;background:var(--border);border-radius:6px;overflow:hidden;margin:10px 0}
+    .dock-progress-fill{height:100%;background:var(--purple);width:0%}
+    .dock-icon-btn{border:none;background:var(--card-alt);color:var(--text);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
+    .play-main-btn{width:46px;height:46px;border-radius:50%;border:none;background:var(--purple);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+
+    /* SHEETS */
+    .sheet-backdrop{position:fixed;inset:0;background:rgba(10,12,24,.65);z-index:110;display:none;align-items:flex-end;justify-content:center}
+    .sheet-backdrop.open{display:flex!important}
+    .sheet{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:28px 28px 0 0;padding:0 20px 28px}
+    .sheet.dark-sheet{background:#181624;color:#f8fafc}
+    .sheet-top{position:sticky;top:0;background:inherit;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;border-bottom:1px solid var(--border)}
+    .circle-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--card-alt);color:var(--text);font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+    .bottom-nav{position:fixed;bottom:12px;left:50%;transform:translateX(-50%);width:calc(100% - 20px);max-width:472px;z-index:30;background:var(--card);border:1px solid var(--border);border-radius:28px;padding:8px 4px;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;box-shadow:0 10px 28px rgba(0,0,0,.18)}
+    .nav-btn{border:none;background:transparent;padding:9px 2px;border-radius:20px;font-size:10.5px;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+    .nav-btn.active{background:var(--primary-grad);color:#fff}
+    .lvl-tag{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--green);padding:3px 9px;border-radius:8px;margin-right:6px}
+    .context-card{border:1.5px solid #a78bfa;background:var(--purple-soft);border-radius:18px;padding:16px;margin-bottom:16px}
+    .pos-badge{display:inline-block;font-size:11.5px;font-weight:800;color:var(--purple);background:var(--card);padding:3px 9px;border-radius:8px;margin-right:6px;border:1px solid var(--border)}
+    .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border)}
+    .hl{color:var(--purple);font-weight:700}
+    .sec-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:18px 0 10px}
+    .sec-bar{width:4px;height:19px;background:var(--purple);border-radius:4px}
+    .detail-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
+    .ling-btn{border:1px solid var(--border);background:var(--card-alt);color:var(--text);border-radius:14px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+    .ling-btn.active{background:var(--purple-soft);border-color:var(--purple);color:var(--purple)}
+    .user-bubble{background:var(--purple);color:#fff;border-radius:20px;padding:14px 18px;margin-bottom:14px;margin-left:auto;max-width:85%}
+    .tutor-bubble{background:var(--card);color:var(--text);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:92%;border:1px solid var(--border)}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- HEADER -->
+    <div id="main-header">
+      <div class="header-row">
+        <h1 id="page-title">Générer</h1>
+        <div class="header-actions">
+          <button id="theme-toggle-btn" class="theme-btn" onclick="cycleTheme()" title="Thème">☀️</button>
+          <select id="trans-lang" class="lang-select" onchange="onTransLangChange()">
+            <option value="ALL">🌐 4 Langues</option>
+            <option value="ar">🇸🇦 العربية</option>
+            <option value="fr">🇫🇷 Français</option>
+            <option value="en">🇬🇧 English</option>
+            <option value="es">🇪🇸 Español</option>
+          </select>
+          <button id="api-badge" class="api-badge" onclick="toggleApiPanel()">⚙️ Config</button>
+        </div>
+      </div>
+      <div class="dev-badge">👨‍💻 تطوير: <span>محمد عطاءالله</span> • مهندس معلوميات</div>
+    </div>
+
+    <!-- CONFIG PANEL -->
+    <div id="api-panel" class="api-panel">
+      <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Groq أو Google AI Studio (مفصولة بفاصلة)</div>
+      <div style="display:flex;gap:6px;align-items:center;margin:6px 0 12px">
+        <input id="api-key-input" type="password" autocomplete="off" placeholder="gsk_... أو AIzaSy..." style="flex:1;margin:0" />
+        <button class="icon-btn" onclick="toggleApiKeyMask()" id="btn-mask-key" title="Afficher/Masquer">👁️</button>
+      </div>
+      <div class="api-actions">
+        <button class="btn-sm btn-save" onclick="saveApiKey()">حفظ</button>
+        <button class="btn-sm btn-test" onclick="testConnection()">⚡ اختبار الذكاء</button>
+        <button class="btn-sm btn-close" onclick="toggleApiPanel()">إغلاق</button>
+      </div>
+      <div id="api-test-res" style="font-size:12.5px;margin-top:8px;font-weight:700"></div>
+    </div>
+
+    <div id="status-box" class="status-msg"></div>
+    <div id="error-box" class="error-msg"></div>
+
+    <!-- ==================== 1. SECTION GÉNÉRER ==================== -->
+    <div id="sec-generate">
+      <div class="top-tabs">
+        <button class="top-tab active" onclick="setMode('mots',this)">💡 Mots</button>
+        <button class="top-tab" onclick="setMode('phrases',this)">💬 Phrases</button>
+        <button class="top-tab" onclick="setMode('histoire',this)">📖 Histoire</button>
+      </div>
+
+      <div id="text-controls">
+        <div class="mode-bar">
+          <button class="mode-pill active" onclick="setGrammarMode('general', this)">🌐 Général</button>
+          <button class="mode-pill" onclick="setGrammarMode('verb_deriv', this)">⚡ Verbes Dérivés</button>
+          <button class="mode-pill" onclick="setGrammarMode('prep_verb', this)">🎯 Prép. + Verbes</button>
+          <button class="mode-pill" onclick="setGrammarMode('prefix', this)">🧩 Préfixe</button>
+          <button class="mode-pill cat-akk" onclick="setGrammarMode('akk', this)">🔵 + Akkusativ</button>
+          <button class="mode-pill cat-dat" onclick="setGrammarMode('dat', this)">🟢 + Dativ</button>
+          <button class="mode-pill cat-both" onclick="setGrammarMode('both', this)">🟣 Akk + Dat</button>
+          <button class="mode-pill cat-special" onclick="setGrammarMode('konnektoren', this)">🔗 Konnektoren</button>
+          <button class="mode-pill cat-special" onclick="setGrammarMode('antonym', this)">⚖️ Antonym</button>
+        </div>
+
+        <div class="search-box-unified" id="search-box-wrap">
+          <span style="font-size:16px;margin-right:4px">✏️</span>
+          <input id="search-input" type="text" placeholder="Écris un sujet, nom (Der, Die, Das)..." value="Der" />
+          <button class="icon-click-btn" onclick="pasteClipboardToInput('search-input')" title="Coller">📋</button>
+          <button class="clear-circle-btn" onclick="clearSearch()" title="Effacer">✕</button>
+        </div>
+
+        <div class="filters">
+          <select id="level-select" class="level-select">
+            <option value="A1">A1</option><option value="A2">A2</option><option value="B1">B1</option><option value="B2">B2</option><option value="C1">C1</option>
+          </select>
+          <button class="cat-pill active" onclick="setCat('Général',this)">🌍 Général</button>
+          <button class="cat-pill" onclick="setCat('Maison et Objets',this)">🏠 Maison</button>
+          <button class="cat-pill" onclick="setCat('Animaux',this)">🐾 Animaux</button>
+          <button class="cat-pill" onclick="setCat('Nourriture et Boisson',this)">🍲 Nourriture</button>
+        </div>
+        <button id="gen-btn" class="gen-btn" onclick="handleGenerate()">↻ Générer (12 mots stricts)</button>
+      </div>
+
+      <div class="hint-tip">✨ اضغط على أي كلمة للشرح المعمق وحفظها في بنك الكلمات</div>
+      <div id="mots-view" class="card"><div id="words-grid" class="words-grid-responsive"></div></div>
+      <div id="phrases-view" class="card hidden"><div id="phrases-list" class="phrases-grid-responsive"></div></div>
+      <div id="histoire-view" class="card hidden" style="line-height:1.85;font-size:16px"></div>
+    </div>
+
+    <!-- ==================== 4. SECTION LECTEUR ==================== -->
+    <div id="sec-reader" class="hidden">
+      <div id="reader-library">
+        <button class="import-hero-btn" onclick="document.getElementById('reader-gallery').click()">📷 Importer Page (OCR + Analyse)</button>
+        <div id="reader-docs-list" class="docs-grid-responsive"></div>
+      </div>
+      <div id="reader-view" class="hidden">
+        <div class="reader-topbar">
+          <button class="reader-pill" onclick="exitReader()">← Retour</button>
+          <div id="reader-doc-title" style="font-weight:800;font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap"></div>
+          <button class="reader-pill" onclick="toggleReaderMode()" id="btn-rmode">☰</button>
+        </div>
+        <img id="reader-page-img" class="reader-page-preview hidden" src="" alt="Aperçu Page" />
+        <div id="reader-body" style="padding-bottom:140px"></div>
+      </div>
+      <input id="reader-gallery" type="file" accept="image/*" class="hidden" onchange="onReaderFilesAdded(this)" />
+    </div>
+
+    <!-- ==================== 5. VOCAB & 6. QUIZ ==================== -->
+    <div id="sec-vocab" class="hidden">
+      <div class="card"><div style="font-weight:800;font-size:18px">🔖 Vocabulaire enregistré</div><div id="v-total" style="font-size:32px;font-weight:800;margin:4px 0">0</div></div>
+      <div id="vocab-list" class="docs-grid-responsive"></div>
+    </div>
+
+    <div id="sec-quiz" class="hidden">
+      <div class="card" style="text-align:center">
+        <div id="quiz-inst" style="color:var(--muted);font-size:13px">Devine l'article (der / die / das)</div>
+        <div id="quiz-word" style="font-size:26px;font-weight:800;margin:16px 0 6px"></div>
+        <div id="quiz-feedback" style="font-size:14px;font-weight:700;min-height:22px;margin-bottom:10px"></div>
+        <div id="quiz-options-box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+        <button class="gen-btn" style="margin-top:12px;background:var(--purple-soft);color:var(--purple);border:none" onclick="nextQuiz()">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL WORD SHEET -->
+  <div id="word-backdrop" class="sheet-backdrop" onclick="closeSheet(event)">
+    <div class="sheet" id="word-sheet-box" onclick="event.stopPropagation()">
+      <div class="sheet-top">
+        <button class="circle-btn" onclick="closeSheet()">✕</button>
+        <div id="sheet-mini-title" style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px"></div>
+        <button class="circle-btn" id="sheet-fav-btn" onclick="toggleFavFromSheet()">🤍</button>
+      </div>
+      <div id="sheet-body" style="padding-top:10px"></div>
+    </div>
+  </div>
+
+  <!-- NAVIGATION BASSE -->
+  <div class="bottom-nav" id="bottom-nav">
+    <button class="nav-btn active" onclick="switchNav('generate',this)">💡 Générer</button>
+    <button class="nav-btn" onclick="switchNav('reader',this)">📖 Lecteur</button>
+    <button class="nav-btn" onclick="switchNav('vocab',this)">🔖 Vocab</button>
+    <button class="nav-btn" onclick="switchNav('quiz',this)">🎙️ Quiz</button>
+  </div>
+
+  <script>
+    /* ==================== THEME ==================== */
+    let currentTheme = localStorage.getItem("dm_theme") || "system";
+    function setTheme(t) { currentTheme = t; localStorage.setItem("dm_theme", t); applyTheme(); }
+    function cycleTheme() { setTheme(currentTheme === "dark" ? "light" : "dark"); }
+    function applyTheme() {
+      const r = currentTheme === "system" ? (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : currentTheme;
+      document.documentElement.setAttribute("data-theme", r);
+      document.getElementById("theme-toggle-btn").textContent = r === "dark" ? "🌙" : "☀️";
+    }
+
+    /* ==================== بنك الكلمات المتكامل لضمان 12 كلمة ==================== */
+    const EXPANDED_FALLBACK_POOL = [
+      { w:"der Schrank (die Schränke)", art:"der", pos:"Nomen", level:"A1", ar_explain:"خزانة الملابس أو الأواني.", fr:"l'armoire", en:"the wardrobe", es:"el armario", ar:"الخزانة", ex:"Der Schrank steht im Schlafzimmer.", exFr:"L'armoire est dans la chambre.", exEn:"The wardrobe is in the bedroom.", exEs:"El armario está en el dormitorio.", exAr:"الخزانة في غرفة النوم." },
+      { w:"der Garten (die Gärten)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحديقة المنزلية.", fr:"le jardin", en:"the garden", es:"el jardín", ar:"الحديقة", ex:"Die Kinder spielen im Garten.", exFr:"Les enfants jouent dans le jardin.", exEn:"The children play in the garden.", exEs:"Los niños juegan en el jardín.", exAr:"الأطفال يلعبون في الحديقة." },
+      { w:"der Arm (die Arme)", art:"der", pos:"Nomen", level:"A1", ar_explain:"ذراع الإنسان.", fr:"le bras", en:"the arm", es:"el brazo", ar:"الذراع", ex:"Mein rechter Arm tut weh.", exFr:"Mon bras droit me fait mal.", exEn:"My right arm hurts.", exEs:"Me duele el brazo derecho.", exAr:"ذراعي الأيمن يؤلمني." },
+      { w:"der Bär (die Bären)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الدب.", fr:"l'ours", en:"the bear", es:"el oso", ar:"الدب", ex:"Der Bär schläft im Winter.", exFr:"L'ours dort en hiver.", exEn:"The bear sleeps in winter.", exEs:"El oso duerme en invierno.", exAr:"الدب ينام في الشتاء." },
+      { w:"der Wolf (die Wölfe)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الذئب.", fr:"le loup", en:"the wolf", es:"el lobo", ar:"الذئب", ex:"Der Wolf heult in der Nacht.", exFr:"Le loup hurle la nuit.", exEn:"The wolf howls at night.", exEs:"El lobo aúlla por la noche.", exAr:"الذئب يعوي في الليل." },
+      { w:"der Mond (die Monde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القمر في السماء.", fr:"la lune", en:"the moon", es:"la luna", ar:"القمر", ex:"Der Mond scheint heute Nacht hell.", exFr:"La lune brille ce soir.", exEn:"The moon is shining bright tonight.", exEs:"La luna brilla esta noche.", exAr:"القمر يسطع الليلة بوضوح." },
+      { w:"der Wind (die Winde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حركة الرياح.", fr:"le vent", en:"the wind", es:"el viento", ar:"الرياح", ex:"Der Wind weht heute stark.", exFr:"Le vent souffle fort aujourd'hui.", exEn:"The wind is blowing strongly today.", exEs:"El viento sopla fuerte hoy.", exAr:"الرياح تهب بقوة اليوم." },
+      { w:"der Berg (die Berge)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الجبل الشاهق.", fr:"la montagne", en:"the mountain", es:"la montaña", ar:"الجبل", ex:"Wir wandern auf den hohen Berg.", exFr:"Nous marchons sur la haute montagne.", exEn:"We hike up the high mountain.", exEs:"Caminamos hacia la alta montaña.", exAr:"نحن نتسلق الجبل العالي." },
+      { w:"der Schuh (die Schuhe)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحذاء.", fr:"la chaussure", en:"the shoe", es:"el zapato", ar:"الحذاء", ex:"Ich ziehe meine neuen Schuhe an.", exFr:"Je mets mes nouvelles chaussures.", exEn:"I put on my new shoes.", exEs:"Me pongo mis zapatos nuevos.", exAr:"أرتدي حذائي الجديد." },
+      { w:"der Hut (die Hüte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القبعة التي توضع على الرأس.", fr:"le chapeau", en:"the hat", es:"el sombrero", ar:"القبعة", ex:"Er trägt einen schwarzen Hut.", exFr:"Il porte un chapeau noir.", exEn:"He wears a black hat.", exEs:"Lleva un sombrero negro.", exAr:"يرتدي قبعة سوداء." },
+      { w:"der Schlüssel (die Schlüssel)", art:"der", pos:"Nomen", level:"A1", ar_explain:"مفتاح الباب.", fr:"la clé", en:"the key", es:"la llave", ar:"المفتاح", ex:"Ich suche meinen Schlüssel.", exFr:"Je cherche ma clé.", exEn:"I am looking for my key.", exEs:"Estoy buscando mi llave.", exAr:"أبحث عن مفتاحي." },
+      { w:"der Koffer (die Koffer)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حقيبة السفر.", fr:"la valise", en:"the suitcase", es:"el maleta", ar:"حقيبة السفر", ex:"Der Koffer ist sehr schwer.", exFr:"La valise est très lourde.", exEn:"The suitcase is very heavy.", exEs:"La maleta es muy pesada.", exAr:"حقيبة السفر ثقيلة جداً." }
+    ];
+
+    let savedWords = JSON.parse(localStorage.getItem("dm_saved_v1") || "[]");
+    let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "[]");
+    let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 12);
+    let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
+    let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot.", fr:"Aujourd'hui l'homme achète du fromage.", en:"Today the man buys cheese.", es:"Hoy el hombre compra queso.", ar:"اليوم يشتري الرجل جبناً." };
+    let currentMode = "mots", grammarMode = "general", currentCat = "Général";
+    let activeSheetItem = null, activeDoc = null, readerIdx = 0, quizItem = null;
+
+    /* ==================== AUDIO ==================== */
+    function speak(text, lang = "de") {
+      if (!text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/\([^)]*\)/g, "").trim());
+        u.lang = lang === "de" ? "de-DE" : (lang === "ar" ? "ar-SA" : "fr-FR");
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    /* ==================== DYNAMIC ENGINE (GROQ 2026 + GEMINI) ==================== */
+    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
+    const getApiKey = () => getApiKeys()[0] || "";
+
+    function toggleApiKeyMask() {
+      const inp = document.getElementById("api-key-input");
+      inp.type = inp.type === "password" ? "text" : "password";
+    }
+    function updateApiBadge() {
+      const b = document.getElementById("api-badge"), keys = getApiKeys();
+      if (!b) return;
+      const isGroq = keys.some(k => k.startsWith("gsk_"));
+      b.textContent = keys.length ? (isGroq ? "⚡ GROQ" : "🟢 GEMINI") : "⚙️ Config";
+      b.classList.toggle("on", keys.length > 0);
+    }
+    function toggleApiPanel() {
+      const p = document.getElementById("api-panel");
+      p.style.display = p.style.display === "block" ? "none" : "block";
+      document.getElementById("api-key-input").value = localStorage.getItem("dm_api_keys") || "";
+    }
+    function saveApiKey() {
+      const inp = document.getElementById("api-key-input");
+      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
+      updateApiBadge();
+      toggleApiPanel();
+    }
+
+    const STRICT_LANG_SYS = `RÈGLE LANGUES OBLIGATOIRES: Toutes les traductions doivent être fournies en Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es").
+Format JSON STRICT uniquement, sans aucun texte d'accompagnement.`;
+
+    // نماذج Groq الرسمية المعتمدة في 2026 حسب وثائق الإيقاف
+    const GROQ_MODELS_2026 = [
+      "openai/gpt-oss-20b",
+      "openai/gpt-oss-120b",
+      "qwen/qwen3.8-27b"
+    ];
+
+    async function callGroqEngine(apiKey, prompt, sys, imgObj = null) {
+      // محاولة فحص النماذج المتاحة في حسابك ديناميكياً لتجنب أي 404 مستقبلاً
+      let modelsToTry = GROQ_MODELS_2026;
+      try {
+        const modelCheck = await fetch("https://api.groq.com/openai/v1/models", {
+          headers: { "Authorization": `Bearer ${apiKey}` }
+        });
+        if (modelCheck.ok) {
+          const mData = await modelCheck.json();
+          const activeIds = (mData.data || []).map(m => m.id);
+          const found = activeIds.filter(id => id.includes("gpt-oss") || id.includes("qwen"));
+          if (found.length) modelsToTry = found;
+        }
+      } catch {}
+
+      if (imgObj) modelsToTry = ["qwen/qwen3.8-27b", ...modelsToTry];
+
+      let lastErr = "Erreur Groq";
+      for (const model of modelsToTry) {
+        try {
+          const userContent = [];
+          userContent.push({ type: "text", text: typeof prompt === "string" ? prompt : JSON.stringify(prompt) });
+          if (imgObj?.dataUrl) {
+            userContent.push({ type: "image_url", image_url: { url: imgObj.dataUrl } });
+          }
+
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              model: model,
+              response_format: { type: "json_object" },
+              temperature: 0.5,
+              messages: [
+                { role: "system", content: sys },
+                { role: "user", content: userContent.length === 1 && !imgObj ? userContent[0].text : userContent }
+              ]
+            })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.choices?.[0]?.message?.content) {
+            localStorage.setItem("dm_active_model_name", model);
+            return parseSmartJSON(data.choices[0].message.content);
+          }
+          lastErr = data?.error?.message || `HTTP ${res.status}`;
+          if (/decommissioned|does not exist|not found|access/i.test(lastErr)) continue;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    async function callGeminiEngine(apiKey, prompt, sys, imgObj = null) {
+      const models = ["gemini-3.5-flash-lite", "gemini-flash-lite-latest", "gemini-3.1-flash-lite"];
+      const parts = [{ text: prompt }];
+      if (imgObj?.mimeType && imgObj?.base64) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+
+      for (const m of models) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ role: "user", parts }],
+              systemInstruction: { parts: [{ text: `${STRICT_LANG_SYS}\n${sys}` }] },
+              generationConfig: { responseMimeType: "application/json", temperature: 0.5 }
+            })
+          });
+          const data = await res.json();
+          if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+            localStorage.setItem("dm_active_model_name", m);
+            return parseSmartJSON(data.candidates[0].content.parts[0].text);
+          }
+        } catch {}
+      }
+      throw new Error("فشل الاتصال بـ Gemini.");
+    }
+
+    async function callSmartEngine(prompt, sys = "", imgObj = null) {
+      const key = getApiKey();
+      if (!key) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
+      if (key.startsWith("gsk_")) {
+        return callGroqEngine(key, prompt, `${STRICT_LANG_SYS}\n${sys}`, imgObj);
+      }
+      return callGeminiEngine(key, prompt, sys, imgObj);
+    }
+
+    function parseSmartJSON(txt) {
+      let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      try {
+        return JSON.parse(c);
+      } catch (err) {
+        const match = c.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+        if (match) {
+          try {
+            return JSON.parse(match[1].replace(/,\s*([\]}])/g, '$1'));
+          } catch {}
+        }
+        throw new Error("تنسيق JSON غير صالح من الخادم.");
+      }
+    }
+
+    async function testConnection() {
+      const inp = document.getElementById("api-key-input");
+      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
+      updateApiBadge();
+      const box = document.getElementById("api-test-res");
+      box.style.color = "var(--purple)";
+      box.textContent = "⏳ جاري فحص الاتصال التلقائي...";
+
+      try {
+        await callSmartEngine('Réponds par {"status":"ok"}');
+        const activeM = localStorage.getItem("dm_active_model_name") || "2026 Engine";
+        box.style.color = "var(--green)";
+        box.textContent = `✅ متصل بنجاح 100%! النموذج النشط: ${activeM}`;
+      } catch (e) {
+        box.style.color = "#ef4444";
+        box.textContent = "❌ " + e.message;
+      }
+    }
+
+    /* ==================== 1. GÉNÉRER (12 كلمة صارمة) ==================== */
+    const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
+    const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
+
+    function setMode(m, el) {
+      currentMode = m;
+      document.querySelectorAll("#sec-generate .top-tab").forEach(t => t.classList.remove("active"));
+      el.classList.add("active");
+      document.getElementById("mots-view").classList.toggle("hidden", m !== "mots");
+      document.getElementById("phrases-view").classList.toggle("hidden", m !== "phrases");
+      document.getElementById("histoire-view").classList.toggle("hidden", m !== "histoire");
+    }
+    function setGrammarMode(m, el) {
+      grammarMode = m;
+      document.querySelectorAll(".mode-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+    }
+    function clearSearch() { document.getElementById("search-input").value = ""; }
+    function setCat(c, el) {
+      currentCat = c;
+      document.querySelectorAll(".cat-pill").forEach(p => p.classList.remove("active"));
+      el.classList.add("active");
+    }
+
+    async function handleGenerate() {
+      const errBox = document.getElementById("error-box");
+      errBox.style.display = "none";
+      const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
+      const btn = document.getElementById("gen-btn");
+      btn.disabled = true; btn.textContent = `⏳ Génération (${lvl})...`;
+
+      try {
+        if (!getApiKey()) {
+          currentWords = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5).slice(0, 12);
+          currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
+          renderAll();
+          return;
+        }
+
+        if (currentMode === "histoire") {
+          currentStory = await callSmartEngine(`Écris une histoire allemande CECRL ${lvl} (6-8 phrases) sur "${query || currentCat}". Traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`);
+        } else if (currentMode === "phrases") {
+          const res = await callSmartEngine(`Génère 10 phrases allemandes CECRL ${lvl} sur "${query || currentCat}". Traduis en 4 langues. JSON array: [{"de":"...",${ALL4_SCHEMA}}]`);
+          currentPhrases = Array.isArray(res) ? res : (res.phrases || []);
+        } else {
+          const prompt = `Professeur d'allemand expert. Niveau: ${lvl}. Sujet: "${query || currentCat}".
+Génère STRICTEMENT un tableau JSON de 12 mots/noms utiles de niveau ${lvl} avec articles et pluriels:
+[{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen","level":"${lvl}","ar_explain":"...","fr":"...","en":"...","es":"...","ar":"...","ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+
+          const res = await callSmartEngine(prompt);
+          let rawList = Array.isArray(res) ? res : (res.words || res.vocabulary || res.items || []);
+
+          let valid = rawList.filter(x => x && (x.singular || x.w));
+
+          // إذا رجع الذكاء الاصطناعي أقل من 12 كلمة يتم استكمالها فوراً لتصبح 12 كلمة بالضبط
+          if (valid.length < 12) {
+            const pool = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+            for (const p of pool) {
+              if (!valid.some(v => cleanBaseWord(v.singular || v.w).toLowerCase() === cleanBaseWord(p.w).toLowerCase())) {
+                valid.push(p);
+                if (valid.length >= 12) break;
+              }
+            }
+          }
+
+          currentWords = valid.slice(0, 12).map(x => {
+            const s = (x.singular || x.w || "").trim(), p = (x.plural || "").trim();
+            return { ...x, w: (p && !s.includes("(")) ? `${s} (${p.replace(/^\(|\)$/g, "")})` : s };
+          });
+          currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
+        }
+        renderAll();
+      } catch (e) {
+        errBox.style.display = "block";
+        errBox.textContent = "⚠️ " + e.message + " — تم توليد 12 كلمة تلقائياً.";
+        currentWords = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5).slice(0, 12);
+        currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
+        renderAll();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Générer (12 mots stricts)";
+      }
+    }
+
+    function renderAll() {
+      const grid = document.getElementById("words-grid"), pv = document.getElementById("phrases-list"), sv = document.getElementById("histoire-view");
+      grid.innerHTML = ""; pv.innerHTML = ""; sv.innerHTML = "";
+
+      currentWords.forEach(item => {
+        const b = document.createElement("button");
+        b.className = "word-pill-item";
+        b.textContent = item.w;
+        b.onclick = () => openWordSheet(item);
+        grid.appendChild(b);
+      });
+
+      currentPhrases.forEach(item => {
+        const p = document.createElement("div"); p.className = "phrase-item";
+        p.innerHTML = `<div class="phrase-head"><strong>${item.de}</strong><button class="icon-btn" onclick="speak('${item.de.replace(/'/g, "\\'")}')">🔊</button></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:4px">${item.ar ? '🇸🇦 ' + item.ar + '<br>' : ''}${item.fr ? '🇫🇷 ' + item.fr : ''}</div>`;
+        pv.appendChild(p);
+      });
+
+      sv.innerHTML = `<strong>Histoire (${document.getElementById("level-select").value})</strong><p>${currentStory.de}</p>
+      <div style="font-size:13px;color:var(--muted);margin-top:8px">${currentStory.ar ? '🇸🇦 ' + currentStory.ar + '<br>' : ''}${currentStory.fr ? '🇫🇷 ' + currentStory.fr : ''}</div>`;
+    }
+
+    /* ==================== WORD SHEET ==================== */
+    function openWordSheet(item) {
+      activeSheetItem = item;
+      document.getElementById("sheet-mini-title").textContent = item.w;
+      const b = document.getElementById("sheet-body");
+      b.innerHTML = `<div style="font-size:22px;font-weight:800">${item.w} <span class="lvl-tag">${item.level || 'A1'}</span></div>
+      <button class="dock-icon-btn" style="margin:8px 0" onclick="speak('${item.w.replace(/'/g, "\\'")}')">🔊 Écouter</button>
+      <div class="context-card">
+        ${item.ar_explain ? `<div class="ar-line" style="font-weight:700;margin-bottom:8px">${item.ar_explain}</div>` : ''}
+        ${item.ar ? `<div class="ar-line">🇸🇦 ${item.ar}</div>` : ''}
+        ${item.fr ? `<div>🇫🇷 ${item.fr}</div>` : ''}
+        ${item.en ? `<div>🇬🇧 ${item.en}</div>` : ''}
+        ${item.es ? `<div>🇪🇸 ${item.es}</div>` : ''}
+      </div>
+      ${item.ex ? `<div class="ex-row"><div><strong>${item.ex}</strong><div>${item.exFr || item.exAr || ''}</div></div><button class="icon-btn" onclick="speak('${item.ex.replace(/'/g, "\\'")}')">🔊</button></div>` : ''}`;
+
+      document.getElementById("sheet-fav-btn").textContent = savedWords.some(x => x.w === item.w) ? "❤️" : "🤍";
+      document.getElementById("word-backdrop").classList.add("open");
+      speak(item.w);
+    }
+    function closeSheet(e) {
+      if (e && e.target !== document.getElementById("word-backdrop")) return;
+      document.getElementById("word-backdrop").classList.remove("open");
+    }
+    function toggleFavFromSheet() {
+      if (!activeSheetItem) return;
+      const idx = savedWords.findIndex(x => x.w === activeSheetItem.w);
+      if (idx >= 0) savedWords.splice(idx, 1);
+      else savedWords.push(activeSheetItem);
+      localStorage.setItem("dm_saved_v1", JSON.stringify(savedWords));
+      document.getElementById("sheet-fav-btn").textContent = idx >= 0 ? "🤍" : "❤️";
+      renderVocab();
+    }
+
+    /* ==================== 4. LECTEUR ==================== */
+    function onReaderFilesAdded(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        const dataUrl = reader.result;
+        const imgObj = { dataUrl, mimeType: inp.files[0].type, base64: dataUrl.split(",")[1] };
+        document.getElementById("status-box").style.display = "block";
+        document.getElementById("status-box").textContent = "⏳ استخراج النص العربي والألماني بالصورة (OCR)...";
+
+        try {
+          const res = await callSmartEngine(`Analyse cette page en allemand. Découpe en phrases et traduis en 4 langues (ar, fr, en, es). JSON: {"title":"...","sentences":[{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}]}`, "", imgObj);
+          const doc = { id: Date.now(), title: res.title || "Page OCR", thumb: dataUrl, sentences: res.sentences || [] };
+          readerDocs.unshift(doc);
+          localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs));
+          openDocument(doc);
+        } catch (e) {
+          alert("خطأ OCR: " + e.message);
+        } finally {
+          document.getElementById("status-box").style.display = "none";
+          inp.value = "";
+        }
+      };
+      reader.readAsDataURL(inp.files[0]);
+    }
+
+    function renderReaderLibrary() {
+      const box = document.getElementById("reader-docs-list"); box.innerHTML = "";
+      readerDocs.forEach((doc, idx) => {
+        const c = document.createElement("div"); c.className = "doc-card"; c.onclick = () => openDocument(doc);
+        const th = doc.thumb ? `<div class="doc-cover"><img src="${doc.thumb}" alt="Cover" /></div>` : `<div class="doc-cover">📖</div>`;
+        c.innerHTML = `<div style="display:flex;align-items:center;gap:12px">${th}<div><strong>${doc.title}</strong><div style="font-size:12px;color:var(--muted)">${doc.sentences.length} phrases</div></div></div>
+        <button class="icon-btn" onclick="event.stopPropagation();readerDocs.splice(${idx},1);localStorage.setItem('dm_docs_v1',JSON.stringify(readerDocs));renderReaderLibrary()">🗑️</button>`;
+        box.appendChild(c);
+      });
+    }
+
+    function openDocument(doc) {
+      activeDoc = doc;
+      document.getElementById("reader-library").classList.add("hidden");
+      document.getElementById("reader-view").classList.remove("hidden");
+      document.getElementById("reader-doc-title").textContent = doc.title;
+      const pImg = document.getElementById("reader-page-img");
+      if (doc.thumb) { pImg.src = doc.thumb; pImg.classList.remove("hidden"); } else { pImg.classList.add("hidden"); }
+
+      const body = document.getElementById("reader-body"); body.innerHTML = "";
+      doc.sentences.forEach((s, idx) => {
+        const card = document.createElement("div"); card.className = "r-sentence-card";
+        card.innerHTML = `<div class="phrase-head"><strong>${s.de}</strong><button class="icon-btn" onclick="speak('${s.de.replace(/'/g, "\\'")}')">🔊</button></div>
+        <div style="font-size:13px;color:var(--muted);margin-top:6px">${s.ar ? '🇸🇦 ' + s.ar + '<br>' : ''}${s.fr ? '🇫🇷 ' + s.fr : ''}</div>`;
+        body.appendChild(card);
+      });
+    }
+    function exitReader() {
+      document.getElementById("reader-view").classList.add("hidden");
+      document.getElementById("reader-library").classList.remove("hidden");
+      renderReaderLibrary();
+    }
+
+    /* ==================== 5. VOCAB & 6. QUIZ ==================== */
+    function renderVocab() {
+      const box = document.getElementById("vocab-list"); box.innerHTML = "";
+      document.getElementById("v-total").textContent = savedWords.length;
+      savedWords.forEach((it, idx) => {
+        const c = document.createElement("div"); c.className = "card";
+        c.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><strong>${it.w}</strong><div><button class="icon-btn" onclick="speak('${it.w.replace(/'/g, "\\'")}')">🔊</button><button class="icon-btn" onclick="savedWords.splice(${idx},1);localStorage.setItem('dm_saved_v1',JSON.stringify(savedWords));renderVocab()">🗑️</button></div></div>`;
+        box.appendChild(c);
+      });
+    }
+
+    function nextQuiz() {
+      const pool = currentWords.length ? currentWords : EXPANDED_FALLBACK_POOL;
+      quizItem = pool[Math.floor(Math.random() * pool.length)];
+      const raw = quizItem.w || quizItem.singular;
+      const isNoun = !!(quizItem.art && ["der", "die", "das"].includes(quizItem.art.toLowerCase())) || /^(der|die|das)\s+/i.test(raw);
+
+      const inst = document.getElementById("quiz-inst"), wEl = document.getElementById("quiz-word"), opts = document.getElementById("quiz-options-box");
+      document.getElementById("quiz-feedback").textContent = "";
+      opts.innerHTML = "";
+
+      if (isNoun) {
+        inst.textContent = "Devine l'article du nom (der / die / das)";
+        wEl.textContent = raw.replace(/^(der|die|das)\s+/i, "___ ");
+        quizItem._ans = (quizItem.art || raw.match(/^(der|die|das)/i)[0]).toLowerCase();
+        ["der", "die", "das"].forEach(a => {
+          const btn = document.createElement("button"); btn.className = "gen-btn"; btn.textContent = a;
+          btn.onclick = () => answerQuiz(a); opts.appendChild(btn);
+        });
+      } else {
+        inst.textContent = "Quel est le cas de ce verbe ?";
+        wEl.textContent = cleanBaseWord(raw);
+        quizItem._ans = raw.includes("dat") ? "+ Dativ" : "+ Akkusativ";
+        ["+ Akkusativ", "+ Dativ", "+ auf (Akk)"].forEach(c => {
+          const btn = document.createElement("button"); btn.className = "gen-btn"; btn.textContent = c;
+          btn.onclick = () => answerQuiz(c); opts.appendChild(btn);
+        });
+      }
+    }
+    function answerQuiz(ans) {
+      const ok = ans.toLowerCase() === quizItem._ans.toLowerCase();
+      const fb = document.getElementById("quiz-feedback");
+      fb.style.color = ok ? "var(--green)" : "#ef4444";
+      fb.textContent = ok ? `✅ Richtig!` : `❌ Faux! C'était: ${quizItem._ans}`;
+      speak(quizItem.w || quizItem.singular);
+    }
+
+    /* ==================== GLOBAL NAVIGATION ==================== */
+    function switchNav(tab, el) {
+      document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.remove("active"));
+      el.classList.add("active");
+      ["generate", "reader", "vocab", "quiz"].forEach(s => {
+        const sec = document.getElementById("sec-" + s);
+        if (sec) sec.classList.toggle("hidden", s !== tab);
+      });
+      if (tab === "reader") renderReaderLibrary();
+      if (tab === "vocab") renderVocab();
+      if (tab === "quiz") nextQuiz();
+    }
+    function onTransLangChange() { renderAll(); }
+    function pasteClipboardToInput(id) {
+      navigator.clipboard.readText().then(t => { if(t) document.getElementById(id).value = t; });
+    }
+
+    /* INIT */
+    applyTheme();
+    updateApiBadge();
+    renderAll();
+  </script>
+</body>
+</html>
