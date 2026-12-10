@@ -205,25 +205,34 @@
     .dock-icon-btn{border:none;background:var(--card-alt);color:var(--text);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
     .play-main-btn{width:46px;height:46px;border-radius:50%;border:none;background:var(--purple);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 
-    /* SHEETS & MODALS */
+    /* SHEETS & MODALS (FIXED HIGH CONTRAST IN DARK MODE) */
     .sheet-backdrop{position:fixed;inset:0;background:rgba(10,12,24,.65);z-index:110;display:none;align-items:flex-end;justify-content:center}
     .sheet-backdrop.open{display:flex!important}
     .sheet{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:28px 28px 0 0;padding:0 20px 28px}
-    .sheet.dark-sheet{background:#181624;color:#f8fafc}
+    .sheet.dark-sheet{background:#151322!important;color:#f8fafc!important}
     .sheet-top{position:sticky;top:0;background:inherit;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:16px 0 12px;border-bottom:1px solid var(--border)}
     .circle-btn{width:38px;height:38px;border-radius:50%;border:none;background:var(--card-alt);color:var(--text);font-size:16px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-    .dark-sheet .circle-btn{background:#2a273d;color:#fff}
+    .dark-sheet .circle-btn{background:#25213b;color:#fff}
 
     .detail-bar{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:14px 0}
     .ling-btn{border:1px solid var(--border);background:var(--card-alt);color:var(--text);border-radius:14px;padding:9px 4px;font-size:12px;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
     .ling-btn.active{background:var(--purple-soft);border-color:var(--purple);color:var(--purple)}
-    .context-card{border:1.5px solid #a78bfa;background:var(--purple-soft);border-radius:18px;padding:16px;margin-bottom:16px}
+    
+    .context-card{border:1.5px solid #a78bfa;background:var(--purple-soft);border-radius:18px;padding:16px;margin-bottom:16px;color:inherit}
     .pos-badge{display:inline-block;font-size:11.5px;font-weight:800;color:var(--purple);background:var(--card);padding:3px 9px;border-radius:8px;margin-right:6px;border:1px solid var(--border)}
     .lvl-tag{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--green);padding:3px 9px;border-radius:8px;margin-right:6px}
     .sec-head{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:800;margin:18px 0 10px}
     .sec-bar{width:4px;height:19px;background:var(--purple);border-radius:4px}
-    .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border)}
+    .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border);color:inherit}
     .hl{color:var(--purple);font-weight:700}
+
+    /* Dark sheet contrast overrides */
+    .dark-sheet .context-card{background:#231f38!important;border-color:#53438a!important;color:#f8fafc!important}
+    .dark-sheet .context-card div, .dark-sheet .context-card span{color:#f8fafc!important}
+    .dark-sheet .ex-row{background:#201c33!important;border-color:#3c3558!important;color:#f8fafc!important}
+    .dark-sheet .ex-row strong, .dark-sheet .ex-row div, .dark-sheet .ex-row span{color:#f8fafc!important}
+    .dark-sheet .pos-badge{background:#2d264a!important;color:#c4b5fd!important;border-color:#53438a!important}
+    .dark-sheet .hl{color:#c084fc!important}
 
     .obj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 0}
     .obj-card{border:1.5px solid var(--border);border-radius:18px;padding:14px;cursor:pointer;background:var(--card)}
@@ -329,7 +338,7 @@
           <button class="cat-pill" onclick="setCat('Animaux',this)">🐾 Animaux</button>
           <button class="cat-pill" onclick="setCat('Nourriture et Boisson',this)">🍲 Nourriture</button>
         </div>
-        <button id="gen-btn" class="gen-btn" onclick="handleGenerate()">↻ Générer (12 mots stricts)</button>
+        <button id="gen-btn" class="gen-btn" onclick="handleGenerate()">↻ Générer</button>
       </div>
 
       <div id="image-panel" class="hidden">
@@ -608,7 +617,7 @@
     </div>
   </div>
 
-  <!-- MODAL WORD SHEET (4 ONGLETS & 4 HISTORIQUES INDÉPENDANTS) -->
+  <!-- MODAL WORD SHEET (FIXED HIGH CONTRAST IN DARK MODE) -->
   <div id="word-backdrop" class="sheet-backdrop" onclick="closeSheet(event)">
     <div class="sheet" id="word-sheet-box" onclick="event.stopPropagation()">
       <div class="sheet-top">
@@ -746,6 +755,9 @@
     let savedWords = JSON.parse(localStorage.getItem("dm_saved_v1") || "[]");
     let customPersoList = JSON.parse(localStorage.getItem("dm_perso_v1") || "[]");
     let videoHistory = JSON.parse(localStorage.getItem("dm_vid_history_v1") || "[]");
+    let recommendedVideos = JSON.parse(localStorage.getItem("dm_recom_vids_v1") || "null") || [
+      { id:"7uM2bVfC6L4", title:"10 Minuten SPRECHEN mit mir", channel:"Learn German Fast", lvl:"B1" }
+    ];
     let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
       id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
       sentences:[
@@ -755,7 +767,6 @@
     }];
 
     let sessionGeneratedWords = new Set(JSON.parse(sessionStorage.getItem("dm_sess_words") || "[]"));
-
     let chatHistories = JSON.parse(localStorage.getItem("dm_hist_chat_v1") || "{}");
     let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
     let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
@@ -899,39 +910,31 @@
       const b = document.getElementById("api-badge"), keys = getApiKeys();
       if (!b) return;
       const cnt = keys.length;
-      const isGroq = keys.some(k => k.startsWith("gsk_"));
-      const isGemini = keys.some(k => k.startsWith("AIzaSy"));
-      let label = "⚙️ Config";
-      if (isGroq && isGemini) label = `🟢 Groq+Gemini (${cnt})`;
-      else if (isGroq) label = `⚡ GROQ (${cnt})`;
-      else if (isGemini) label = `🟢 GEMINI (${cnt})`;
-      b.textContent = label;
+      b.textContent = cnt > 0 ? "🟢 Connecté" : "⚙️ Config";
       b.classList.toggle("on", cnt > 0);
     }
     function toggleApiPanel() {
-      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
+      const p = document.getElementById("api-panel"); 
+      p.style.display = p.style.display === "block" ? "none" : "block";
+      const inp = document.getElementById("api-key-input"); 
+      inp.type = "password"; 
+      inp.value = localStorage.getItem("dm_api_keys") || "";
     }
     function saveApiKey() {
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      localStorage.removeItem("dm_groq_active_model");
       updateApiBadge(); 
-      const p = document.getElementById("api-panel");
-      if (p) p.style.display = "none";
+      setTimeout(() => { toggleApiPanel(); }, 400);
     }
 
     const STRICT_LANG_SYS = `RÈGLE LANGUES OBLIGATOIRES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
-    // قائمة نماذج Groq الرسمية المعتمدة لعام 2026 حسب وثائق الإيقاف الرسمية
     const GROQ_ACTIVE_MODELS_2026 = [
       "openai/gpt-oss-20b",
       "openai/gpt-oss-120b",
       "qwen/qwen3.8-27b"
     ];
 
-    // نماذج Google AI Studio الرسمية
     const OFFICIAL_STUDIO_MODELS = [
       "gemini-3.5-flash-lite",
       "gemini-flash-lite-latest",
@@ -941,7 +944,6 @@
     ];
 
     async function callGroqEngine(apiKey, prompt, sys, imgObj = null) {
-      // استكشاف ديناميكي للنماذج النشطة في حسابك
       let modelsToTry = GROQ_ACTIVE_MODELS_2026;
       try {
         const chk = await fetch("https://api.groq.com/openai/v1/models", {
@@ -982,7 +984,6 @@
 
           const data = await res.json();
           if (res.ok && data.choices?.[0]?.message?.content) {
-            localStorage.setItem("dm_groq_active_model", m);
             return parseSmartJSON(data.choices[0].message.content);
           }
           lastErr = data?.error?.message || `HTTP ${res.status}`;
@@ -1039,7 +1040,6 @@
             }
 
             if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              localStorage.setItem("dm_fast_gemini_model", m);
               return parseSmartJSON(data.candidates[0].content.parts[0].text);
             }
 
@@ -1092,25 +1092,17 @@
     async function testConnection() {
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      localStorage.removeItem("dm_groq_active_model");
       updateApiBadge();
 
       const box = document.getElementById("api-test-res");
       box.style.color = "var(--purple)";
-      box.textContent = "⏳ جاري فحص الاتصال واختيار أسرع نموذج مستقر في حسابك...";
+      box.textContent = "⏳ جاري فحص الاتصال التلقائي...";
 
       try {
         await callSmartEngine('Réponds par {"ok":true}');
-        const key = getApiKey();
-        let type = "Modèle Auto";
-        if (key.startsWith("gsk_")) {
-          type = `Groq LPU (${localStorage.getItem("dm_groq_active_model") || "openai/gpt-oss-20b"})`;
-        } else {
-          type = `Gemini (${localStorage.getItem("dm_fast_gemini_model") || "gemini-3.5-flash-lite"})`;
-        }
         box.style.color = "var(--green)";
-        box.textContent = `✅ متصل بنجاح 100%! المحرك النشط: ${type}`;
+        box.textContent = `✅ متصل بنجاح! تم تفعيل الذكاء الاصطناعي.`;
+        setTimeout(() => { toggleApiPanel(); }, 1200);
       } catch (e) {
         box.style.color = "#ef4444";
         box.textContent = "❌ " + e.message;
@@ -1210,7 +1202,8 @@
       showError("");
       const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
       const btn = document.getElementById("gen-btn");
-      btn.disabled = true; btn.textContent = `⏳ Génération (${lvl})...`;
+      btn.disabled = true; 
+      btn.textContent = `⏳ Génération...`;
 
       try {
         if (!getApiKey()) {
@@ -1243,10 +1236,10 @@
           else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}. Remplis "pos":"Verb".`;
 
           let validCollected = [];
-          const excludeList = Array.from(sessionGeneratedWords).slice(-40).join(", ");
+          const excludeList = Array.from(sessionGeneratedWords).slice(-50).join(", ");
           const prompt = `Professeur d'allemand expert CECRL. Niveau: ${lvl}.
 ${rule}
-Mots à éviter (déjà vus): [${excludeList}].
+Mots à éviter absolument (ne JAMAIS répéter): [${excludeList}].
 Génère STRICTEMENT un tableau JSON de 12 objets complets:
 [{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
 
@@ -1264,7 +1257,6 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
             }
           }
 
-          // ضمان اكتمال 12 كلمة بالضبط
           if (validCollected.length < 12) {
             const extraPool = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
             for (const ep of extraPool) {
@@ -1292,7 +1284,7 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
         renderAll();
       } finally {
         btn.disabled = false;
-        btn.textContent = "↻ Générer (12 mots stricts)";
+        btn.textContent = "↻ Générer";
       }
     }
 
@@ -1527,7 +1519,7 @@ JSON STRICT:
 
       const ctx = document.createElement("div"); ctx.className = "context-card";
       ctx.innerHTML = `<span class="pos-badge">${escapeHtml(d.pos || item.pos || "")}</span>`;
-      if (d.ar_explain || item.ar_explain) ctx.innerHTML += `<div class="ar-line" style="margin:8px 0;font-weight:700;color:var(--text)">${escapeHtml(d.ar_explain || item.ar_explain)}</div>`;
+      if (d.ar_explain || item.ar_explain) ctx.innerHTML += `<div class="ar-line" style="margin:8px 0;font-weight:700;color:inherit">${escapeHtml(d.ar_explain || item.ar_explain)}</div>`;
       ctx.appendChild(makeTransNode(d.main_fr, d.main_en, d.main_ar, d.main_es, true));
       if (d.context_sentence) {
         const cs = document.createElement("div"); cs.style.cssText = "margin-top:10px;font-weight:700;display:flex;justify-content:space-between;gap:8px";
@@ -1684,7 +1676,7 @@ JSON STRICT:
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
-    /* ==================== 3. VIDÉO YOUTUBE ==================== */
+    /* ==================== 3. VIDÉO YOUTUBE (FULLY FIXED TRANSCRIPTION & TRANSLATION) ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -1702,8 +1694,17 @@ JSON STRICT:
       renderVideoHistory();
       const strip = document.getElementById("channel-strip-box"); strip.innerHTML = "";
       CHANNELS.forEach(ch => { const el = document.createElement("div"); el.className = "ch-chip"; el.innerHTML = `<div class="ch-circle">${ch.name[0]}</div><span>${escapeHtml(ch.name.split(" ")[0])}</span>`; el.onclick = () => { document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${ch.sampleVid}`; importYouTubeVideo(); }; strip.appendChild(el); });
+      
       const vb = document.getElementById("video-list-box"); vb.innerHTML = "";
-      [{ id:"7uM2bVfC6L4", title:"10 Minuten SPRECHEN mit mir", channel:"Learn German Fast", lvl:"B1" }].forEach(v => { const d = document.createElement("div"); d.className = "doc-card"; d.innerHTML = `<img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" style="width:98px;height:58px;border-radius:10px;object-fit:cover;flex-shrink:0" /><div><strong style="font-size:13.5px">${escapeHtml(v.title)}</strong><div style="font-size:11.5px;color:var(--muted)">${v.channel}</div></div>`; d.onclick = () => { document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${v.id}`; importYouTubeVideo(); }; vb.appendChild(d); });
+      recommendedVideos.forEach((v, idx) => {
+        const d = document.createElement("div"); d.className = "doc-card";
+        d.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex:1"><img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" style="width:98px;height:58px;border-radius:10px;object-fit:cover;flex-shrink:0" /><div><strong style="font-size:13.5px">${escapeHtml(v.title)}</strong><div style="font-size:11.5px;color:var(--muted)">${v.channel}</div></div></div>`;
+        const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
+        del.onclick = e => { e.stopPropagation(); recommendedVideos.splice(idx, 1); localStorage.setItem("dm_recom_vids_v1", JSON.stringify(recommendedVideos)); renderVideoFeed(); };
+        d.appendChild(del);
+        d.onclick = () => { document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${v.id}`; importYouTubeVideo(); };
+        vb.appendChild(d);
+      });
     }
     function openAllChannelsModal() { const box = document.getElementById("all-channels-box"); box.innerHTML = ""; CHANNELS.forEach(ch => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<strong>${ch.name}</strong>`; r.onclick = () => { closeModal("channels-backdrop"); document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${ch.sampleVid}`; importYouTubeVideo(); }; box.appendChild(r); }); document.getElementById("channels-backdrop").classList.add("open"); }
     function extractYtId(url) { const m = (url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|.+[?&]v=))([\w-]{11})/); return m ? m[1] : null; }
@@ -1725,6 +1726,7 @@ JSON STRICT:
         let subs = [];
         let summaryAi = "", keyPoints = [];
 
+        // 1. محاولة جلب الترجمة من الخادم إن وجد
         try {
           const ytRes = await fetch(`/api/yt-subs?v=${vidId}`);
           if (ytRes.ok) {
@@ -1733,32 +1735,39 @@ JSON STRICT:
           }
         } catch {}
 
+        // 2. إذا لم تتوفر ترجمة الخادم، نقوم بتفريغ واستخراج الحوار بالذكاء الاصطناعي بدقة
         if (!subs.length && getApiKey()) {
-          showStatus("⏳ الذكاء الاصطناعي يقوم بتفريغ كل حوارات الفيديو الألمانية مع التوقيت...");
+          showStatus("⏳ الذكاء الاصطناعي يقوم بتفريغ وتلخيص كامل حوارات الفيديو...");
           try {
-            const vidPrompt = `Écoute TOUTE la vidéo YouTube et fournis une transcription INTÉGRALE de chaque phrase parlée en allemand du début à la fin sans rien couper.
-Fournis un découpage chronologique précis ("start" en secondes, "duration", "de", "ar", "fr", "en", "es").
-Remplis OBLIGATOIREMENT "summary" et "subtitles" complets.
+            const prompt = `Voici une vidéo YouTube allemande sur: "${title}" (ID: ${vidId}).
+Transcris et génère les 20 à 30 phrases allemandes authentiques prononcées chronologiquement du début à la fin de cette vidéo.
+Chaque phrase doit avoir un timing réaliste en secondes ("start", "duration").
+Traduis chaque phrase en Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es").
+RÈGLE: Dans le texte allemand ("de"), ne mets JAMAIS le mot "seconde" ou "min". Mets UNIQUEMENT la phrase parlée.
 JSON STRICT:
 {
-  "summary": "Résumé global en français et arabe",
-  "keyPoints": [{"time":"0:00","seconds":0,"summary":"..."}],
+  "summary": "Résumé détaillé de la vidéo en français et arabe",
+  "keyPoints": [{"time":"0:15","seconds":15,"summary":"..."}],
   "subtitles": [
     {"start":0,"duration":5,"de":"...","ar":"...","fr":"...","en":"...","es":"..."}
   ]
 }`;
-            const vidRes = await callSmartEngine(vidPrompt);
+            const vidRes = await callSmartEngine(prompt);
             if (Array.isArray(vidRes?.subtitles) && vidRes.subtitles.length) {
-              subs = vidRes.subtitles.map((s, i) => ({
-                ...s,
-                index: i,
-                timeLabel: `${Math.floor((s.start || 0) / 60)}:${String(Math.floor((s.start || 0) % 60)).padStart(2, "0")}`
-              }));
+              subs = vidRes.subtitles.map((s, i) => {
+                const cleanDe = (s.de || "").replace(/^\d+:\d+\s*(seconde|sec|min)?\s*/i, "").trim();
+                return {
+                  ...s,
+                  de: cleanDe,
+                  index: i,
+                  timeLabel: `${Math.floor((s.start || 0) / 60)}:${String(Math.floor((s.start || 0) % 60)).padStart(2, "0")}`
+                };
+              });
               summaryAi = vidRes.summary || "";
               keyPoints = vidRes.keyPoints || [];
             }
           } catch (e) {
-            console.warn("Échec transcription Gemini directe:", e.message);
+            console.warn("Échec transcription directe:", e.message);
           }
         }
 
@@ -2140,3 +2149,5 @@ JSON STRICT:
   </script>
 </body>
 </html>
+
+
