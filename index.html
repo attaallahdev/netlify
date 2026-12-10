@@ -114,7 +114,7 @@
     .ar-line{direction:rtl;text-align:right;font-weight:500}
     .icon-btn{border:none;background:var(--card);color:var(--text);padding:6px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;flex-shrink:0;border:1px solid var(--border)}
     .hint-tip{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px;direction:rtl}
-    .error-msg{color:#ef4444;background:rgba(239,68,68,.12);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:12px;display:none}
+    .error-msg{color:#ef4444;background:rgba(239,68,68,.12);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:12px;display:none;direction:auto}
     .status-msg{color:var(--purple);background:var(--purple-soft);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:700;margin-bottom:12px;display:none;text-align:center}
 
     /* DEEP OCR SECTION CARDS */
@@ -190,9 +190,9 @@
     /* LECTEUR */
     .import-hero-btn{width:100%;background:linear-gradient(135deg,#f37b2d,#e05c12);color:#fff;border:none;border-radius:18px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:16px;box-shadow:var(--shadow)}
     .doc-card{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;gap:12px}
-    .doc-cover{width:48px;height:58px;border-radius:10px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:4px;flex-shrink:0;overflow:hidden}
-    .doc-cover img{width:100%;height:100%;object-fit:cover;border-radius:8px}
-    .reader-page-preview{width:100%;max-height:220px;object-fit:contain;border-radius:16px;margin-bottom:14px;background:#000;display:block}
+    .doc-cover{width:58px;height:70px;border-radius:12px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:2px;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
+    .doc-cover img{width:100%;height:100%;object-fit:cover;border-radius:10px;display:block}
+    .reader-page-preview{width:100%;max-height:260px;object-fit:contain;border-radius:18px;margin-bottom:16px;background:#050508;display:block;border:2px solid var(--border);box-shadow:var(--shadow)}
     .reader-topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .reader-pill{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}
     .r-sentence-card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:1.5px solid var(--border)}
@@ -509,6 +509,7 @@
           <button class="reader-pill" onclick="toggleReaderTrans()" id="btn-rtrans">👁️</button>
           <button class="reader-pill" onclick="toggleWakeLock()" id="btn-wakelock">☀️</button>
         </div>
+        <!-- صورة المستند الحقيقية المعروضة في القارئ -->
         <img id="reader-page-img" class="reader-page-preview hidden" src="" alt="Aperçu Page" />
         <div id="reader-body" style="padding-bottom:140px"></div>
         <div class="audio-dock">
@@ -745,6 +746,8 @@
     let savedWords = JSON.parse(localStorage.getItem("dm_saved_v1") || "[]");
     let customPersoList = JSON.parse(localStorage.getItem("dm_perso_v1") || "[]");
     let videoHistory = JSON.parse(localStorage.getItem("dm_vid_history_v1") || "[]");
+    
+    // تحميل مكتبة الوثائق مع استرجاع الثمنيل المخزن مسبقاً
     let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
       id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
       sentences:[
@@ -884,9 +887,9 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== GEMINI FAST ENGINE (OFFICIAL STUDIO MODELS) ==================== */
-    let geminiKeyIdx = 0;
-    const geminiCooldown = {};
+    /* ==================== AI ENGINE: GROQ & OFFICIAL STUDIO ==================== */
+    let keyIndex = 0;
+    const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
     const getApiKey = () => getApiKeys()[0] || "";
 
@@ -922,7 +925,20 @@
 
     const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
-    // قائمة النماذج الرسمية المتوفرة حسب حسابك في Google AI Studio
+    // قائمة نماذج Groq النشطة حالياً في منصة console.groq.com
+    const GROQ_TEXT_MODELS = [
+      "llama-3.1-8b-instant",
+      "llama3-70b-8192",
+      "llama-3.3-70b-specdec",
+      "mixtral-8x7b-32768"
+    ];
+    // نماذج Groq التي تدعم الصور (Vision)
+    const GROQ_VISION_MODELS = [
+      "llama-3.2-11b-vision-preview",
+      "llama-3.2-90b-vision-preview"
+    ];
+
+    // قائمة نماذج Google AI Studio الرسمية والمحدثة
     const OFFICIAL_STUDIO_MODELS = [
       "gemini-3.5-flash-lite",
       "gemini-flash-lite-latest",
@@ -931,21 +947,46 @@
       "gemini-flash-latest"
     ];
 
-    // دعم محرك Groq المجاني فائق السرعة
-    async function callGroqDirect(apiKey, prompt, sys) {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          response_format: { type: "json_object" },
-          temperature: 0.5,
-          messages: [{ role: "system", content: sys }, { role: "user", content: prompt }]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Groq Error ${res.status}`);
-      return JSON.parse(data.choices[0].message.content);
+    async function callGroqDirect(apiKey, prompt, sys, imgObj = null) {
+      const modelsToTry = imgObj ? GROQ_VISION_MODELS : GROQ_TEXT_MODELS;
+      let lastErr = "Erreur Groq";
+
+      for (const m of modelsToTry) {
+        try {
+          const userContent = [];
+          if (typeof prompt === "string") userContent.push({ type: "text", text: prompt });
+          else if (Array.isArray(prompt)) userContent.push({ type: "text", text: prompt.map(p => p.text || "").join("\n") });
+
+          if (imgObj && imgObj.dataUrl) {
+            userContent.push({ type: "image_url", image_url: { url: imgObj.dataUrl } });
+          }
+
+          const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              model: m,
+              response_format: { type: "json_object" },
+              temperature: 0.5,
+              messages: [
+                { role: "system", content: sys },
+                { role: "user", content: userContent.length === 1 && !imgObj ? userContent[0].text : userContent }
+              ]
+            })
+          });
+
+          const data = await res.json();
+          if (res.ok && data.choices?.[0]?.message?.content) {
+            return parseSmartJSON(data.choices[0].message.content);
+          }
+          lastErr = data?.error?.message || `HTTP ${res.status}`;
+          // إذا كان الموديل غير مدعوم بالحساب ننتقل فوراً للتالي
+          if (/does not exist|not found|access/i.test(lastErr)) continue;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      throw new Error(lastErr);
     }
 
     async function callGeminiCore(partsArray, sys = "") {
@@ -956,12 +997,12 @@
       let lastErr = "فشل الاتصال بالنموذج.";
 
       for (let attempt = 0; attempt < keys.length; attempt++) {
-        let apiKey = keys[geminiKeyIdx % keys.length];
+        let apiKey = keys[keyIndex % keys.length];
 
         for (let k = 0; k < keys.length; k++) {
-          const i = (geminiKeyIdx + k) % keys.length;
-          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
-            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
+          const i = (keyIndex + k) % keys.length;
+          if (!keyCooldownMap[keys[i]] || Date.now() > keyCooldownMap[keys[i]]) {
+            apiKey = keys[i]; keyIndex = (i + 1) % keys.length; break;
           }
         }
 
@@ -971,7 +1012,7 @@
           return await callGroqDirect(apiKey, pText, fullSys);
         }
 
-        // تجربة النماذج المتاحة في حسابك مع التخطي التلقائي لأي نموذج عليه ضغط
+        // تجربة نماذج Google AI Studio الرسمية
         for (const m of OFFICIAL_STUDIO_MODELS) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1002,7 +1043,7 @@
 
             lastErr = errStr || `HTTP ${res.status}`;
             if (res.status === 429) {
-              geminiCooldown[apiKey] = Date.now() + 30000;
+              keyCooldownMap[apiKey] = Date.now() + 30000;
               break;
             }
           } catch (e) {
@@ -1014,6 +1055,15 @@
     }
 
     async function callSmartEngine(prompt, sys = "", imgObj = null) {
+      const keys = getApiKeys();
+      const currentKey = keys[0] || "";
+
+      // إذا كان المفتاح لـ Groq ويوجد صورة أو نص
+      if (currentKey.startsWith("gsk_")) {
+        return callGroqDirect(currentKey, prompt, `${STRICT_LANG_SYS}\n${sys}`.trim(), imgObj);
+      }
+
+      // لمعالجة Gemini
       const parts = [];
       if (typeof prompt === "string") parts.push({ text: prompt });
       else if (Array.isArray(prompt)) parts.push(...prompt);
@@ -1024,7 +1074,6 @@
       return callGeminiCore(parts, sys);
     }
 
-    // دالة فك ومعالجة الـ JSON المقاومة لأي أخطاء فواصل
     function parseSmartJSON(txt) {
       let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
       try {
@@ -1036,7 +1085,7 @@
             let cleaned = match[1].replace(/,\s*([\]}])/g, '$1');
             return JSON.parse(cleaned);
           } catch (e2) {
-            throw new Error("خطأ في قراءة JSON من الخادم.");
+            throw new Error("تنسيق الاستجابة به أخطاء فواصل من الذكاء الاصطناعي.");
           }
         }
         throw new Error("تنسيق JSON غير صالح.");
@@ -1057,9 +1106,9 @@
         await callSmartEngine('Réponds par {"ok":true}');
         const currentModel = localStorage.getItem("dm_fast_gemini_model") || "Modèle Auto";
         const key = getApiKey();
-        const type = key.startsWith("gsk_") ? "Groq LPU" : `Gemini (${currentModel})`;
+        const type = key.startsWith("gsk_") ? "Groq LPU (Ultra Fast)" : `Gemini (${currentModel})`;
         box.style.color = "var(--green)";
-        box.textContent = `✅ متصل بنجاح 100%! النموذج المعتمد: ${type}`;
+        box.textContent = `✅ متصل بنجاح 100%! المحرك المعتمد: ${type}`;
       } catch (e) {
         box.style.color = "#ef4444";
         box.textContent = "❌ " + e.message;
@@ -1157,10 +1206,12 @@
 
     function isWordValidForLevel(item, lvl) {
       if (!item || !(item.singular || item.w)) return false;
+      const base = cleanBaseWord(item.singular || item.w).toLowerCase();
+      if (sessionGeneratedWords.has(base)) return false;
+
       const itemLvl = (item.level || item.lvl || "").toUpperCase();
       if (itemLvl && itemLvl !== lvl.toUpperCase()) return false;
       if (["B1", "B2", "C1", "C2"].includes(lvl)) {
-        const base = cleanBaseWord(item.singular || item.w).toLowerCase();
         if (A1_BLACKLIST.has(base)) return false;
       }
       return true;
@@ -1169,7 +1220,7 @@
     async function handleGenerate() {
       showError("");
       const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
-      if (!getApiKey()) { showError("أضف مفتاح Google AI Studio في ⚙️ Config أولاً."); return; }
+      if (!getApiKey()) { showError("أضف مفتاح Google AI Studio أو Groq في ⚙️ Config أولاً."); return; }
 
       const btn = document.getElementById("gen-btn");
       btn.disabled = true; btn.textContent = `⏳ Génération (${lvl})...`;
@@ -1180,46 +1231,56 @@
           const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand STRICTEMENT de niveau CECRL ${lvl} sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
           if (Array.isArray(res) && res.length) currentPhrases = res;
         } else {
-          const already = currentWords.map(x => cleanBaseWord(x.w)).join(", ");
           const levelGuard = ["B1", "B2", "C1", "C2"].includes(lvl)
             ? `CONTRAINTE NIVEAU ${lvl} ABSOLUE: Donne UNIQUEMENT des mots authentiques de niveau ${lvl}. INTERDICTION FORMELLE de donner des mots faciles de niveau A1/A2 comme Tisch, Stuhl, Apfel, Hund, Mann, Tag, Bus, Kaffee, Vater, Haus!`
             : `CONTRAINTE NIVEAU ${lvl}: Tous les mots doivent appartenir strictement au niveau ${lvl}.`;
 
-          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das) et "plural" et "art".`;
-          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}.`;
-          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}".`;
-          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-".`;
-          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk).`;
-          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} avec Dativ (+ Dat).`;
-          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ.`;
-          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}.`;
-          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}.`;
-          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}.`;
-          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}.`;
-          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}.`;
+          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das), "plural", "art" ("der"|"die"|"das") et "pos":"Nomen".`;
+          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}. Remplis "pos":"Verb".`;
+          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}". Remplis "pos":"Verb".`;
+          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-". Remplis "pos":"Verb".`;
+          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk). Remplis "pos":"Verb".`;
+          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} مع Dativ (+ Dat). Remplis "pos":"Verb".`;
+          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ. Remplis "pos":"Verb".`;
+          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}. Remplis "pos":"Konnektor".`;
+          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}. Remplis "pos":"W-Frage".`;
+          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}. Remplis "pos":"Adjektiv".`;
+          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}. Remplis "pos":"Adverb".`;
+          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}. Remplis "pos":"Verb".`;
 
           let validCollected = [];
           for (let tryCount = 0; tryCount < 3 && validCollected.length < 12; tryCount++) {
             const needed = 12 - validCollected.length;
-            const excludeList = [already, ...validCollected.map(v => cleanBaseWord(v.singular || v.w))].filter(Boolean).join(", ");
+            const excludeList = Array.from(sessionGeneratedWords).slice(-40).join(", ");
             const prompt = `Professeur d'allemand expert CECRL.
 ${levelGuard}
 ${rule}
-Interdiction de répéter: [${excludeList}].
+INTERDICTION ABSOLUE de répéter ces mots déjà vus: [${excludeList}].
+Chaque mot DOIT être 100% nouveau, jamais utilisé dans cette liste.
 Pour chaque mot:
 - "level": DOIT être "${lvl}"
+- "pos": "Nomen" أو "Verb" أو "Adjektiv"
+- "art": si nom "der"|"die"|"das", sinon vide ""
 - "ar_explain": explication claire en arabe adaptée au niveau ${lvl}
-- "sentences": 2 phrases allemandes de niveau ${lvl} utilisant ce mot avec traductions en 4 langues.
+- "ex": phrase allemande de niveau ${lvl} avec traductions en 4 langues.
 
 JSON array strict de ${needed} objets:
-[{"singular":"...","plural":"...","art":"der/die/das","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+[{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
 
             const res = await callSmartEngine(prompt);
             if (Array.isArray(res)) {
-              const filtered = res.filter(item => isWordValidForLevel(item, lvl));
-              validCollected = [...validCollected, ...filtered];
+              for (const item of res) {
+                if (isWordValidForLevel(item, lvl)) {
+                  validCollected.push(item);
+                  const b = cleanBaseWord(item.singular || item.w).toLowerCase();
+                  if (b) sessionGeneratedWords.add(b);
+                  if (validCollected.length >= 12) break;
+                }
+              }
             }
           }
+
+          sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
 
           if (validCollected.length) {
             currentWords = validCollected.slice(0, 12).map(x => {
@@ -1228,7 +1289,7 @@ JSON array strict de ${needed} objets:
             });
             currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
           } else {
-            throw new Error(`لم يتم توليد كلمات مطابقة لمستوى ${lvl}، أعد المحاولة.`);
+            throw new Error(`لم يتم توليد كلمات جديدة مطابقة لمستوى ${lvl}، حاول مجدداً.`);
           }
         }
         renderAll();
@@ -1307,7 +1368,7 @@ JSON array strict de ${needed} objets:
     async function handleScanImage() {
       showError("");
       if (!selectedImage) { showError("اختر صورة أولاً."); return; }
-      if (!getApiKey()) { showError("أضف مفتاح Google AI Studio في ⚙️ Config أولاً."); return; }
+      if (!getApiKey()) { showError("أضف مفتاح Google AI Studio أو Groq في ⚙️ Config أولاً."); return; }
 
       const lvl = document.getElementById("img-level-select").value, btn = document.getElementById("scan-btn");
       btn.disabled = true; btn.textContent = "⏳ OCR & Analyse profonde...";
@@ -1802,7 +1863,7 @@ JSON STRICT:
     function explainCurrentVideoSub() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; if (s) { openWordSheet({ w: s, ex: s }); switchSheetMode("gram"); sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); } }
     function exportTranscriptPdf() { if (!currentVideoData) return; const a = document.getElementById("pdf-export-area"); a.classList.remove("hidden"); a.innerHTML = `<h2>${escapeHtml(currentVideoData.title)}</h2>` + currentVideoData.subtitles.map(s => `<p><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}<br><em>${escapeHtml(s.ar || s.fr || "")}</em></p>`).join(""); window.print(); a.classList.add("hidden"); }
 
-    /* ==================== 4. LECTEUR ==================== */
+    /* ==================== 4. LECTEUR (معالجة الثمنيل وعرض الصورة) ==================== */
     async function toggleWakeLock(forceState = null) { const want = forceState !== null ? forceState : !wakeLockSentinel; if (want && "wakeLock" in navigator) { try { wakeLockSentinel = await navigator.wakeLock.request("screen"); document.getElementById("btn-wakelock").style.background = "#fef3c7"; } catch {} } else if (!want && wakeLockSentinel) { try { await wakeLockSentinel.release(); wakeLockSentinel = null; document.getElementById("btn-wakelock").style.background = ""; } catch {} } }
     function openImportMenu() { document.getElementById("import-backdrop").classList.add("open"); }
     function openPasteTextModal() { document.getElementById("paste-backdrop").classList.add("open"); }
@@ -1825,7 +1886,7 @@ JSON STRICT:
       if (!inp.files || !inp.files[0]) return;
       showError(""); showStatus("⏳ جاري استخراج النص وتوليد المعاينة (OCR)...");
       try {
-        if (!getApiKey()) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
+        if (!getApiKey()) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
         const img = await compressImage(inp.files[0], 1200);
         const prompt = `Effectue un OCR COMPLET de cette image.
 Extrais tout le texte allemand et découpe-le en phrases.
@@ -1846,6 +1907,7 @@ JSON STRICT:
         if (!res || !Array.isArray(res.sentences) || !res.sentences.length) {
           throw new Error("لم يتم العثور على نص واضح في الصورة.");
         }
+        // تخزين الصورة بدقة في الحقل thumb وتحديث التخزين
         const doc = {
           id: "doc-" + Date.now(),
           title: res.title || "Page scannée",
@@ -1854,11 +1916,15 @@ JSON STRICT:
           sentences: res.sentences,
           analysis: res.analysis || null
         };
-        readerDocs.unshift(doc); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs));
+        readerDocs.unshift(doc); 
+        localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs));
         openDocument(doc);
       } catch (e) {
         showError("❌ خطأ OCR : " + e.message);
-      } finally { showStatus(""); inp.value = ""; }
+      } finally { 
+        showStatus(""); 
+        inp.value = ""; 
+      }
     }
 
     function renderReaderLibrary() {
@@ -1866,7 +1932,7 @@ JSON STRICT:
       readerDocs.forEach((doc, idx) => {
         const c = document.createElement("div"); c.className = "doc-card"; c.onclick = () => openDocument(doc);
         const thumbHtml = doc.thumb
-          ? `<div class="doc-cover" style="padding:0"><img src="${escapeHtml(doc.thumb)}" alt="Cover" /></div>`
+          ? `<div class="doc-cover"><img src="${escapeHtml(doc.thumb)}" alt="Cover" /></div>`
           : `<div class="doc-cover">${escapeHtml(doc.date || "DE")}</div>`;
         c.innerHTML = `<div style="display:flex;align-items:center;gap:12px">${thumbHtml}<div><strong>${escapeHtml(doc.title)}</strong><div style="font-size:12px;color:var(--muted)">📖 ${doc.sentences?.length || 0} phrases</div></div></div>`;
         const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
@@ -1885,9 +1951,15 @@ JSON STRICT:
       document.getElementById("main-header")?.classList.add("hidden"); document.getElementById("bottom-nav")?.classList.add("hidden");
       document.getElementById("reader-doc-title").textContent = doc.title || "Lecture";
 
+      // عرض صورة الصفحة داخل شاشة القارئ
       const pImg = document.getElementById("reader-page-img");
-      if (doc.thumb) { pImg.src = doc.thumb; pImg.classList.remove("hidden"); }
-      else { pImg.src = ""; pImg.classList.add("hidden"); }
+      if (doc.thumb) { 
+        pImg.src = doc.thumb; 
+        pImg.classList.remove("hidden"); 
+      } else { 
+        pImg.src = ""; 
+        pImg.classList.add("hidden"); 
+      }
 
       toggleWakeLock(true); renderReaderBody(); updatePlayerUI();
     }
