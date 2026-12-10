@@ -53,29 +53,26 @@
     .lang-select,.api-badge,.theme-btn{border:1px solid var(--border);background:var(--card);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;outline:none;color:var(--text);cursor:pointer}
     .api-badge.on{border-color:var(--green);color:var(--green);background:rgba(15,123,91,.12)}
 
-    /* TOAST SUCCESS NOTIFICATION */
+    /* SUCCESS TOAST */
     #model-success-toast{
       position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;
-      background:#0f7b5b;color:#fff;padding:10px 18px;border-radius:30px;
-      font-size:13.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);
-      display:none;align-items:center;gap:8px;pointer-events:none;transition:opacity .3s ease;
+      background:#0f7b5b;color:#fff;padding:9px 18px;border-radius:30px;
+      font-size:13px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);
+      display:none;align-items:center;gap:8px;pointer-events:none;
     }
-    #model-success-toast.show{display:flex!important;animation:fadein .3s ease}
-    @keyframes fadein{from{opacity:0;top:8px}to{opacity:1;top:18px}}
+    #model-success-toast.show{display:flex!important}
 
-    /* CONFIG PANEL */
+    /* CONFIG PANEL & 3 EQUAL BUTTONS */
     .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
     .api-panel input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
-    
-    .api-key-actions-row{display:flex;gap:8px;align-items:center}
     .api-key-action-btn{
-      width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+      width:38px;height:38px;border-radius:12px;border:1px solid var(--border);
       background:var(--card-alt);color:var(--text);display:flex;align-items:center;
       justify-content:center;font-size:16px;cursor:pointer;flex-shrink:0;transition:.15s;
     }
-    .api-key-action-btn:active{transform:scale(0.94)}
+    .api-key-action-btn:active{transform:scale(0.95)}
     .api-key-action-btn.btn-del{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25);color:#ef4444}
-    
+
     .api-actions{display:flex;gap:6px;flex-wrap:wrap}
     .btn-sm{flex:1;padding:10px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font-size:12.5px;min-width:80px}
     .btn-save{background:var(--green);color:#fff}
@@ -298,12 +295,12 @@
       <div class="dev-badge">👨‍💻 تطوير: <span>محمد عطاءالله</span> • مهندس معلوميات</div>
     </div>
 
-    <!-- CONFIG PANEL -->
+    <!-- CONFIG PANEL WITH 3 EQUAL BUTTONS -->
     <div id="api-panel" class="api-panel">
       <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Groq أو Google AI Studio (مفصولة بفاصلة)</div>
       <div style="display:flex;gap:6px;align-items:center;margin:8px 0 12px">
         <input id="api-key-input" type="password" autocomplete="off" placeholder="gsk_... أو AIzaSy..." style="flex:1;margin:0" />
-        <div class="api-key-actions-row">
+        <div style="display:flex;gap:6px;align-items:center">
           <button class="api-key-action-btn" onclick="toggleApiKeyMask()" id="btn-mask-key" title="إظهار / إخفاء">👁️</button>
           <button class="api-key-action-btn" onclick="copyApiKeyToClipboard()" title="نسخ المفتاح">📋</button>
           <button class="api-key-action-btn btn-del" onclick="deleteApiKeyConfirm()" title="حذف المفتاح">🗑️</button>
@@ -835,7 +832,7 @@
         { w:"das Klima (die Klimata)", art:"das", pos:"Nomen", level:"B2", ar_explain:"المناخ والبيئة المناخية العامة.", fr:"le climat", en:"the climate", es:"el clima", ar:"المناخ", ex:"Das Klima ändert sich weltweit.", exFr:"Le climat change dans le monde.", exEn:"The climate is changing globally.", exEs:"El clima está cambiando en todo el mundo.", exAr:"المناخ يتغير عالمياً." },
         { w:"das Muster (die Muster)", art:"das", pos:"Nomen", level:"B2", ar_explain:"النموذج أو النمط المتكرر.", fr:"le modèle", en:"the pattern", es:"el patrón", ar:"النموذج والنمط", ex:"Wir erkennen ein klares Muster.", exFr:"Nous reconnaissons un modèle clair.", exEn:"We recognize a clear pattern.", exEs:"Reconocemos un patrón claro.", exAr:"نرى نمطاً واضحاً." },
         { w:"das Netzwerk (die Netzwerke)", art:"das", pos:"Nomen", level:"B2", ar_explain:"شبكة الاتصال أو العلاقات العامة.", fr:"le réseau", en:"the network", es:"la red", ar:"الشبكة", ex:"Ein starkes Netzwerk hilft im Beruf.", exFr:"Un réseau solide aide dans le travail.", exEn:"A strong network helps at work.", exEs:"Una red sólida ayuda en el trabajo.", exAr:"الشبكة القوية تساعد في العمل." },
-        { w:"das Phänomen (die Phänomene)", art:"das", pos:"Nomen", level:"B2", ar_explain:"الظاهرة اللافتة في الطبيعة أو المجتمع.", fr:"le phénomène", en:"the phenomenon", es:"el fenómeno", ar:"الظاهرة", ex:"Dieses Phänomen fasziniert Forscher.", exFr:"Ce phénomène fascine les chercheurs.", exEn:"This phenomenon fascinates researchers.", exEs:"Este fenómeno fascina a los investigadores.", exAr:"هذه الظاهرة تثير اهتمام الباحثين." },
+        { w:"das Phänomen (die Phänomene)", art:"das", pos:"Nomen", level:"B2", ar_explain:"الظاهرة اللافتة في الطبيعة أو المجتمع.", fr:"le phénomène", en:"the phenomenon", es:"el融合", ar:"الظاهرة", ex:"Dieses Phänomen fasziniert Forscher.", exFr:"Ce phénomène fascine les chercheurs.", exEn:"This phenomenon fascinates researchers.", exEs:"Este fenómeno fascina a los investigadores.", exAr:"هذه الظاهرة تثير اهتمام الباحثين." },
         { w:"das Publikum", art:"das", pos:"Nomen", level:"B2", ar_explain:"الجمهور الحاضر أو المشاهدين.", fr:"le public", en:"the audience", es:"el público", ar:"الجمهور", ex:"Das Publikum spendete tosenden Beifall.", exFr:"Le public a applaudi chaleureusement.", exEn:"The audience gave thunderous applause.", exEs:"El público aplaudió con entusiasmo.", exAr:"صفق الجمهور بحرارة بالغة." },
         { w:"das Risiko (die Risiken)", art:"das", pos:"Nomen", level:"B2", ar_explain:"المخاطرة أو المجازفة المحتملة.", fr:"le risque", en:"the risk", es:"el riesgo", ar:"المخاطرة", ex:"Man sollte kein unnötiges Risiko eingehen.", exFr:"Il ne faut pas prendre de risque inutile.", exEn:"One should not take unnecessary risks.", exEs:"No se debe correr un riesgo innecesario.", exAr:"لا ينبغي خوض مخاطرة غير ضرورية." }
       ]
@@ -1023,12 +1020,13 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== 1. & 2. & 3. AI ENGINE, KEYS & TOAST ==================== */
+    /* ==================== 1. & 2. & 3. API KEYS, BADGE, 3 EQUAL BUTTONS & SUCCESS TOAST ==================== */
     let keyIndex = 0;
     const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
+    const getApiKey = () => getApiKeys()[0] || "";
 
-    let toastTimer = null;
+    let toastTimerId = null;
     function triggerModelSuccessToast(modelName) {
       const toast = document.getElementById("model-success-toast");
       const txt = document.getElementById("model-toast-text");
@@ -1038,9 +1036,10 @@
       txt.textContent = `متصل بنجاح: ${cleanName}`;
       toast.classList.add("show");
 
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
+      if (toastTimerId) clearTimeout(toastTimerId);
+      toastTimerId = setTimeout(() => {
         toast.classList.remove("show");
+        toastTimerId = null;
       }, 5000);
     }
 
@@ -1089,7 +1088,7 @@
     }
 
     async function copyApiKeyToClipboard() {
-      const keys = localStorage.getItem("dm_api_keys") || "";
+      const keys = document.getElementById("api-key-input").value.trim() || localStorage.getItem("dm_api_keys") || "";
       if (!keys) { alert("لا يوجد مفتاح لنسخه."); return; }
       try {
         await navigator.clipboard.writeText(keys);
@@ -1101,7 +1100,7 @@
 
     function deleteApiKeyConfirm() {
       const keys = localStorage.getItem("dm_api_keys") || "";
-      if (!keys) { alert("لا توجد مفاتيح لحذفها."); return; }
+      if (!keys && !document.getElementById("api-key-input").value) { alert("لا توجد مفاتيح لحذفها."); return; }
       if (confirm("⚠️ هل أنت متأكد من رغبتك في حذف المفاتيح نهائياً؟")) {
         localStorage.removeItem("dm_api_keys");
         document.getElementById("api-key-input").value = "";
@@ -1423,7 +1422,7 @@
           currentWords = shuffled.slice(0, 12);
           currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
           renderAll();
-          showStatus("⚡ تم توليد 12 كلمة مطابقة من البنك المنظم محلياً.");
+          showStatus("⚡ تم توليد 12 كلمة من البنك المنظم محلياً.");
           setTimeout(() => showStatus(""), 4500);
           return;
         }
@@ -1468,7 +1467,7 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
                 let s = (item.singular || item.w || "").trim();
                 let art = (item.art || "").trim().toLowerCase();
 
-                // التحقق الصارم من الأداة
+                // التحقق الصارم من أداة التعريف المطلوبة
                 if (targetArticle) {
                   const m = s.match(/^(der|die|das)\s+/i);
                   if (m) {
@@ -1477,7 +1476,7 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
                     s = `${targetArticle} ${s}`;
                     art = targetArticle;
                   }
-                  if (art !== targetArticle) continue; // رفض أي كلمة لا تطابق الأداة
+                  if (art !== targetArticle) continue; // استبعاد أي كلمة تخالف الأداة
                 }
 
                 item.art = art;
@@ -1490,7 +1489,7 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
             }
           }
 
-          // استكمال الكلمات إلى 12 من البنك الخاص الصارم في حال نقصت
+          // استكمال الكلمات إلى 12 من البنك المنظم في حال نقص عدد الكلمات
           if (validCollected.length < 12) {
             const fallbackPool = getTargetPool(targetArticle, lvl);
             const extraPool = [...fallbackPool].sort(() => Math.random() - 0.5);
@@ -1670,7 +1669,7 @@ JSON STRICT:
         box.appendChild(ext);
       }
       makeOcrSection("🎓", "GRAMMATIK", d.grammatik, "de", "rule");
-      makeOcrSection("🔗", "NEBENSATZ", d.nebensatz, "de", "connector");
+      makeOcrSection("🔗", "NEBENSATZ", d.nebensatz, "connector");
       makeOcrSection("⚡", "Verben mit Konnektoren", d.verben_konnektoren, "de");
       makeOcrSection("💬", "PHRASES", d.phrases, "de");
       makeOcrSection("💡", "EXEMPLES", d.exemples, "de");
@@ -1904,7 +1903,7 @@ JSON STRICT:
       if (!getApiKey()) return;
       try { const res = await callSmartEngine(`L'élève a dit: "${txt}"`, `${TEACHERS[currentTeacher].prompt} Sujet: "${activeLessonTitle}". Niveau: ${lcLevel}. Réponds en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); tutorHistory.push({ role: "ai", ...res, showTr: true }); renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } catch (e) { alert(e.message); }
     }
-    function toggleTutorMic() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Utilisez ⌨️."); return; } const btn = document.getElementById("tr-mic-btn"), rec = new Rec(); rec.lang = "de-DE"; btn.classList.add("recording"); rec.onresult = e => { btn.classList.remove("recording"); sendTutorText(e.results[0][0].transcript); }; rec.onerror = () => btn.classList.remove("recording"); rec.onend = () => btn.classList.remove("recording"); rec.start(); }
+    function toggleTutorMic() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Micro non supporté."); return; } const btn = document.getElementById("tr-mic-btn"), rec = new Rec(); rec.lang = "de-DE"; btn.classList.add("recording"); rec.onresult = e => { btn.classList.remove("recording"); sendTutorText(e.results[0][0].transcript); }; rec.onerror = () => btn.classList.remove("recording"); rec.onend = () => btn.classList.remove("recording"); rec.start(); }
     async function analyzeTutorImage(imgObj) { try { const res = await callSmartEngine(`Décris cette image en allemand et pose une question. Traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`, "", imgObj); tutorHistory.push({ role: "ai", ...res, showTr: true }); renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } catch (e) { alert(e.message); } }
     async function requestTutorSuggestions() { const last = [...tutorHistory].reverse().find(x => x.role === "ai")?.de || activeLessonTitle; try { const res = await callSmartEngine(`Donne 2 réponses courtes en allemand niveau ${lcLevel} à: "${last}". JSON: {"suggestions":[{"de":"...","ar":"..."}]}`); const s1 = res.suggestions?.[0]; if (s1 && confirm(`💡 Suggestion :\n"${s1.de}"\n(${s1.ar || ''})\n\nEnvoyer ?`)) sendTutorText(s1.de); } catch { sendTutorText("Ja, das ist eine gute Idee!"); } }
     function toggleTutorMenu() { document.getElementById("tutor-dropdown").classList.toggle("open"); }
@@ -1919,7 +1918,7 @@ JSON STRICT:
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
-    /* ==================== 5. VIDÉO YOUTUBE & مزامنة دقيقة ==================== */
+    /* ==================== 5. VIDÉO YOUTUBE (مزامنة دقيقة ومباشرة) ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -2065,7 +2064,6 @@ JSON STRICT:
         document.getElementById("vid-progress-fill").style.width = dur ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
         const subs = currentVideoData.subtitles || [];
         
-        // خوارزمية مزامنة دقيقة تعتمد على إيجاد أنسب توقيت زمني مطابق
         let idx = -1;
         for (let i = 0; i < subs.length; i++) {
           const s = subs[i];
@@ -2101,61 +2099,256 @@ JSON STRICT:
     }
 
     function renderVideoSubtitles() {
-      if (!currentVideoData) return; const box = document.getElementById("video-subs-container"); box.innerHTML = "";
-      const subs = currentVideoData.subtitles || []; document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
-      if (!subs.length) { box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل نصية لهذا الفيديو.<br><button class="dock-icon-btn" style="margin-top:10px" onclick="document.getElementById('vid-paste-sub-backdrop').classList.add('open')">📋 لصق النص يدوياً</button></div>`; return; }
+      if (!currentVideoData) return; 
+      const box = document.getElementById("video-subs-container"); 
+      box.innerHTML = "";
+      const subs = currentVideoData.subtitles || []; 
+      document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
+      
+      if (!subs.length) { 
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل نصية لهذا الفيديو.<br><button class="dock-icon-btn" style="margin-top:10px" onclick="document.getElementById('vid-paste-sub-backdrop').classList.add('open')">📋 لصق النص يدوياً</button></div>`; 
+        return; 
+      }
+      
       if (blindMode && subs[vidActiveSubIdx]) renderBlindCard(subs[vidActiveSubIdx]);
       if (vidSubDisplay === "hide") return;
+
       subs.forEach((s, idx) => {
-        const card = document.createElement("div"); card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); card.id = "vsub-" + idx;
+        const card = document.createElement("div"); 
+        card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); 
+        card.id = "vsub-" + idx;
         card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span>🔊</span></div>`;
-        const deWrap = document.createElement("div"); deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
-        (s.de || "").split(/\s+/).forEach(tok => { const sp = document.createElement("span"); sp.className = "karaoke-word"; sp.textContent = tok + " "; const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, ""); sp.onclick = e => { e.stopPropagation(); try { ytPlayer?.pauseVideo?.(); } catch {} openWordSheet({ w: cw, ex: s.de, exAr: s.ar, exFr: s.fr, exEn: s.en, exEs: s.es }, true); }; deWrap.appendChild(sp); });
+        
+        const deWrap = document.createElement("div"); 
+        deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
+        (s.de || "").split(/\s+/).forEach(tok => { 
+          const sp = document.createElement("span"); 
+          sp.className = "karaoke-word"; 
+          sp.textContent = tok + " "; 
+          const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, ""); 
+          sp.onclick = e => { 
+            e.stopPropagation(); 
+            try { ytPlayer?.pauseVideo?.(); } catch {} 
+            openWordSheet({ w: cw, ex: s.de, exAr: s.ar, exFr: s.fr, exEn: s.en, exEs: s.es }, true); 
+          }; 
+          deWrap.appendChild(sp); 
+        });
         card.appendChild(deWrap);
-        if (vidSubDisplay === "both") { const tr = makeTransNode(s.fr, s.en, s.ar, s.es, true); tr.style.cssText = "margin-top:6px;font-size:13px;color:var(--muted)"; card.appendChild(tr); }
-        card.onclick = () => { vidActiveSubIdx = idx; vidRepeatDone = 0; renderVideoSubtitles(); if (ytPlayer?.seekTo) { ytPlayer.seekTo(s.start, true); ytPlayer.playVideo(); } else speakAll4LanguagesWithLoop(s.de, s); };
+
+        if (vidSubDisplay === "both") { 
+          const tr = makeTransNode(s.fr, s.en, s.ar, s.es, true); 
+          tr.style.cssText = "margin-top:6px;font-size:13px;color:var(--muted)"; 
+          card.appendChild(tr); 
+        }
+
+        card.onclick = () => { 
+          vidActiveSubIdx = idx; 
+          vidRepeatDone = 0; 
+          renderVideoSubtitles(); 
+          if (ytPlayer?.seekTo) { 
+            ytPlayer.seekTo(s.start, true); 
+            ytPlayer.playVideo(); 
+          } else {
+            speakAll4LanguagesWithLoop(s.de, s); 
+          }
+        };
         box.appendChild(card);
       });
     }
 
-    function applyPastedVideoSubs() { const raw = document.getElementById("vid-paste-sub-txt").value.trim(); if (!raw || !currentVideoData) return; closeModal("vid-paste-sub-backdrop"); currentVideoData.subtitles = raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map((l, i) => ({ index: i, start: i * 5, duration: 5, timeLabel: `0:${String(i * 5).padStart(2, "0")}`, de: l, ar: "", fr: "", en: "", es: "" })); renderVideoSubtitles(); }
-    function openVideoDiscussion() { const s = currentVideoData?.subtitles[vidActiveSubIdx]; document.getElementById("vid-disc-preview").textContent = s ? s.de : currentVideoData?.title || ""; document.getElementById("vid-disc-backdrop").classList.add("open"); }
-    async function sendVidDisc(quick = null) { const inp = document.getElementById("vid-disc-input"), q = quick || inp.value.trim(); if (!q) return; if (!quick) inp.value = ""; const box = document.getElementById("vid-disc-msgs"), s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || ""; box.innerHTML += `<div class="user-bubble">${escapeHtml(q)}</div>`; try { const res = await callSmartEngine(`Action: "${q}" sur "${s}". 4 langues. JSON: {${ALL4_SCHEMA}}`); const b = document.createElement("div"); b.className = "tutor-bubble"; b.appendChild(makeTransNode(res.fr, res.en, res.ar, res.es, true)); box.appendChild(b); box.scrollTop = box.scrollHeight; } catch (e) { box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message)}</div>`; } }
-    function toggleBlindMode() { blindMode = !blindMode; blindStage = 1; document.getElementById("blind-mode-card").classList.toggle("hidden", !blindMode); if (blindMode && currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); }
-    function renderBlindCard(s) { document.getElementById("blind-time").textContent = "⏱️ " + s.timeLabel; document.getElementById("blind-badge").textContent = `À l'aveugle ${blindStage}/3`; const c = document.getElementById("blind-content"); c.innerHTML = ""; if (blindStage === 1) s.de.split(/\s+/).forEach(w => { const sk = document.createElement("span"); sk.className = "blind-skeleton"; sk.style.width = Math.max(24, w.length * 9) + "px"; c.appendChild(sk); }); else if (blindStage === 2) { const d = document.createElement("div"); d.style.cssText = "font-size:17px;font-weight:800;color:var(--purple)"; buildClickableSentence(s.de, d); c.appendChild(d); } else { const d = document.createElement("div"); d.style.cssText = "font-size:17px;font-weight:800"; buildClickableSentence(s.de, d); c.appendChild(d); c.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true)); } }
-    function revealBlindSentence() { blindStage = (blindStage % 3) + 1; if (currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); }
-    function openVideoSummary() { if (!currentVideoData) return; const b = document.getElementById("summary-body"); b.innerHTML = `<div style="line-height:1.7;margin-bottom:14px" dir="auto">${escapeHtml(currentVideoData.summaryAi || "Aucun résumé.")}</div>`; (currentVideoData.keyPoints || []).forEach(kp => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800">${kp.time}</span><span>${escapeHtml(kp.summary)}</span>`; r.onclick = () => { closeModal("summary-backdrop"); if (ytPlayer?.seekTo) { ytPlayer.seekTo(kp.seconds, true); ytPlayer.playVideo(); } }; b.appendChild(r); }); document.getElementById("summary-backdrop").classList.add("open"); }
-    function openPronunciationEval() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || "Hallo!"; document.getElementById("pron-target-sent").textContent = s; document.getElementById("pron-result-box").textContent = "Appuyez sur le micro"; document.getElementById("pron-backdrop").classList.add("open"); }
-    function startPronunciationTest() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Micro non supporté."); return; } const target = document.getElementById("pron-target-sent").textContent.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); const r = new Rec(); r.lang = "de-DE"; document.getElementById("pron-mic-btn").classList.add("recording"); r.onresult = e => { document.getElementById("pron-mic-btn").classList.remove("recording"); const said = e.results[0][0].transcript; const sw = said.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); const score = Math.round((target.filter(w => sw.includes(w)).length / Math.max(1, target.length)) * 100); document.getElementById("pron-result-box").innerHTML = `Score
-: <strong>${score}%</strong><br><small>"${escapeHtml(said)}"</small>`; }; r.start(); }
+    function applyPastedVideoSubs() { 
+      const raw = document.getElementById("vid-paste-sub-txt").value.trim(); 
+      if (!raw || !currentVideoData) return; 
+      closeModal("vid-paste-sub-backdrop"); 
+      currentVideoData.subtitles = raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map((l, i) => ({ 
+        index: i, 
+        start: i * 5, 
+        duration: 5, 
+        timeLabel: `0:${String(i * 5).padStart(2, "0")}`, 
+        de: l, 
+        ar: "", 
+        fr: "", 
+        en: "", 
+        es: "" 
+      })); 
+      renderVideoSubtitles(); 
+    }
+
+    function openVideoDiscussion() { 
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]; 
+      document.getElementById("vid-disc-preview").textContent = s ? s.de : currentVideoData?.title || ""; 
+      document.getElementById("vid-disc-backdrop").classList.add("open"); 
+    }
+
+    async function sendVidDisc(quick = null) { 
+      const inp = document.getElementById("vid-disc-input"), q = quick || inp.value.trim(); 
+      if (!q) return; 
+      if (!quick) inp.value = ""; 
+      const box = document.getElementById("vid-disc-msgs"), s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || ""; 
+      box.innerHTML += `<div class="user-bubble">${escapeHtml(q)}</div>`; 
+      try { 
+        const res = await callSmartEngine(`Action: "${q}" sur "${s}". 4 langues. JSON: {${ALL4_SCHEMA}}`); 
+        const b = document.createElement("div"); 
+        b.className = "tutor-bubble"; 
+        b.appendChild(makeTransNode(res.fr, res.en, res.ar, res.es, true)); 
+        box.appendChild(b); 
+        box.scrollTop = box.scrollHeight; 
+      } catch (e) { 
+        box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message)}</div>`; 
+      } 
+    }
+
+    function toggleBlindMode() { 
+      blindMode = !blindMode; 
+      blindStage = 1; 
+      document.getElementById("blind-mode-card").classList.toggle("hidden", !blindMode); 
+      if (blindMode && currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); 
+    }
+
+    function renderBlindCard(s) { 
+      document.getElementById("blind-time").textContent = "⏱️ " + s.timeLabel; 
+      document.getElementById("blind-badge").textContent = `À l'aveugle ${blindStage}/3`; 
+      const c = document.getElementById("blind-content"); 
+      c.innerHTML = ""; 
+      if (blindStage === 1) {
+        s.de.split(/\s+/).forEach(w => { 
+          const sk = document.createElement("span"); 
+          sk.className = "blind-skeleton"; 
+          sk.style.width = Math.max(24, w.length * 9) + "px"; 
+          c.appendChild(sk); 
+        }); 
+      } else if (blindStage === 2) { 
+        const d = document.createElement("div"); 
+        d.style.cssText = "font-size:17px;font-weight:800;color:var(--purple)"; 
+        buildClickableSentence(s.de, d); 
+        c.appendChild(d); 
+      } else { 
+        const d = document.createElement("div"); 
+        d.style.cssText = "font-size:17px;font-weight:800"; 
+        buildClickableSentence(s.de, d); 
+        c.appendChild(d); 
+        c.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true)); 
+      } 
+    }
+
+    function revealBlindSentence() { 
+      blindStage = (blindStage % 3) + 1; 
+      if (currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); 
+    }
+
+    function openVideoSummary() { 
+      if (!currentVideoData) return; 
+      const b = document.getElementById("summary-body"); 
+      b.innerHTML = `<div style="line-height:1.7;margin-bottom:14px" dir="auto">${escapeHtml(currentVideoData.summaryAi || "Aucun résumé.")}</div>`; 
+      (currentVideoData.keyPoints || []).forEach(kp => { 
+        const r = document.createElement("div"); 
+        r.className = "lc-item"; 
+        r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800">${kp.time}</span><span>${escapeHtml(kp.summary)}</span>`; 
+        r.onclick = () => { 
+          closeModal("summary-backdrop"); 
+          if (ytPlayer?.seekTo) { 
+            ytPlayer.seekTo(kp.seconds, true); 
+            ytPlayer.playVideo(); 
+          } 
+        }; 
+        b.appendChild(r); 
+      }); 
+      document.getElementById("summary-backdrop").classList.add("open"); 
+    }
+
+    function openPronunciationEval() { 
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || "Hallo!"; 
+      document.getElementById("pron-target-sent").textContent = s; 
+      document.getElementById("pron-result-box").textContent = "Appuyez sur le micro"; 
+      document.getElementById("pron-backdrop").classList.add("open"); 
+    }
+
+    function startPronunciationTest() { 
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; 
+      if (!Rec) { 
+        alert("Micro non supporté."); 
+        return; 
+      } 
+      const target = document.getElementById("pron-target-sent").textContent.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); 
+      const r = new Rec(); 
+      r.lang = "de-DE"; 
+      document.getElementById("pron-mic-btn").classList.add("recording"); 
+      r.onresult = e => { 
+        document.getElementById("pron-mic-btn").classList.remove("recording"); 
+        const said = e.results[0][0].transcript; 
+        const sw = said.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); 
+        const score = Math.round((target.filter(w => sw.includes(w)).length / Math.max(1, target.length)) * 100); 
+        document.getElementById("pron-result-box").innerHTML = `Score : <strong>${score}%</strong><br><small>"${escapeHtml(said)}"</small>`; 
+      }; 
+      r.onerror = () => document.getElementById("pron-mic-btn").classList.remove("recording");
+      r.onend = () => document.getElementById("pron-mic-btn").classList.remove("recording");
+      r.start(); 
+    }
+
     function openVideoSettings() { document.getElementById("vid-settings-backdrop").classList.add("open"); }
     function openSubModeSheet() { document.getElementById("submode-backdrop").classList.add("open"); }
     function setVidSubDisplay(m) { vidSubDisplay = m; closeModal("submode-backdrop"); renderVideoSubtitles(); }
-    function explainCurrentVideoSub() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; if (s) { openWordSheet({ w: s, ex: s }); switchSheetMode("gram"); sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); } }
-    function exportTranscriptPdf() { if (!currentVideoData) return; const a = document.getElementById("pdf-export-area"); a.classList.remove("hidden"); a.innerHTML = `<h2>${escapeHtml(currentVideoData.title)}</h2>` + currentVideoData.subtitles.map(s => `<p><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}<br><em>${escapeHtml(s.ar || s.fr || "")}</em></p>`).join(""); window.print(); a.classList.add("hidden"); }
+    function explainCurrentVideoSub() { 
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; 
+      if (s) { 
+        openWordSheet({ w: s, ex: s }); 
+        switchSheetMode("gram"); 
+        sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); 
+      } 
+    }
+    function exportTranscriptPdf() { 
+      if (!currentVideoData) return; 
+      const a = document.getElementById("pdf-export-area"); 
+      a.classList.remove("hidden"); 
+      a.innerHTML = `<h2>${escapeHtml(currentVideoData.title)}</h2>` + currentVideoData.subtitles.map(s => `<p><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}<br><em>${escapeHtml(s.ar || s.fr || "")}</em></p>`).join(""); 
+      window.print(); 
+      a.classList.add("hidden"); 
+    }
 
     /* ==================== 4. LECTEUR ==================== */
-    async function toggleWakeLock(forceState = null) { const want = forceState !== null ? forceState : !wakeLockSentinel; if (want && "wakeLock" in navigator) { try { wakeLockSentinel = await navigator.wakeLock.request("screen"); document.getElementById("btn-wakelock").style.background = "#fef3c7"; } catch {} } else if (!want && wakeLockSentinel) { try { await wakeLockSentinel.release(); wakeLockSentinel = null; document.getElementById("btn-wakelock").style.background = ""; } catch {} } }
+    async function toggleWakeLock(forceState = null) { 
+      const want = forceState !== null ? forceState : !wakeLockSentinel; 
+      if (want && "wakeLock" in navigator) { 
+        try { 
+          wakeLockSentinel = await navigator.wakeLock.request("screen"); 
+          document.getElementById("btn-wakelock").style.background = "#fef3c7"; 
+        } catch {} 
+      } else if (!want && wakeLockSentinel) { 
+        try { 
+          await wakeLockSentinel.release(); 
+          wakeLockSentinel = null; 
+          document.getElementById("btn-wakelock").style.background = ""; 
+        } catch {} 
+      } 
+    }
+
     function openImportMenu() { document.getElementById("import-backdrop").classList.add("open"); }
     function openPasteTextModal() { document.getElementById("paste-backdrop").classList.add("open"); }
 
     async function processPastedText() {
-      const title = document.getElementById("paste-title").value.trim() || "Texte collé", raw = document.getElementById("paste-content").value.trim(); if (!raw) return;
+      const title = document.getElementById("paste-title").value.trim() || "Texte collé", raw = document.getElementById("paste-content").value.trim(); 
+      if (!raw) return;
       closeModal("paste-backdrop");
       let sents = raw.split(/(?<=[.!?])\s+/).filter(Boolean).map(s => ({ de: s, fr: "", en: "", es: "", ar: "" }));
       if (getApiKey()) {
         showStatus("⏳ Traduction en 4 langues...");
-        try { const res = await callSmartEngine(`Traduis en 4 langues (ar, fr, en, es). JSON: [{"de":"...",${ALL4_SCHEMA}}]\nTexte: ${raw}`); if (Array.isArray(res) && res.length) sents = res; } catch {}
+        try { 
+          const res = await callSmartEngine(`Traduis en 4 langues (ar, fr, en, es). JSON: [{"de":"...",${ALL4_SCHEMA}}]\nTexte: ${raw}`); 
+          if (Array.isArray(res) && res.length) sents = res; 
+        } catch {}
         showStatus("");
       }
       if (!sents.length) { showError("Aucun texte valide détecté."); return; }
       const doc = { id: "doc-" + Date.now(), title, date: "Collé", thumb: "", sentences: sents };
-      readerDocs.unshift(doc); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); openDocument(doc);
+      readerDocs.unshift(doc); 
+      localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
+      openDocument(doc);
     }
 
     async function onReaderFilesAdded(inp) {
       if (!inp.files || !inp.files[0]) return;
-      showError(""); showStatus("⏳ جاري استخراج النص وتوليد المعاينة (OCR)...");
+      showError(""); 
+      showStatus("⏳ جاري استخراج النص وتوليد المعاينة (OCR)...");
       try {
         if (!getApiKey()) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
         const img = await compressImage(inp.files[0], 1200);
@@ -2198,16 +2391,27 @@ JSON STRICT:
     }
 
     function renderReaderLibrary() {
-      const box = document.getElementById("reader-docs-list"); box.innerHTML = "";
+      const box = document.getElementById("reader-docs-list"); 
+      box.innerHTML = "";
       readerDocs.forEach((doc, idx) => {
-        const c = document.createElement("div"); c.className = "doc-card"; c.onclick = () => openDocument(doc);
+        const c = document.createElement("div"); 
+        c.className = "doc-card"; 
+        c.onclick = () => openDocument(doc);
         const thumbHtml = doc.thumb
           ? `<div class="doc-cover"><img src="${escapeHtml(doc.thumb)}" alt="Cover" /></div>`
           : `<div class="doc-cover">${escapeHtml(doc.date || "DE")}</div>`;
         c.innerHTML = `<div style="display:flex;align-items:center;gap:12px">${thumbHtml}<div><strong>${escapeHtml(doc.title)}</strong><div style="font-size:12px;color:var(--muted)">📖 ${doc.sentences?.length || 0} phrases</div></div></div>`;
-        const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
-        del.onclick = e => { e.stopPropagation(); readerDocs.splice(idx, 1); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); renderReaderLibrary(); };
-        c.appendChild(del); box.appendChild(c);
+        const del = document.createElement("button"); 
+        del.className = "icon-btn"; 
+        del.textContent = "🗑️";
+        del.onclick = e => { 
+          e.stopPropagation(); 
+          readerDocs.splice(idx, 1); 
+          localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
+          renderReaderLibrary(); 
+        };
+        c.appendChild(del); 
+        box.appendChild(c);
       });
     }
 
@@ -2216,9 +2420,14 @@ JSON STRICT:
         showError("⚠️ هذا المستند فارغ (0 جمل).");
         return;
       }
-      stopPlayback(); activeDoc = doc; readerIdx = 0; readerLoopDone = 0;
-      document.getElementById("reader-library").classList.add("hidden"); document.getElementById("reader-view").classList.remove("hidden");
-      document.getElementById("main-header")?.classList.add("hidden"); document.getElementById("bottom-nav")?.classList.add("hidden");
+      stopPlayback(); 
+      activeDoc = doc; 
+      readerIdx = 0; 
+      readerLoopDone = 0;
+      document.getElementById("reader-library").classList.add("hidden"); 
+      document.getElementById("reader-view").classList.remove("hidden");
+      document.getElementById("main-header")?.classList.add("hidden"); 
+      document.getElementById("bottom-nav")?.classList.add("hidden");
       document.getElementById("reader-doc-title").textContent = doc.title || "Lecture";
 
       const pImg = document.getElementById("reader-page-img");
@@ -2230,38 +2439,99 @@ JSON STRICT:
         pImg.classList.add("hidden"); 
       }
 
-      toggleWakeLock(true); renderReaderBody(); updatePlayerUI();
+      toggleWakeLock(true); 
+      renderReaderBody(); 
+      updatePlayerUI();
     }
-    function exitReader() { stopPlayback(); activeDoc = null; toggleWakeLock(false); document.getElementById("reader-view").classList.add("hidden"); document.getElementById("reader-library").classList.remove("hidden"); document.getElementById("main-header")?.classList.remove("hidden"); document.getElementById("bottom-nav")?.classList.remove("hidden"); renderReaderLibrary(); }
-    function toggleReaderMode() { readerViewMode = readerViewMode === "line" ? "book" : "line"; document.getElementById("btn-rmode").textContent = readerViewMode === "line" ? "☰" : "📖"; renderReaderBody(); }
-    function toggleReaderTrans() { readerShowTrans = !readerShowTrans; document.getElementById("btn-rtrans").style.opacity = readerShowTrans ? "1" : "0.5"; renderReaderBody(); }
+
+    function exitReader() { 
+      stopPlayback(); 
+      activeDoc = null; 
+      toggleWakeLock(false); 
+      document.getElementById("reader-view").classList.add("hidden"); 
+      document.getElementById("reader-library").classList.remove("hidden"); 
+      document.getElementById("main-header")?.classList.remove("hidden"); 
+      document.getElementById("bottom-nav")?.classList.remove("hidden"); 
+      renderReaderLibrary(); 
+    }
+
+    function toggleReaderMode() { 
+      readerViewMode = readerViewMode === "line" ? "book" : "line"; 
+      document.getElementById("btn-rmode").textContent = readerViewMode === "line" ? "☰" : "📖"; 
+      renderReaderBody(); 
+    }
+
+    function toggleReaderTrans() { 
+      readerShowTrans = !readerShowTrans; 
+      document.getElementById("btn-rtrans").style.opacity = readerShowTrans ? "1" : "0.5"; 
+      renderReaderBody(); 
+    }
 
     function renderReaderBody() {
-      if (!activeDoc) return; const body = document.getElementById("reader-body"); body.innerHTML = "";
+      if (!activeDoc) return; 
+      const body = document.getElementById("reader-body"); 
+      body.innerHTML = "";
+      
       if (readerViewMode === "book") {
-        const wrap = document.createElement("div"); wrap.className = "r-book-wrap";
-        activeDoc.sentences.forEach((s, idx) => { const sp = document.createElement("span"); sp.className = "r-book-sent" + (idx === readerIdx ? " active-sent" : ""); sp.id = "rsent-" + idx; buildClickableSentence(s.de, sp, () => selectReaderSentence(idx)); wrap.appendChild(sp); wrap.appendChild(document.createTextNode(" ")); });
+        const wrap = document.createElement("div"); 
+        wrap.className = "r-book-wrap";
+        activeDoc.sentences.forEach((s, idx) => { 
+          const sp = document.createElement("span"); 
+          sp.className = "r-book-sent" + (idx === readerIdx ? " active-sent" : ""); 
+          sp.id = "rsent-" + idx; 
+          buildClickableSentence(s.de, sp, () => selectReaderSentence(idx)); 
+          wrap.appendChild(sp); 
+          wrap.appendChild(document.createTextNode(" ")); 
+        });
         body.appendChild(wrap);
-        if (readerShowTrans) { const tb = document.createElement("div"); tb.className = "card"; tb.innerHTML = `<div style="font-weight:800;font-size:14px;color:var(--muted);margin-bottom:8px">📖 Traduction</div>`; const s = activeDoc.sentences[readerIdx] || {}; tb.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true)); body.appendChild(tb); }
+        if (readerShowTrans) { 
+          const tb = document.createElement("div"); 
+          tb.className = "card"; 
+          tb.innerHTML = `<div style="font-weight:800;font-size:14px;color:var(--muted);margin-bottom:8px">📖 Traduction</div>`; 
+          const s = activeDoc.sentences[readerIdx] || {}; 
+          tb.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true)); 
+          body.appendChild(tb); 
+        }
       } else {
         activeDoc.sentences.forEach((s, idx) => {
-          const c = document.createElement("div"); c.className = "r-sentence-card" + (idx === readerIdx ? " active-sent" : ""); c.id = "rsent-" + idx;
-          const h = document.createElement("div"); h.className = "phrase-head";
-          const txt = document.createElement("div"); txt.style.cssText = "font-size:16px;font-weight:600;line-height:1.55;flex:1"; buildClickableSentence(s.de, txt);
-          const pb = document.createElement("button"); pb.className = "icon-btn"; pb.textContent = (idx === readerIdx && isPlaying) ? "⏸" : "▶"; pb.onclick = e => { e.stopPropagation(); jumpAndPlay(idx); };
-          h.appendChild(txt); h.appendChild(pb); c.appendChild(h);
-          if (readerShowTrans) { const tr = makeTransNode(s.fr, s.en, s.ar, s.es, true); tr.style.cssText = "margin-top:8px;font-size:13px;color:var(--muted)"; c.appendChild(tr); }
-          c.onclick = () => selectReaderSentence(idx); body.appendChild(c);
+          const c = document.createElement("div"); 
+          c.className = "r-sentence-card" + (idx === readerIdx ? " active-sent" : ""); 
+          c.id = "rsent-" + idx;
+          const h = document.createElement("div"); 
+          h.className = "phrase-head";
+          const txt = document.createElement("div"); 
+          txt.style.cssText = "font-size:16px;font-weight:600;line-height:1.55;flex:1"; 
+          buildClickableSentence(s.de, txt);
+          const pb = document.createElement("button"); 
+          pb.className = "icon-btn"; 
+          pb.textContent = (idx === readerIdx && isPlaying) ? "⏸" : "▶"; 
+          pb.onclick = e => { 
+            e.stopPropagation(); 
+            jumpAndPlay(idx); 
+          };
+          h.appendChild(txt); 
+          h.appendChild(pb); 
+          c.appendChild(h);
+          if (readerShowTrans) { 
+            const tr = makeTransNode(s.fr, s.en, s.ar, s.es, true); 
+            tr.style.cssText = "margin-top:8px;font-size:13px;color:var(--muted)"; 
+            c.appendChild(tr); 
+          }
+          c.onclick = () => selectReaderSentence(idx); 
+          body.appendChild(c);
         });
       }
+
       if (activeDoc.analysis) {
         const an = activeDoc.analysis;
         const addAnSec = (ic, ttl, arr, tag) => {
           if (!Array.isArray(arr) || !arr.length) return;
-          const card = document.createElement("div"); card.className = "ocr-block";
+          const card = document.createElement("div"); 
+          card.className = "ocr-block";
           card.innerHTML = `<div class="sec-head" style="margin-top:0"><span class="sec-bar"></span><span>${ic} ${ttl}</span></div>`;
           arr.forEach(it => {
-            const row = document.createElement("div"); row.className = "ocr-item";
+            const row = document.createElement("div"); 
+            row.className = "ocr-item";
             row.innerHTML = `<div style="font-weight:700">${tag && it[tag] ? `<span class="lvl-tag">${escapeHtml(it[tag])}</span>` : ''}${escapeHtml(it.de || "")}</div>`;
             row.appendChild(makeTransNode(it.fr, it.en, it.ar, it.es, true));
             row.onclick = () => openWordSheet({ w: it.de, ex: it.de, ar: it.ar, fr: it.fr, en: it.en, es: it.es });
@@ -2276,54 +2546,186 @@ JSON STRICT:
         addAnSec("💡", "EXEMPLES", an.exemples);
       }
     }
-    function selectReaderSentence(idx) { readerIdx = idx; readerLoopDone = 0; renderReaderBody(); updatePlayerUI(); if (isPlaying) playCurrentSentence(); }
-    function jumpAndPlay(idx) { if (readerIdx === idx && isPlaying) { stopPlayback(); renderReaderBody(); } else { readerIdx = idx; readerLoopDone = 0; playCurrentSentence(); } }
-    function stopPlayback() { playbackToken++; isPlaying = false; cancelSpeechSafe(); updatePlayerUI(); }
-    function togglePlay() { if (!activeDoc) return; if (isPlaying) { stopPlayback(); renderReaderBody(); } else playCurrentSentence(); }
-    function toggleSpeakTrans() { speakTransWithReader = !speakTransWithReader; document.getElementById("dock-tr-btn").style.background = speakTransWithReader ? "var(--purple-soft)" : ""; }
-    function explainActiveSentence() { const s = activeDoc?.sentences[readerIdx]?.de; if (s) { stopPlayback(); openWordSheet({ w: s, ex: s }); switchSheetMode("gram"); sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); } }
+
+    function selectReaderSentence(idx) { 
+      readerIdx = idx; 
+      readerLoopDone = 0; 
+      renderReaderBody(); 
+      updatePlayerUI(); 
+      if (isPlaying) playCurrentSentence(); 
+    }
+
+    function jumpAndPlay(idx) { 
+      if (readerIdx === idx && isPlaying) { 
+        stopPlayback(); 
+        renderReaderBody(); 
+      } else { 
+        readerIdx = idx; 
+        readerLoopDone = 0; 
+        playCurrentSentence(); 
+      } 
+    }
+
+    function stopPlayback() { 
+      playbackToken++; 
+      isPlaying = false; 
+      cancelSpeechSafe(); 
+      updatePlayerUI(); 
+    }
+
+    function togglePlay() { 
+      if (!activeDoc) return; 
+      if (isPlaying) { 
+        stopPlayback(); 
+        renderReaderBody(); 
+      } else {
+        playCurrentSentence(); 
+      }
+    }
+
+    function toggleSpeakTrans() { 
+      speakTransWithReader = !speakTransWithReader; 
+      document.getElementById("dock-tr-btn").style.background = speakTransWithReader ? "var(--purple-soft)" : ""; 
+    }
+
+    function explainActiveSentence() { 
+      const s = activeDoc?.sentences[readerIdx]?.de; 
+      if (s) { 
+        stopPlayback(); 
+        openWordSheet({ w: s, ex: s }); 
+        switchSheetMode("gram"); 
+        sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); 
+      } 
+    }
+
     function playCurrentSentence() {
       if (!activeDoc || !activeDoc.sentences.length) return;
-      const tk = ++playbackToken; isPlaying = true; renderReaderBody(); updatePlayerUI();
+      const tk = ++playbackToken; 
+      isPlaying = true; 
+      renderReaderBody(); 
+      updatePlayerUI();
       document.getElementById("rsent-" + readerIdx)?.scrollIntoView({ behavior: "smooth", block: "center" });
       const sent = activeDoc.sentences[readerIdx];
       const nextStep = () => {
         if (tk !== playbackToken || !isPlaying) return;
         const isInf = readerLoopTarget === "INF", lim = isInf ? 999999 : (parseInt(readerLoopTarget) || 1);
-        if (readerLoopDone + 1 < lim) { readerLoopDone++; playCurrentSentence(); return; }
+        if (readerLoopDone + 1 < lim) { 
+          readerLoopDone++; 
+          playCurrentSentence(); 
+          return; 
+        }
         readerLoopDone = 0;
-        if (readerIdx + 1 < activeDoc.sentences.length) { readerIdx++; playCurrentSentence(); } else { isPlaying = false; renderReaderBody(); updatePlayerUI(); }
+        if (readerIdx + 1 < activeDoc.sentences.length) { 
+          readerIdx++; 
+          playCurrentSentence(); 
+        } else { 
+          isPlaying = false; 
+          renderReaderBody(); 
+          updatePlayerUI(); 
+        }
       };
       if (speakTransWithReader) speakAll4LanguagesWithLoop(sent.de, sent, 1, nextStep);
       else speakLang(sent.de, "de", nextStep);
     }
-    function prevSentence() { if (!activeDoc) return; readerIdx = Math.max(0, readerIdx - 1); if (isPlaying) playCurrentSentence(); else { renderReaderBody(); updatePlayerUI(); } }
-    function nextSentence() { if (!activeDoc) return; readerIdx = Math.min(activeDoc.sentences.length - 1, readerIdx + 1); if (isPlaying) playCurrentSentence(); else { renderReaderBody(); updatePlayerUI(); } }
-    function updatePlayerUI() { if (!activeDoc) return; const tot = activeDoc.sentences.length || 1, pct = Math.round(((readerIdx + 1) / tot) * 100); document.getElementById("dock-progress-fill").style.width = pct + "%"; document.getElementById("dock-play-btn").textContent = isPlaying ? "⏸" : "▶"; document.getElementById("dock-status").textContent = `${pct}% • ${readerIdx + 1}/${tot}`; }
+
+    function prevSentence() { 
+      if (!activeDoc) return; 
+      readerIdx = Math.max(0, readerIdx - 1); 
+      if (isPlaying) playCurrentSentence(); 
+      else { renderReaderBody(); updatePlayerUI(); } 
+    }
+
+    function nextSentence() { 
+      if (!activeDoc) return; 
+      readerIdx = Math.min(activeDoc.sentences.length - 1, readerIdx + 1); 
+      if (isPlaying) playCurrentSentence(); 
+      else { renderReaderBody(); updatePlayerUI(); } 
+    }
+
+    function updatePlayerUI() { 
+      if (!activeDoc) return; 
+      const tot = activeDoc.sentences.length || 1, pct = Math.round(((readerIdx + 1) / tot) * 100); 
+      document.getElementById("dock-progress-fill").style.width = pct + "%"; 
+      document.getElementById("dock-play-btn").textContent = isPlaying ? "⏸" : "▶"; 
+      document.getElementById("dock-status").textContent = `${pct}% • ${readerIdx + 1}/${tot}`; 
+    }
+
     function openSpeedModal() { document.getElementById("speed-backdrop").classList.add("open"); }
-    function applyGlobalSpeed(val) { globalSpeed = val; document.getElementById("speed-range").value = val; document.getElementById("speed-val-label").textContent = val.toFixed(1) + "x"; document.getElementById("btn-vid-speed").textContent = val.toFixed(1) + "x"; document.getElementById("btn-rd-speed").textContent = val.toFixed(1) + "x"; try { ytPlayer?.setPlaybackRate?.(val); } catch {} }
+    function applyGlobalSpeed(val) { 
+      globalSpeed = val; 
+      document.getElementById("speed-range").value = val; 
+      document.getElementById("speed-val-label").textContent = val.toFixed(1) + "x"; 
+      document.getElementById("btn-vid-speed").textContent = val.toFixed(1) + "x"; 
+      document.getElementById("btn-rd-speed").textContent = val.toFixed(1) + "x"; 
+      try { ytPlayer?.setPlaybackRate?.(val); } catch {} 
+    }
 
     /* ==================== 5. VOCAB & 6. QUIZ ==================== */
-    function setVocabFilter(f, el) { vocabFilter = f; el.parentElement.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderVocab(); }
-    function toggleHideVocab(t) { if (t === "word") hideWord = !hideWord; else hideTrans = !hideTrans; renderVocab(); }
+    function setVocabFilter(f, el) { 
+      vocabFilter = f; 
+      el.parentElement.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active")); 
+      el.classList.add("active"); 
+      renderVocab(); 
+    }
+
+    function toggleHideVocab(t) { 
+      if (t === "word") hideWord = !hideWord; 
+      else hideTrans = !hideTrans; 
+      renderVocab(); 
+    }
+
     function renderVocab() {
-      const box = document.getElementById("vocab-list"); box.innerHTML = ""; document.getElementById("v-total").textContent = savedWords.length;
+      const box = document.getElementById("vocab-list"); 
+      box.innerHTML = ""; 
+      document.getElementById("v-total").textContent = savedWords.length;
       const filtered = savedWords.filter(x => vocabFilter === "all" || (x.stage || "new") === vocabFilter);
-      if (!filtered.length) { box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">Aucune carte.</div>`; return; }
+      if (!filtered.length) { 
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">Aucune carte.</div>`; 
+        return; 
+      }
       filtered.forEach(item => {
-        const c = document.createElement("div"); c.className = "card"; c.style.padding = "14px";
-        const top = document.createElement("div"); top.style.cssText = "display:flex;justify-content:space-between;align-items:center";
+        const c = document.createElement("div"); 
+        c.className = "card"; 
+        c.style.padding = "14px";
+        const top = document.createElement("div"); 
+        top.style.cssText = "display:flex;justify-content:space-between;align-items:center";
         top.innerHTML = `<strong style="font-size:16px">${hideWord ? '••••••' : escapeHtml(item.w)}</strong>`;
-        const btns = document.createElement("div"); btns.style.cssText = "display:flex;gap:4px";
-        const spk = document.createElement("button"); spk.className = "icon-btn"; spk.textContent = "🔊"; spk.onclick = e => { e.stopPropagation(); speakAll4LanguagesWithLoop(item.w, item); };
-        const stg = document.createElement("button"); stg.className = "icon-btn"; stg.textContent = item.stage === 'mastered' ? '✅' : (item.stage === 'learning' ? '⏳' : '🆕'); stg.onclick = e => { e.stopPropagation(); advanceSrs(item.w); };
-        btns.appendChild(spk); btns.appendChild(stg); top.appendChild(btns); c.appendChild(top);
-        if (!hideTrans) { const tr = makeTransNode(item.fr, item.en, item.ar, item.es, false); tr.style.cssText = "font-size:13px;color:var(--muted);margin-top:6px"; c.appendChild(tr); }
-        c.onclick = () => openWordSheet(item); box.appendChild(c);
+        const btns = document.createElement("div"); 
+        btns.style.cssText = "display:flex;gap:4px";
+        const spk = document.createElement("button"); 
+        spk.className = "icon-btn"; 
+        spk.textContent = "🔊"; 
+        spk.onclick = e => { e.stopPropagation(); speakAll4LanguagesWithLoop(item.w, item); };
+        const stg = document.createElement("button"); 
+        stg.className = "icon-btn"; 
+        stg.textContent = item.stage === 'mastered' ? '✅' : (item.stage === 'learning' ? '⏳' : '🆕'); 
+        stg.onclick = e => { e.stopPropagation(); advanceSrs(item.w); };
+        btns.appendChild(spk); 
+        btns.appendChild(stg); 
+        top.appendChild(btns); 
+        c.appendChild(top);
+        if (!hideTrans) { 
+          const tr = makeTransNode(item.fr, item.en, item.ar, item.es, false); 
+          tr.style.cssText = "font-size:13px;color:var(--muted);margin-top:6px"; 
+          c.appendChild(tr); 
+        }
+        c.onclick = () => openWordSheet(item); 
+        box.appendChild(c);
       });
     }
-    function advanceSrs(w) { const idx = savedWords.findIndex(x => x.w === w); if (idx < 0) return; const s = savedWords[idx].stage || "new"; savedWords[idx].stage = s === "new" ? "learning" : (s === "learning" ? "mastered" : "new"); localStorage.setItem("dm_saved_v1", JSON.stringify(savedWords)); renderVocab(); }
-    function exportCalendarReminder() { window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Révision Deutsch (" + savedWords.length + " mots)")}`, "_blank"); }
+
+    function advanceSrs(w) { 
+      const idx = savedWords.findIndex(x => x.w === w); 
+      if (idx < 0) return; 
+      const s = savedWords[idx].stage || "new"; 
+      savedWords[idx].stage = s === "new" ? "learning" : (s === "learning" ? "mastered" : "new"); 
+      localStorage.setItem("dm_saved_v1", JSON.stringify(savedWords)); 
+      renderVocab(); 
+    }
+
+    function exportCalendarReminder() { 
+      window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Révision Deutsch (" + savedWords.length + " mots)")}`, "_blank"); 
+    }
 
     const VERB_CASES_DB = {
       "besuchen": "+ Akkusativ",
@@ -2361,8 +2763,11 @@ JSON STRICT:
         const correctArt = (quizItem.art || (raw.match(/^(der|die|das)/i) || ["", "der"])[1]).toLowerCase();
         quizItem._correct = correctArt;
         ["der", "die", "das"].forEach(art => {
-          const btn = document.createElement("button"); btn.className = "gen-btn"; btn.textContent = art;
-          btn.onclick = () => answerQuiz(art); optBox.appendChild(btn);
+          const btn = document.createElement("button"); 
+          btn.className = "gen-btn"; 
+          btn.textContent = art;
+          btn.onclick = () => answerQuiz(art); 
+          optBox.appendChild(btn);
         });
       } else {
         instEl.textContent = "Welcher Fall / Rektion passt zu diesem Verb?";
@@ -2372,21 +2777,31 @@ JSON STRICT:
         const options = ["+ Akkusativ", "+ Dativ", "+ auf (Akk)"];
         if (!options.includes(knownCase)) options[2] = knownCase;
         options.sort(() => Math.random() - 0.5).forEach(opt => {
-          const btn = document.createElement("button"); btn.className = "gen-btn"; btn.textContent = opt;
-          btn.onclick = () => answerQuiz(opt); optBox.appendChild(btn);
+          const btn = document.createElement("button"); 
+          btn.className = "gen-btn"; 
+          btn.textContent = opt;
+          btn.onclick = () => answerQuiz(opt); 
+          optBox.appendChild(btn);
         });
       }
     }
 
     function answerQuiz(ans) {
-      const ok = ans.toLowerCase() === (quizItem._correct || "").toLowerCase(), fb = document.getElementById("quiz-feedback");
+      const ok = ans.toLowerCase() === (quizItem._correct || "").toLowerCase();
+      const fb = document.getElementById("quiz-feedback");
       fb.style.color = ok ? "var(--green)" : "#ef4444";
       fb.textContent = ok ? `✅ Richtig! (${quizItem.w || quizItem._correct})` : `❌ Faux! La bonne réponse est : ${quizItem._correct}`;
       speak(quizItem.w || quizItem.singular || "");
     }
 
     /* ==================== GLOBAL NAVIGATION ==================== */
-    function onTransLangChange() { renderAll(); renderVocab(); renderReaderBody(); renderVideoSubtitles(); }
+    function onTransLangChange() { 
+      renderAll(); 
+      renderVocab(); 
+      renderReaderBody(); 
+      renderVideoSubtitles(); 
+    }
+
     function switchNav(tab, el) {
       if (tab !== "reader" && isPlaying) stopPlayback();
       document.querySelectorAll(".bottom-nav .nav-btn").forEach(b => b.classList.remove("active"));
@@ -2395,7 +2810,14 @@ JSON STRICT:
         const sec = document.getElementById("sec-" + s);
         if (sec) sec.classList.toggle("hidden", s !== tab);
       });
-      const titles = { generate:"Générer", lessons:"Leçons & Tuteur", video:"Vidéo YouTube", reader:"Lecteur", vocab:"Vocabulaire", quiz:"Quiz" };
+      const titles = { 
+        generate:"Générer", 
+        lessons:"Leçons & Tuteur", 
+        video:"Vidéo YouTube", 
+        reader:"Lecteur", 
+        vocab:"Vocabulaire", 
+        quiz:"Quiz" 
+      };
       document.getElementById("page-title").textContent = titles[tab] || "DeutschMaster";
       if (tab === "lessons") renderLessonsList();
       if (tab === "video") renderVideoFeed();
