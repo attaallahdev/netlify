@@ -983,16 +983,7 @@
       return callGeminiCore(parts, sys);
     }
 */
-    /*
-    function parseSmartJSON(txt) {
-      let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      try { return JSON.parse(c); } catch {
-        const m = c.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
-        if (m) return JSON.parse(m[1]);
-        throw new Error("Format JSON invalide reçu.");
-      }
-    }
-*/
+    
   /*
     async function testConnection() {
       localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
