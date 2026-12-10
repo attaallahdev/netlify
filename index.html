@@ -266,9 +266,9 @@
 
     <!-- CONFIG PANEL -->
     <div id="api-panel" class="api-panel">
-      <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Google AI Studio (يمكنك وضع أكثر من مفتاح مفصولة بفاصلة)</div>
+      <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Google AI Studio أو Groq (مفصولة بفاصلة)</div>
       <div style="display:flex;gap:6px;align-items:center;margin:6px 0 12px">
-        <input id="api-key-input" type="password" autocomplete="off" placeholder="AIzaSy1..., AIzaSy2..." style="flex:1;margin:0" />
+        <input id="api-key-input" type="password" autocomplete="off" placeholder="AIzaSy... أو gsk_..." style="flex:1;margin:0" />
         <button class="icon-btn" onclick="toggleApiKeyMask()" id="btn-mask-key" title="Afficher/Masquer">👁️</button>
       </div>
       <div style="font-size:13px;font-weight:800;margin-bottom:6px">🎨 المظهر (Thème)</div>
@@ -702,7 +702,6 @@
     /* ==================== DATA & CONSTANTS ==================== */
     const A1_BLACKLIST = new Set(["apfel","tisch","stuhl","hund","katze","mann","frau","kind","haus","buch","bus","zug","tag","tee","kaffee","brot","wasser","baum","blume","vater","mutter","bruder","schule","lehrer","arzt","ball","fisch","auto","stadt","name","ort","monat","schlüssel","koffer","rock","bleistift","kugelschreiber","schrank","garten"]);
 
-    // بنك كلمات افتراضي غني بأسماء وأفعال لتشغيل التطبيق والـ Quiz فوراً بدون أخطاء
     const FALLBACK_DB = [
       { w:"der Käse (die Käse)", art:"der", pos:"Nomen", level:"A1", ar_explain:"اسم مذكر يعني الجبن.", fr:"le fromage", en:"the cheese", es:"el queso", ar:"الجبن", ex:"Ich kaufe frischen Käse im Supermarkt.", exFr:"J'achète du fromage frais.", exEn:"I buy fresh cheese.", exEs:"Compro queso fresco.", exAr:"أشتري جبناً طازجاً." },
       { w:"die Sonne", art:"die", pos:"Nomen", level:"A1", ar_explain:"اسم مؤنث يعني الشمس.", fr:"le soleil", en:"the sun", es:"el sol", ar:"الشمس", ex:"Die Sonne scheint heute hell.", exFr:"Le soleil brille fort aujourd'hui.", exEn:"The sun shines brightly today.", exEs:"El sol brilla intensamente hoy.", exAr:"الشمس تسطع بقوة اليوم." },
@@ -754,7 +753,6 @@
       ]
     }];
 
-    // ذاكرة جلسة تمنع تكرار الكلمات المتولدة نهائياً
     let sessionGeneratedWords = new Set(JSON.parse(sessionStorage.getItem("dm_sess_words") || "[]"));
 
     let chatHistories = JSON.parse(localStorage.getItem("dm_hist_chat_v1") || "{}");
@@ -886,364 +884,7 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== GEMINI FAST ENGINE ==================== */
-  /*
-  let geminiKeyIdx = 0;
-    const geminiCooldown = {};
-    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
-    const getApiKey = () => getApiKeys()[0] || "";
-
-    function toggleApiKeyMask() {
-      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
-      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
-    }
-    function updateApiBadge() {
-      const b = document.getElementById("api-badge"), cnt = getApiKeys().length;
-      b.textContent = cnt ? `🟢 GEMINI (${cnt})` : "⚙️ Config"; b.classList.toggle("on", cnt > 0);
-    }
-    function toggleApiPanel() {
-      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
-    }
-    function saveApiKey() {
-      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge(); document.getElementById("api-panel").style.display = "none";
-    }
-
-    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). INTERDICTION ABSOLUE d'utiliser le russe ou une autre langue.`;
-
-    async function callGeminiCore(partsArray, sys = "", forceModel = null) {
-      const keys = getApiKeys();
-      if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
-      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
-      let cachedModel = forceModel || localStorage.getItem("dm_fast_gemini_model");
-
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        let apiKey = keys[geminiKeyIdx % keys.length];
-        for (let k = 0; k < keys.length; k++) {
-          const i = (geminiKeyIdx + k) % keys.length;
-          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
-            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
-          }
-        }
-
-        if (!cachedModel) {
-          try {
-            const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(apiKey)}`);
-            const listData = await listRes.json();
-            if (listRes.ok && Array.isArray(listData.models)) {
-              const candidates = listData.models
-                .filter(m => (m.supportedGenerationMethods || []).includes("generateContent") && /flash/i.test(m.name) && !/tts|audio|image|robotics|2\.0/i.test(m.name))
-                .map(m => m.name.replace(/^models\//, ""))
-                .sort((a, b) => (/lite/i.test(a) ? -1 : 1));
-              if (candidates.length) {
-                cachedModel = candidates[0];
-                localStorage.setItem("dm_fast_gemini_model", cachedModel);
-              }
-            }
-          } catch {}
-        }
-
-        const modelsToTry = [...new Set([cachedModel,"gemini-flash-lite-latest"].filter(Boolean))];
-        let lastErr = "Erreur réseau ou clé invalide.";
-
-        for (const m of modelsToTry) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const genCfg = { responseMimeType: "application/json", temperature: 0.55 };
-            if (/2\.5-flash/i.test(m) && !/lite/i.test(m) && !forceModel) genCfg.thinkingConfig = { thinkingBudget: 0 };
-
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: partsArray }],
-                systemInstruction: { parts: [{ text: fullSys }] },
-                generationConfig: genCfg
-              })
-            });
-
-            const data = await res.json();
-            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              if (!forceModel) localStorage.setItem("dm_fast_gemini_model", m);
-              return parseSmartJSON(data.candidates[0].content.parts[0].text);
-            }
-            lastErr = data?.error?.message || `HTTP ${res.status}`;
-            if (res.status === 429) { geminiCooldown[apiKey] = Date.now() + 60000; break; }
-          } catch (e) { lastErr = e.message; }
-        }
-        if (attempt === keys.length - 1) throw new Error(lastErr);
-      }
-    }
-
-    async function callSmartEngine(prompt, sys = "", imgObj = null) {
-      const parts = [{ text: prompt }];
-      if (imgObj) parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
-      return callGeminiCore(parts, sys);
-    }
-*/
-    
-  /*
-    async function testConnection() {
-      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge();
-      const box = document.getElementById("api-test-res");
-      box.style.color = "var(--purple)"; box.textContent = "⏳ جاري الاختبار...";
-      try {
-        await callSmartEngine('Réponds par {"ok":true}');
-        box.style.color = "var(--green)"; box.textContent = `✅ متصل بنجاح وسريع! (${localStorage.getItem("dm_fast_gemini_model")})`;
-      } catch (e) { box.style.color = "#ef4444"; box.textContent = "❌ " + e.message; }
-    }
-*/
-    
-
-    /* ==================== GEMINI FAST ENGINE (ANTI-HIGH-DEMAND & AUTO-FALLBACK) ==================== */
-    let geminiKeyIdx = 0;
-    const geminiCooldown = {};
-    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
-    const getApiKey = () => getApiKeys()[0] || "";
-
-    function toggleApiKeyMask() {
-      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
-      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
-    }
-    function updateApiBadge() {
-      const b = document.getElementById("api-badge"), keys = getApiKeys();
-      if (!b) return;
-      const cnt = keys.length;
-      const isGroq = keys.some(k => k.startsWith("gsk_"));
-      b.textContent = cnt ? (isGroq ? `⚡ GROQ (${cnt})` : `🟢 GEMINI (${cnt})`) : "⚙️ Config";
-      b.classList.toggle("on", cnt > 0);
-    }
-    function toggleApiPanel() {
-      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
-    }
-    function saveApiKey() {
-      localStorage.setItem("dm_api_keys", document.getElementById("api-key-input").value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge(); document.getElementById("api-panel").style.display = "none";
-    }
-
-    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). INTERDICTION ABSOLUE d'utiliser le russe ou une autre langue. Format JSON strict sans balises markdown.`;
-
-    // قائمة النماذج الرسمية المستقرة لـ Google مرتبة حسب الأولوية وتفادي الضغط
-    const STABLE_MODELS = [
-      "gemini-1.5-flash-8b",     // فائق الخفة والأقل عرضة لضغط الخوادم
-      "gemini-1.5-flash",        // النموذج الرسمي الأكثر استقراراً عالمياً
-      "gemini-2.0-flash",        // الجيل الأحدث السريع
-      "gemini-2.5-flash-lite",
-      "gemini-flash-lite-latest"
-    ];
-
-    // محرك Groq المجاني السريع في حال تم إدخال مفتاح gsk_
-    async function callGroqDirect(apiKey, prompt, sys) {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          response_format: { type: "json_object" },
-          temperature: 0.55,
-          messages: [{ role: "system", content: sys }, { role: "user", content: prompt }]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Groq Error ${res.status}`);
-      return JSON.parse(data.choices[0].message.content);
-    }
-
-    async function callGeminiCore(partsArray, sys = "", forceModel = null) {
-      const keys = getApiKeys();
-      if (!keys.length) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
-      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
-
-      let lastErr = "Erreur réseau ou clé invalide.";
-
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        let apiKey = keys[geminiKeyIdx % keys.length];
-
-        // تجاوز المفاتيح المتوقفة مؤقتاً بسبب Rate Limit
-        for (let k = 0; k < keys.length; k++) {
-          const i = (geminiKeyIdx + k) % keys.length;
-          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
-            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
-          }
-        }
-
-        // إذا كان المفتاح من Groq يتم تنفيذه فوراً
-        if (apiKey.startsWith("gsk_")) {
-          const pText = partsArray.map(p => p.text || "").filter(Boolean).join("\n");
-          return await callGroqDirect(apiKey, pText, fullSys);
-        }
-
-        // بناء قائمة النماذج المراد تجربتها (مع وضع النموذج الناجح سابقاً في المقدمة)
-        let cached = forceModel || localStorage.getItem("dm_fast_gemini_model");
-        let modelsToTry = cached ? [cached, ...STABLE_MODELS.filter(m => m !== cached)] : [...STABLE_MODELS];
-
-        for (const m of modelsToTry) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const genCfg = { responseMimeType: "application/json", temperature: 0.55 };
-
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: partsArray }],
-                systemInstruction: { parts: [{ text: fullSys }] },
-                generationConfig: genCfg
-              })
-            });
-
-            const data = await res.json();
-            const errStr = data?.error?.message || "";
-
-            // الفحص الذكي: لو كان الخطأ High demand أو 503 أو 429 ننتقل للنموذج التالي فوراً!
-            if (/high demand|overloaded|spikes in demand|resource exhausted/i.test(errStr) || res.status === 503 || res.status === 429) {
-              console.warn(`[Auto-Switch] Le modèle ${m} est surchargé. Basculement vers le modèle suivant...`);
-              localStorage.removeItem("dm_fast_gemini_model"); // مسح النموذج المزدحم فوراً
-              continue; // قفزة فورية للنموذج البديل المستقر
-            }
-
-            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              localStorage.setItem("dm_fast_gemini_model", m); // اعتماد النموذج المستقر الحالي
-              return parseSmartJSON(data.candidates[0].content.parts[0].text);
-            }
-
-            lastErr = errStr || `HTTP ${res.status}`;
-          } catch (e) {
-            lastErr = e.message;
-          }
-        }
-
-        geminiCooldown[apiKey] = Date.now() + 30000;
-      }
-      throw new Error(lastErr);
-    }
-
-    async function callSmartEngine(prompt, sys = "", imgObj = null) {
-      const parts = [];
-      if (typeof prompt === "string") parts.push({ text: prompt });
-      else if (Array.isArray(prompt)) parts.push(...prompt);
-/* ==================== GEMINI & GROQ HYBRID FAST ENGINE ==================== */
-    let geminiKeyIdx = 0;
-    const geminiCooldown = {};
-    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
-    const getApiKey = () => getApiKeys()[0] || "";
-
-    function toggleApiKeyMask() {
-      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
-      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
-    }
-    function updateApiBadge() {
-      const b = document.getElementById("api-badge"), keys = getApiKeys();
-      if (!b) return;
-      const cnt = keys.length;
-      const isGroq = keys.some(k => k.startsWith("gsk_"));
-      const isGemini = keys.some(k => k.startsWith("AIzaSy"));
-      let label = "⚙️ Config";
-      if (isGroq && isGemini) label = `🟢 Groq+Gemini (${cnt})`;
-      else if (isGroq) label = `⚡ GROQ (${cnt})`;
-      else if (isGemini) label = `🟢 GEMINI (${cnt})`;
-      b.textContent = label;
-      b.classList.toggle("on", cnt > 0);
-    }
-    function toggleApiPanel() {
-      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
-    }
-    function saveApiKey() {
-      const inp = document.getElementById("api-key-input");
-      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge(); 
-      const p = document.getElementById("api-panel");
-      if (p) p.style.display = "none";
-    }
-
-    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans aucun texte autour ni balises markdown.`;
-
-    // قائمة النماذج الرسمية الحالية لـ Google (المحدثة رسمياً 2026)
-    const GEMINI_MODELS = [
-      "gemini-3.5-flash-lite", // النموذج الموصى به رسمياً في التنبيه الجديد
-      "gemini-2.5-flash",
-      "gemini-1.5-flash",
-      "gemini-1.5-flash-8b"
-    ];
-
-    // دعم محرك Groq المجاني فائق السرعة
-    async function callGroqDirect(apiKey, prompt, sys) {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          response_format: { type: "json_object" },
-          temperature: 0.5,
-          messages: [{ role: "system", content: sys }, { role: "user", content: prompt }]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Groq Error ${res.status}`);
-      return JSON.parse(data.choices[0].message.content);
-    }
-
-    async function callGeminiCore(partsArray, sys = "") {
-      const keys = getApiKeys();
-      if (!keys.length) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
-      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
-
-      let lastErr = "فشل الاتصال بالنموذج.";
-
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        let apiKey = keys[geminiKeyIdx % keys.length];
-
-        // تجاوز المفاتيح المعلقة مؤقتاً
-        for (let k = 0; k < keys.length; k++) {
-          const i = (geminiKeyIdx + k) % keys.length;
-          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
-            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
-          }
-        }
-
-        // إذا كان المفتاح Groq
-        if (apiKey.startsWith("gsk_")) {
-          const pText = partsArray.map(p => p.text || "").filter(Boolean).join("\n");
-          return await callGroqDirect(apiKey, pText, fullSys);
-        }
-
-        // تجربة النماذج بالترتيب مع التخطي التلقائي لأي نموذج مغلق أو عليه ضغط
-        for (const m of GEMINI_MODELS) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const genCfg = { responseMimeType: "application/json", temperature: 0.5 };
-
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: partsArray }],
-                systemInstruction: { parts: [{ text: fullSys }] },
-                generationConfig: genCfg
-              })
-            });
-
-            const data = await res.json();
-            const errStr = data?.error?.message || "";
-
-            // في حال كان النموذج غير متاح أو عليه ضغط -> القفز فوراً للموديل التالي
-            if (/no longer available|not found|high demand|overloaded|spikes in demand|404|503/i.test(errStr) || res.status === 404 || res.status === 503) {
-              console.warn(`[Auto-Switch] Model ${m} unavailable or busy. Switching to next...`);
-              continue;
-            }
-
-            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              localStorage.setItem("dm_fast_gemini_model", m);
-              return parseSmartJSON(data.candidates[0].content.parts[0].text);
-/* ==================== GEMINI FAST ENGINE (2026 OFFICIAL MODELS) ==================== */
+    /* ==================== GEMINI FAST ENGINE (OFFICIAL STUDIO MODELS) ==================== */
     let geminiKeyIdx = 0;
     const geminiCooldown = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
@@ -1281,12 +922,12 @@
 
     const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
-    // قائمة النماذج الرسمية المتوفرة في حسابك AI Studio (مرتبة بالأسرع والأقل تكلفة)
+    // قائمة النماذج الرسمية المتوفرة حسب حسابك في Google AI Studio
     const OFFICIAL_STUDIO_MODELS = [
-      "gemini-3.5-flash-lite",      // أسرع نموذج مخصص للنصوص والترجمة في حسابك
-      "gemini-flash-lite-latest",   // الاسم المباشر المحدث تلقائياً
-      "gemini-3.1-flash-lite",      // بديل احتياطي مستقر
-      "gemini-3.8-flash",           // بديل فائق الذكاء
+      "gemini-3.5-flash-lite",
+      "gemini-flash-lite-latest",
+      "gemini-3.1-flash-lite",
+      "gemini-3.8-flash",
       "gemini-flash-latest"
     ];
 
@@ -1330,7 +971,7 @@
           return await callGroqDirect(apiKey, pText, fullSys);
         }
 
-        // تجربة النماذج المتاحة في حسابك مع التحويل التلقائي في حال الضغط
+        // تجربة النماذج المتاحة في حسابك مع التخطي التلقائي لأي نموذج عليه ضغط
         for (const m of OFFICIAL_STUDIO_MODELS) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1351,177 +992,6 @@
 
             // تجاوز فوري لأي نموذج عليه ضغط أو غير متاح
             if (/high demand|overloaded|spikes in demand|no longer available|404|503/i.test(errStr) || res.status === 404 || res.status === 503) {
-              console.warn(`[Auto-Switch] Modèle ${m} indisponible. Essai du suivant...`);
-              continue;
-            }
-
-            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
-              localStorage.setItem("dm_fast_gemini_model", m);
-              return parseSmartJSON(data.candidates[0].content.parts[0].text);
-            }
-
-            lastErr = errStr || `HTTP ${res.status}`;
-
-    
-    /* ==================== UI HELPERS ==================== */
-    const escapeHtml = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
-    function highlightWord(sent, w) {
-      const c = cleanBaseWord(w), s = escapeHtml(sent);
-      if (!c || c.length > 40) return s;
-      return s.replace(new RegExp(`(${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), '<span class="hl">$1</span>');
-    }
-    function showError(m) { const b = document.getElementById("error-box"); b.style.display = m ? "block" : "none"; b.textContent = m; }
-    function showStatus(m) { const b = document.getElementById("status-box"); b.style.display = m ? "block" : "none"; b.textContent = m; }
-    function closeModal(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove("open"); }
-
-    function makeTransNode(fr, en, ar, es = "", withAudio = true) {
-      const wrap = document.createElement("div");
-      const lang = document.getElementById("trans-lang").value;
-      const rows = [];
-      if ((lang === "ALL" || lang === "ar") && ar) rows.push({ txt: ar, code: "ar", cls: "ar-line", p: "🇸🇦 " });
-      if ((lang === "ALL" || lang === "fr") && fr) rows.push({ txt: fr, code: "fr", cls: "", p: "🇫🇷 " });
-      if ((lang === "ALL" || lang === "en") && en) rows.push({ txt: en, code: "en", cls: "", p: "🇬🇧 " });
-      if ((lang === "ALL" || lang === "es") && es) rows.push({ txt: es, code: "es", cls: "", p: "🇪🇸 " });
-      rows.forEach(r => {
-        const row = document.createElement("div");
-        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;" + (r.code === "ar" ? "direction:rtl;" : "");
-        const span = document.createElement("span"); span.className = r.cls; span.style.flex = "1"; span.textContent = r.p + r.txt;
-        row.appendChild(span);
-        if (withAudio) {
-          const b = document.createElement("button"); b.className = "icon-btn"; b.style.cssText = "padding:2px 7px;font-size:12px"; b.textContent = "🔊";
-          b.onclick = e => { e.stopPropagation(); cancelSpeechSafe(); speakLang(r.txt, r.code); };
-          row.appendChild(b);
-        }
-        wrap.appendChild(row);
-      });
-      return wrap;
-    }
-
-    function buildClickableSentence(text, container, onBefore) {
-      container.innerHTML = "";
-      (text || "").split(/(\s+)/).forEach(tok => {
-        if (/^\s+$/.test(tok)) container.appendChild(document.createTextNode(tok));
-        else {
-          const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, "");
-          if (cw.length) {
-            const sp = document.createElement("span"); sp.className = "clickable-word"; sp.textContent = tok;
-            sp.onclick = e => { e.stopPropagation(); if (onBefore) onBefore(); openWordSheet({ w: cw, ex: text }); };
-            container.appendChild(sp);
-          } else container.appendChild(document.createTextNode(tok));
-        }
-      });
-    }
-            
-/* ==================== GEMINI FAST ENGINE (2026 OFFICIAL MODELS) ==================== */
-    let geminiKeyIdx = 0;
-    const geminiCooldown = {};
-    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
-    const getApiKey = () => getApiKeys()[0] || "";
-
-    function toggleApiKeyMask() {
-      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
-      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
-    }
-    function updateApiBadge() {
-      const b = document.getElementById("api-badge"), keys = getApiKeys();
-      if (!b) return;
-      const cnt = keys.length;
-      const isGroq = keys.some(k => k.startsWith("gsk_"));
-      const isGemini = keys.some(k => k.startsWith("AIzaSy"));
-      let label = "⚙️ Config";
-      if (isGroq && isGemini) label = `🟢 Groq+Gemini (${cnt})`;
-      else if (isGroq) label = `⚡ GROQ (${cnt})`;
-      else if (isGemini) label = `🟢 GEMINI (${cnt})`;
-      b.textContent = label;
-      b.classList.toggle("on", cnt > 0);
-    }
-    function toggleApiPanel() {
-      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
-      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
-    }
-    function saveApiKey() {
-      const inp = document.getElementById("api-key-input");
-      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
-      localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge(); 
-      const p = document.getElementById("api-panel");
-      if (p) p.style.display = "none";
-    }
-
-    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
-
-    // قائمة النماذج الرسمية المتوفرة في حسابك AI Studio (مرتبة بالأسرع والأقل تكلفة)
-    const OFFICIAL_STUDIO_MODELS = [
-      "gemini-3.5-flash-lite",      // أسرع نموذج مخصص للنصوص والترجمة في حسابك
-      "gemini-flash-lite-latest",   // الاسم المباشر المحدث تلقائياً
-      "gemini-3.1-flash-lite",      // بديل احتياطي مستقر
-      "gemini-3.8-flash",           // بديل فائق الذكاء
-      "gemini-flash-latest"
-    ];
-
-    // دعم محرك Groq المجاني فائق السرعة
-    async function callGroqDirect(apiKey, prompt, sys) {
-      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
-        body: JSON.stringify({
-          model: "llama-3.3-70b-versatile",
-          response_format: { type: "json_object" },
-          temperature: 0.5,
-          messages: [{ role: "system", content: sys }, { role: "user", content: prompt }]
-        })
-      });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || `Groq Error ${res.status}`);
-      return JSON.parse(data.choices[0].message.content);
-    }
-
-    async function callGeminiCore(partsArray, sys = "") {
-      const keys = getApiKeys();
-      if (!keys.length) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
-      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
-
-      let lastErr = "فشل الاتصال بالنموذج.";
-
-      for (let attempt = 0; attempt < keys.length; attempt++) {
-        let apiKey = keys[geminiKeyIdx % keys.length];
-
-        for (let k = 0; k < keys.length; k++) {
-          const i = (geminiKeyIdx + k) % keys.length;
-          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
-            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
-          }
-        }
-
-        // إذا كان المفتاح Groq
-        if (apiKey.startsWith("gsk_")) {
-          const pText = partsArray.map(p => p.text || "").filter(Boolean).join("\n");
-          return await callGroqDirect(apiKey, pText, fullSys);
-        }
-
-        // تجربة النماذج المتاحة في حسابك مع التحويل التلقائي في حال الضغط
-        for (const m of OFFICIAL_STUDIO_MODELS) {
-          try {
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const genCfg = { responseMimeType: "application/json", temperature: 0.5 };
-
-            const res = await fetch(url, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                contents: [{ role: "user", parts: partsArray }],
-                systemInstruction: { parts: [{ text: fullSys }] },
-                generationConfig: genCfg
-              })
-            });
-
-            const data = await res.json();
-            const errStr = data?.error?.message || "";
-
-            // تجاوز فوري لأي نموذج عليه ضغط أو غير متاح
-            if (/high demand|overloaded|spikes in demand|no longer available|404|503/i.test(errStr) || res.status === 404 || res.status === 503) {
-              console.warn(`[Auto-Switch] Modèle ${m} indisponible. Essai du suivant...`);
               continue;
             }
 
@@ -1595,7 +1065,58 @@
         box.textContent = "❌ " + e.message;
       }
     }
-    /* ==================== 1. GÉNÉRER (توليد الكلمات بدون تكرار) ==================== */
+
+    /* ==================== UI HELPERS ==================== */
+    const escapeHtml = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
+    function highlightWord(sent, w) {
+      const c = cleanBaseWord(w), s = escapeHtml(sent);
+      if (!c || c.length > 40) return s;
+      return s.replace(new RegExp(`(${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), '<span class="hl">$1</span>');
+    }
+    function showError(m) { const b = document.getElementById("error-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
+    function showStatus(m) { const b = document.getElementById("status-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
+    function closeModal(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove("open"); }
+
+    function makeTransNode(fr, en, ar, es = "", withAudio = true) {
+      const wrap = document.createElement("div");
+      const lang = document.getElementById("trans-lang").value;
+      const rows = [];
+      if ((lang === "ALL" || lang === "ar") && ar) rows.push({ txt: ar, code: "ar", cls: "ar-line", p: "🇸🇦 " });
+      if ((lang === "ALL" || lang === "fr") && fr) rows.push({ txt: fr, code: "fr", cls: "", p: "🇫🇷 " });
+      if ((lang === "ALL" || lang === "en") && en) rows.push({ txt: en, code: "en", cls: "", p: "🇬🇧 " });
+      if ((lang === "ALL" || lang === "es") && es) rows.push({ txt: es, code: "es", cls: "", p: "🇪🇸 " });
+      rows.forEach(r => {
+        const row = document.createElement("div");
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;" + (r.code === "ar" ? "direction:rtl;" : "");
+        const span = document.createElement("span"); span.className = r.cls; span.style.flex = "1"; span.textContent = r.p + r.txt;
+        row.appendChild(span);
+        if (withAudio) {
+          const b = document.createElement("button"); b.className = "icon-btn"; b.style.cssText = "padding:2px 7px;font-size:12px"; b.textContent = "🔊";
+          b.onclick = e => { e.stopPropagation(); cancelSpeechSafe(); speakLang(r.txt, r.code); };
+          row.appendChild(b);
+        }
+        wrap.appendChild(row);
+      });
+      return wrap;
+    }
+
+    function buildClickableSentence(text, container, onBefore) {
+      container.innerHTML = "";
+      (text || "").split(/(\s+)/).forEach(tok => {
+        if (/^\s+$/.test(tok)) container.appendChild(document.createTextNode(tok));
+        else {
+          const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, "");
+          if (cw.length) {
+            const sp = document.createElement("span"); sp.className = "clickable-word"; sp.textContent = tok;
+            sp.onclick = e => { e.stopPropagation(); if (onBefore) onBefore(); openWordSheet({ w: cw, ex: text }); };
+            container.appendChild(sp);
+          } else container.appendChild(document.createTextNode(tok));
+        }
+      });
+    }
+
+    /* ==================== 1. GÉNÉRER ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
 
     function setMode(m, el) {
@@ -1628,17 +1149,18 @@
       else box.placeholder = "Écris un sujet, nom (Der, Die, Das)...";
     }
     function clearSearch() { document.getElementById("search-input").value = ""; }
-    function setCat(c, el) { currentCat = c; document.querySelectorAll("#text-controls .cat-pill").forEach(p => p.classList.remove("active")); el.classList.add("active"); }
+    function setCat(c, el) { 
+      currentCat = c; 
+      document.querySelectorAll("#text-controls .cat-pill").forEach(p => p.classList.remove("active")); 
+      el.classList.add("active"); 
+    }
 
     function isWordValidForLevel(item, lvl) {
       if (!item || !(item.singular || item.w)) return false;
-      const base = cleanBaseWord(item.singular || item.w).toLowerCase();
-      // منع التكرار مع الكلمات التي تم توليدها مسبقاً في هذه الجلسة
-      if (sessionGeneratedWords.has(base)) return false;
-
       const itemLvl = (item.level || item.lvl || "").toUpperCase();
       if (itemLvl && itemLvl !== lvl.toUpperCase()) return false;
       if (["B1", "B2", "C1", "C2"].includes(lvl)) {
+        const base = cleanBaseWord(item.singular || item.w).toLowerCase();
         if (A1_BLACKLIST.has(base)) return false;
       }
       return true;
@@ -1658,57 +1180,46 @@
           const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand STRICTEMENT de niveau CECRL ${lvl} sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
           if (Array.isArray(res) && res.length) currentPhrases = res;
         } else {
+          const already = currentWords.map(x => cleanBaseWord(x.w)).join(", ");
           const levelGuard = ["B1", "B2", "C1", "C2"].includes(lvl)
             ? `CONTRAINTE NIVEAU ${lvl} ABSOLUE: Donne UNIQUEMENT des mots authentiques de niveau ${lvl}. INTERDICTION FORMELLE de donner des mots faciles de niveau A1/A2 comme Tisch, Stuhl, Apfel, Hund, Mann, Tag, Bus, Kaffee, Vater, Haus!`
             : `CONTRAINTE NIVEAU ${lvl}: Tous les mots doivent appartenir strictement au niveau ${lvl}.`;
 
-          let isVerbTarget = ["verb_deriv", "prep_verb", "prefix", "akk", "dat", "both", "conjug_4z"].includes(grammarMode);
-          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das), "plural", "art" ("der"|"die"|"das") et "pos":"Nomen".`;
-          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}. Remplis "pos":"Verb".`;
-          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}". Remplis "pos":"Verb".`;
-          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-". Remplis "pos":"Verb".`;
-          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk). Remplis "pos":"Verb".`;
-          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} مع Dativ (+ Dat). Remplis "pos":"Verb".`;
-          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ. Remplis "pos":"Verb".`;
-          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}. Remplis "pos":"Konnektor".`;
-          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}. Remplis "pos":"W-Frage".`;
-          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}. Remplis "pos":"Adjektiv".`;
-          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}. Remplis "pos":"Adverb".`;
-          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}. Remplis "pos":"Verb".`;
+          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das) et "plural" et "art".`;
+          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}.`;
+          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}".`;
+          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-".`;
+          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk).`;
+          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} avec Dativ (+ Dat).`;
+          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ.`;
+          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}.`;
+          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}.`;
+          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}.`;
+          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}.`;
+          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}.`;
 
           let validCollected = [];
           for (let tryCount = 0; tryCount < 3 && validCollected.length < 12; tryCount++) {
             const needed = 12 - validCollected.length;
-            const excludeList = Array.from(sessionGeneratedWords).slice(-40).join(", ");
+            const excludeList = [already, ...validCollected.map(v => cleanBaseWord(v.singular || v.w))].filter(Boolean).join(", ");
             const prompt = `Professeur d'allemand expert CECRL.
 ${levelGuard}
 ${rule}
-INTERDICTION ABSOLUE de répéter ces mots déjà vus: [${excludeList}].
-Chaque mot DOIT être 100% nouveau, jamais utilisé dans cette liste.
+Interdiction de répéter: [${excludeList}].
 Pour chaque mot:
 - "level": DOIT être "${lvl}"
-- "pos": "Nomen" أو "Verb" أو "Adjektiv"
-- "art": si nom "der"|"die"|"das", sinon vide ""
 - "ar_explain": explication claire en arabe adaptée au niveau ${lvl}
-- "ex": phrase allemande de niveau ${lvl} avec traductions en 4 langues.
+- "sentences": 2 phrases allemandes de niveau ${lvl} utilisant ce mot avec traductions en 4 langues.
 
 JSON array strict de ${needed} objets:
-[{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+[{"singular":"...","plural":"...","art":"der/die/das","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
 
             const res = await callSmartEngine(prompt);
             if (Array.isArray(res)) {
-              for (const item of res) {
-                if (isWordValidForLevel(item, lvl)) {
-                  validCollected.push(item);
-                  const b = cleanBaseWord(item.singular || item.w).toLowerCase();
-                  if (b) sessionGeneratedWords.add(b);
-                  if (validCollected.length >= 12) break;
-                }
-              }
+              const filtered = res.filter(item => isWordValidForLevel(item, lvl));
+              validCollected = [...validCollected, ...filtered];
             }
           }
-
-          sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
 
           if (validCollected.length) {
             currentWords = validCollected.slice(0, 12).map(x => {
@@ -1717,7 +1228,7 @@ JSON array strict de ${needed} objets:
             });
             currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
           } else {
-            throw new Error(`لم يتم توليد كلمات جديدة مطابقة لمستوى ${lvl}، حاول مجدداً.`);
+            throw new Error(`لم يتم توليد كلمات مطابقة لمستوى ${lvl}، أعد المحاولة.`);
           }
         }
         renderAll();
@@ -1786,11 +1297,8 @@ JSON array strict de ${needed} objets:
           document.getElementById("img-dropzone").style.display = "none";
           document.getElementById("img-preview-wrap").style.display = "flex";
           document.getElementById("scan-btn").disabled = false;
-        } else if (imgChoiceTarget === "perso") {
-          document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
-        } else if (imgChoiceTarget === "tutor") {
-          await analyzeTutorImage(selectedImage);
-        }
+        } else if (imgChoiceTarget === "perso") document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
+        else if (imgChoiceTarget === "tutor") await analyzeTutorImage(selectedImage);
       } catch (e) { showError("❌ خطأ تحميل الصورة: " + e.message); }
       inp.value = "";
     }
@@ -2116,7 +1624,7 @@ JSON STRICT:
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
-    /* ==================== 3. VIDÉO YOUTUBE (استيراد وترجمة كاملة + ثمنيل حقيقي) ==================== */
+    /* ==================== 3. VIDÉO YOUTUBE ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -2157,7 +1665,6 @@ JSON STRICT:
         let subs = [];
         let summaryAi = "", keyPoints = [];
 
-        // 1. محاولة جلب الترجمة من السيرفر إن توفر
         try {
           const ytRes = await fetch(`/api/yt-subs?v=${vidId}`);
           if (ytRes.ok) {
@@ -2166,7 +1673,6 @@ JSON STRICT:
           }
         } catch {}
 
-        // 2. إذا لم تتوفر، يتم استخراج كامل الجمل عبر Gemini
         if (!subs.length && getApiKey()) {
           showStatus("⏳ الذكاء الاصطناعي يقوم بتفريغ كل حوارات الفيديو الألمانية مع التوقيت...");
           try {
@@ -2181,7 +1687,7 @@ JSON STRICT:
     {"start":0,"duration":5,"de":"...","ar":"...","fr":"...","en":"...","es":"..."}
   ]
 }`;
-            const vidRes = await callGeminiCore([{ fileData: { fileUri: fullYtUrl } }, { text: vidPrompt }], "", "gemini-2.5-flash");
+            const vidRes = await callSmartEngine(vidPrompt);
             if (Array.isArray(vidRes?.subtitles) && vidRes.subtitles.length) {
               subs = vidRes.subtitles.map((s, i) => ({
                 ...s,
@@ -2196,7 +1702,6 @@ JSON STRICT:
           }
         }
 
-        // 3. التأكد من ترجمة كامل الجمل بدون استثناء
         if (subs.length) {
           showStatus(`⏳ تم استخراج ${subs.length} جملة. التحقق من اكتمال الترجمات باللغات الأربع...`);
           for (let i = 0; i < subs.length; i += 25) {
@@ -2297,7 +1802,7 @@ JSON STRICT:
     function explainCurrentVideoSub() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; if (s) { openWordSheet({ w: s, ex: s }); switchSheetMode("gram"); sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); } }
     function exportTranscriptPdf() { if (!currentVideoData) return; const a = document.getElementById("pdf-export-area"); a.classList.remove("hidden"); a.innerHTML = `<h2>${escapeHtml(currentVideoData.title)}</h2>` + currentVideoData.subtitles.map(s => `<p><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}<br><em>${escapeHtml(s.ar || s.fr || "")}</em></p>`).join(""); window.print(); a.classList.add("hidden"); }
 
-    /* ==================== 4. LECTEUR (عرض الصورة المستوردة كـ Thumbnail وفي الصفحة) ==================== */
+    /* ==================== 4. LECTEUR ==================== */
     async function toggleWakeLock(forceState = null) { const want = forceState !== null ? forceState : !wakeLockSentinel; if (want && "wakeLock" in navigator) { try { wakeLockSentinel = await navigator.wakeLock.request("screen"); document.getElementById("btn-wakelock").style.background = "#fef3c7"; } catch {} } else if (!want && wakeLockSentinel) { try { await wakeLockSentinel.release(); wakeLockSentinel = null; document.getElementById("btn-wakelock").style.background = ""; } catch {} } }
     function openImportMenu() { document.getElementById("import-backdrop").classList.add("open"); }
     function openPasteTextModal() { document.getElementById("paste-backdrop").classList.add("open"); }
@@ -2341,12 +1846,11 @@ JSON STRICT:
         if (!res || !Array.isArray(res.sentences) || !res.sentences.length) {
           throw new Error("لم يتم العثور على نص واضح في الصورة.");
         }
-        // حفظ صورة المستند كـ Thumbnail حقيقي
         const doc = {
           id: "doc-" + Date.now(),
           title: res.title || "Page scannée",
           date: "Page",
-          thumb: img.dataUrl, // تخزين الصورة الحقيقية
+          thumb: img.dataUrl,
           sentences: res.sentences,
           analysis: res.analysis || null
         };
@@ -2381,7 +1885,6 @@ JSON STRICT:
       document.getElementById("main-header")?.classList.add("hidden"); document.getElementById("bottom-nav")?.classList.add("hidden");
       document.getElementById("reader-doc-title").textContent = doc.title || "Lecture";
 
-      // عرض صورة الصفحة الحقيقية في أعلى القارئ إذا كانت متوفرة
       const pImg = document.getElementById("reader-page-img");
       if (doc.thumb) { pImg.src = doc.thumb; pImg.classList.remove("hidden"); }
       else { pImg.src = ""; pImg.classList.add("hidden"); }
@@ -2459,7 +1962,7 @@ JSON STRICT:
     function openSpeedModal() { document.getElementById("speed-backdrop").classList.add("open"); }
     function applyGlobalSpeed(val) { globalSpeed = val; document.getElementById("speed-range").value = val; document.getElementById("speed-val-label").textContent = val.toFixed(1) + "x"; document.getElementById("btn-vid-speed").textContent = val.toFixed(1) + "x"; document.getElementById("btn-rd-speed").textContent = val.toFixed(1) + "x"; try { ytPlayer?.setPlaybackRate?.(val); } catch {} }
 
-    /* ==================== 5. VOCAB & 6. QUIZ (المنطق المصحح للأسماء والأفعال) ==================== */
+    /* ==================== 5. VOCAB & 6. QUIZ ==================== */
     function setVocabFilter(f, el) { vocabFilter = f; el.parentElement.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderVocab(); }
     function toggleHideVocab(t) { if (t === "word") hideWord = !hideWord; else hideTrans = !hideTrans; renderVocab(); }
     function renderVocab() {
@@ -2481,7 +1984,6 @@ JSON STRICT:
     function advanceSrs(w) { const idx = savedWords.findIndex(x => x.w === w); if (idx < 0) return; const s = savedWords[idx].stage || "new"; savedWords[idx].stage = s === "new" ? "learning" : (s === "learning" ? "mastered" : "new"); localStorage.setItem("dm_saved_v1", JSON.stringify(savedWords)); renderVocab(); }
     function exportCalendarReminder() { window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Révision Deutsch (" + savedWords.length + " mots)")}`, "_blank"); }
 
-    // بنك معلومات لتصريف الأفعال وحالات الإعراب في الكويز
     const VERB_CASES_DB = {
       "besuchen": "+ Akkusativ",
       "helfen": "+ Dativ",
@@ -2499,7 +2001,6 @@ JSON STRICT:
       const raw = quizItem.w || quizItem.singular || "";
       const baseClean = cleanBaseWord(raw);
 
-      // استنتاج هل الكلمة اسم أم فعل
       const isNoun = !!(quizItem.art && ["der", "die", "das"].includes(quizItem.art.toLowerCase())) || /^(der|die|das)\s+/i.test(raw) || quizItem.pos === "Nomen";
       const isVerb = quizItem.pos === "Verb" || (!isNoun && /en$/i.test(baseClean));
 
@@ -2514,7 +2015,6 @@ JSON STRICT:
       optBox.innerHTML = "";
 
       if (isNoun) {
-        // اختبار أسماء: der / die / das
         instEl.textContent = "Devine l'article du nom (der / die / das)";
         wordEl.textContent = raw.replace(/^(der|die|das)\s+/i, "___ ");
         const correctArt = (quizItem.art || (raw.match(/^(der|die|das)/i) || ["", "der"])[1]).toLowerCase();
@@ -2524,7 +2024,6 @@ JSON STRICT:
           btn.onclick = () => answerQuiz(art); optBox.appendChild(btn);
         });
       } else {
-        // اختبار أفعال: الإعراب الصحيح (+ Akkusativ / + Dativ / + Genitiv)
         instEl.textContent = "Welcher Fall / Rektion passt zu diesem Verb?";
         wordEl.textContent = baseClean;
         const knownCase = VERB_CASES_DB[baseClean.toLowerCase()] || (raw.toLowerCase().includes("dat") ? "+ Dativ" : "+ Akkusativ");
