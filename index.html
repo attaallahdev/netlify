@@ -190,7 +190,9 @@
     /* LECTEUR */
     .import-hero-btn{width:100%;background:linear-gradient(135deg,#f37b2d,#e05c12);color:#fff;border:none;border-radius:18px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:16px;box-shadow:var(--shadow)}
     .doc-card{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;gap:12px}
-    .doc-cover{width:48px;height:58px;border-radius:10px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:4px;flex-shrink:0}
+    .doc-cover{width:48px;height:58px;border-radius:10px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:4px;flex-shrink:0;overflow:hidden}
+    .doc-cover img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+    .reader-page-preview{width:100%;max-height:220px;object-fit:contain;border-radius:16px;margin-bottom:14px;background:#000;display:block}
     .reader-topbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:12px 0;display:flex;align-items:center;justify-content:space-between;gap:8px}
     .reader-pill{background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:20px;padding:8px 13px;font-weight:700;font-size:13px;cursor:pointer}
     .r-sentence-card{background:var(--card);border-radius:18px;padding:16px;margin-bottom:12px;border:1.5px solid var(--border)}
@@ -262,7 +264,7 @@
       <div class="dev-badge">👨‍💻 تطوير: <span>محمد عطاءالله</span> • مهندس معلوميات</div>
     </div>
 
-    <!-- CONFIG PANEL (GOOGLE GEMINI UNIQUEMENT) -->
+    <!-- CONFIG PANEL -->
     <div id="api-panel" class="api-panel">
       <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Google AI Studio (يمكنك وضع أكثر من مفتاح مفصولة بفاصلة)</div>
       <div style="display:flex;gap:6px;align-items:center;margin:6px 0 12px">
@@ -360,7 +362,7 @@
       <button class="tutor-cta-btn" onclick="openPracticeWithTutorModal()">🎤 S'entraîner avec ton tuteur</button>
     </div>
 
-    <!-- ==================== 2. SECTION LEÇONS / CONVERSATIONS / + PERSONNALISÉ ==================== -->
+    <!-- ==================== 2. SECTION LEÇONS ==================== -->
     <div id="sec-lessons" class="hidden">
       <div class="top-tabs three" id="lc-top-tabs">
         <button class="top-tab active" onclick="switchLcTab('lecons',this)">📖 Leçons</button>
@@ -507,6 +509,7 @@
           <button class="reader-pill" onclick="toggleReaderTrans()" id="btn-rtrans">👁️</button>
           <button class="reader-pill" onclick="toggleWakeLock()" id="btn-wakelock">☀️</button>
         </div>
+        <img id="reader-page-img" class="reader-page-preview hidden" src="" alt="Aperçu Page" />
         <div id="reader-body" style="padding-bottom:140px"></div>
         <div class="audio-dock">
           <div style="display:flex;justify-content:space-between;align-items:center">
@@ -555,15 +558,12 @@
 
     <div id="sec-quiz" class="hidden">
       <div class="card" style="text-align:center">
-        <div style="color:var(--muted);font-size:13px">Devine l'article (der / die / das)</div>
+        <div id="quiz-inst" style="color:var(--muted);font-size:13px">Devine l'article (der / die / das)</div>
         <div id="quiz-word" style="font-size:26px;font-weight:800;margin:16px 0 6px"></div>
+        <div id="quiz-trans" style="font-size:13.5px;color:var(--muted);margin-bottom:12px"></div>
         <div id="quiz-feedback" style="font-size:14px;font-weight:700;min-height:22px;margin-bottom:10px"></div>
-        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px">
-          <button class="gen-btn" onclick="answerQuiz('der')">der</button>
-          <button class="gen-btn" onclick="answerQuiz('die')">die</button>
-          <button class="gen-btn" onclick="answerQuiz('das')">das</button>
-        </div>
-        <button class="gen-btn" style="margin-top:6px;background:var(--purple-soft);color:var(--purple);border:none" onclick="nextQuiz()">Suivant →</button>
+        <div id="quiz-options-box" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+        <button class="gen-btn" style="margin-top:12px;background:var(--purple-soft);color:var(--purple);border:none" onclick="nextQuiz()">Suivant →</button>
       </div>
     </div>
   </div>
@@ -612,7 +612,7 @@
     </div>
   </div>
 
-  <!-- MODAL WORD SHEET (4 ONGLETS & 4 HISTORIQUES INDÉPENDANTS) -->
+  <!-- MODAL WORD SHEET -->
   <div id="word-backdrop" class="sheet-backdrop" onclick="closeSheet(event)">
     <div class="sheet" id="word-sheet-box" onclick="event.stopPropagation()">
       <div class="sheet-top">
@@ -702,10 +702,15 @@
     /* ==================== DATA & CONSTANTS ==================== */
     const A1_BLACKLIST = new Set(["apfel","tisch","stuhl","hund","katze","mann","frau","kind","haus","buch","bus","zug","tag","tee","kaffee","brot","wasser","baum","blume","vater","mutter","bruder","schule","lehrer","arzt","ball","fisch","auto","stadt","name","ort","monat","schlüssel","koffer","rock","bleistift","kugelschreiber","schrank","garten"]);
 
+    // بنك كلمات افتراضي غني بأسماء وأفعال لتشغيل التطبيق والـ Quiz فوراً بدون أخطاء
     const FALLBACK_DB = [
-      { w:"der Käse (die Käse)", art:"der", level:"A1", ar_explain:"اسم مذكر يعني الجبن.", fr:"le fromage", en:"the cheese", es:"el queso", ar:"الجبن", ex:"Ich kaufe frischen Käse im Supermarkt.", exFr:"J'achète du fromage frais.", exEn:"I buy fresh cheese.", exEs:"Compro queso fresco.", exAr:"أشتري جبناً طازجاً." },
-      { w:"der Tisch (die Tische)", art:"der", level:"A1", ar_explain:"اسم مذكر يعني الطاولة.", fr:"la table", en:"the table", es:"la mesa", ar:"الطاولة", ex:"Der Tisch steht im Wohnzimmer.", exFr:"La table est dans le salon.", exEn:"The table is in the living room.", exEs:"La mesa está en la sala.", exAr:"الطاولة في غرفة المعيشة." }
+      { w:"der Käse (die Käse)", art:"der", pos:"Nomen", level:"A1", ar_explain:"اسم مذكر يعني الجبن.", fr:"le fromage", en:"the cheese", es:"el queso", ar:"الجبن", ex:"Ich kaufe frischen Käse im Supermarkt.", exFr:"J'achète du fromage frais.", exEn:"I buy fresh cheese.", exEs:"Compro queso fresco.", exAr:"أشتري جبناً طازجاً." },
+      { w:"die Sonne", art:"die", pos:"Nomen", level:"A1", ar_explain:"اسم مؤنث يعني الشمس.", fr:"le soleil", en:"the sun", es:"el sol", ar:"الشمس", ex:"Die Sonne scheint heute hell.", exFr:"Le soleil brille fort aujourd'hui.", exEn:"The sun shines brightly today.", exEs:"El sol brilla intensamente hoy.", exAr:"الشمس تسطع بقوة اليوم." },
+      { w:"das Auto (die Autos)", art:"das", pos:"Nomen", level:"A1", ar_explain:"اسم محايد يعني السيارة.", fr:"la voiture", en:"the car", es:"el coche", ar:"السيارة", ex:"Das Auto fährt schnell.", exFr:"La voiture roule vite.", exEn:"The car drives fast.", exEs:"El coche va rápido.", exAr:"السيارة تسير بسرعة." },
+      { w:"besuchen", art:"", pos:"Verb", level:"A1", ar_explain:"فعل متعدٍ يعني زار / يزور ويأخذ Akkusativ.", fr:"visiter", en:"to visit", es:"visitar", ar:"يزور", ex:"Ich besuche heute meine Großeltern.", exFr:"Je rends visite à mes grands-parents aujourd'hui.", exEn:"I visit my grandparents today.", exEs:"Hoy visito a mis abuelos.", exAr:"أزور أجدادي اليوم." },
+      { w:"helfen", art:"", pos:"Verb", level:"A2", ar_explain:"فعل لازم يعني ساعد / يساعد ويأخذ Dativ.", fr:"aider", en:"to help", es:"ayudar", ar:"يساعد", ex:"Er hilft seinem Vater im Garten.", exFr:"Il aide son père dans le jardin.", exEn:"He helps his father in the garden.", exEs:"Él ayuda a su padre en el jardín.", exAr:"هو يساعد والده في الحديقة." }
     ];
+
     const TEACHERS = {
       mohamed: { name:"Mohamed", icon:"👨‍🏫", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." },
       najoua: { name:"Najoua", icon:"👩‍🏫", prompt:"Tu es Najoua, professeure d'allemand chaleureuse." },
@@ -742,12 +747,15 @@
     let customPersoList = JSON.parse(localStorage.getItem("dm_perso_v1") || "[]");
     let videoHistory = JSON.parse(localStorage.getItem("dm_vid_history_v1") || "[]");
     let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
-      id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple",
+      id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
       sentences:[
         { de:"Letzte Woche ist ein neuer Nachbar in unsere Wohnung gezogen.", fr:"La semaine dernière, un nouveau voisin a emménagé.", en:"Last week a new neighbor moved in.", es:"La semana pasada se mudó un nuevo vecino.", ar:"الأسبوع الماضي انتقل جار جديد إلى شقتنا." },
         { de:"Am Morgen haben wir einen Umzugswagen vor dem Haus gesehen.", fr:"Le matin, nous avons vu un camion de déménagement.", en:"In the morning we saw a moving truck.", es:"Por la mañana vimos un camión de mudanzas.", ar:"في الصباح رأينا شاحنة نقل أثاث أمام المنزل." }
       ]
     }];
+
+    // ذاكرة جلسة تمنع تكرار الكلمات المتولدة نهائياً
+    let sessionGeneratedWords = new Set(JSON.parse(sessionStorage.getItem("dm_sess_words") || "[]"));
 
     let chatHistories = JSON.parse(localStorage.getItem("dm_hist_chat_v1") || "{}");
     let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
@@ -1045,7 +1053,7 @@
       });
     }
 
-    /* ==================== 1. GÉNÉRER ==================== */
+    /* ==================== 1. GÉNÉRER (توليد الكلمات بدون تكرار) ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
 
     function setMode(m, el) {
@@ -1082,10 +1090,13 @@
 
     function isWordValidForLevel(item, lvl) {
       if (!item || !(item.singular || item.w)) return false;
+      const base = cleanBaseWord(item.singular || item.w).toLowerCase();
+      // منع التكرار مع الكلمات التي تم توليدها مسبقاً في هذه الجلسة
+      if (sessionGeneratedWords.has(base)) return false;
+
       const itemLvl = (item.level || item.lvl || "").toUpperCase();
       if (itemLvl && itemLvl !== lvl.toUpperCase()) return false;
       if (["B1", "B2", "C1", "C2"].includes(lvl)) {
-        const base = cleanBaseWord(item.singular || item.w).toLowerCase();
         if (A1_BLACKLIST.has(base)) return false;
       }
       return true;
@@ -1105,46 +1116,57 @@
           const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand STRICTEMENT de niveau CECRL ${lvl} sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
           if (Array.isArray(res) && res.length) currentPhrases = res;
         } else {
-          const already = currentWords.map(x => cleanBaseWord(x.w)).join(", ");
           const levelGuard = ["B1", "B2", "C1", "C2"].includes(lvl)
             ? `CONTRAINTE NIVEAU ${lvl} ABSOLUE: Donne UNIQUEMENT des mots authentiques de niveau ${lvl}. INTERDICTION FORMELLE de donner des mots faciles de niveau A1/A2 comme Tisch, Stuhl, Apfel, Hund, Mann, Tag, Bus, Kaffee, Vater, Haus!`
             : `CONTRAINTE NIVEAU ${lvl}: Tous les mots doivent appartenir strictement au niveau ${lvl}.`;
 
-          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das) et "plural" et "art".`;
-          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}.`;
-          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}".`;
-          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-".`;
-          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk).`;
-          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} avec Dativ (+ Dat).`;
-          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ.`;
-          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}.`;
-          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}.`;
-          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}.`;
-          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}.`;
-          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}.`;
+          let isVerbTarget = ["verb_deriv", "prep_verb", "prefix", "akk", "dat", "both", "conjug_4z"].includes(grammarMode);
+          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das), "plural", "art" ("der"|"die"|"das") et "pos":"Nomen".`;
+          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}. Remplis "pos":"Verb".`;
+          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}". Remplis "pos":"Verb".`;
+          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-". Remplis "pos":"Verb".`;
+          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk). Remplis "pos":"Verb".`;
+          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} مع Dativ (+ Dat). Remplis "pos":"Verb".`;
+          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ. Remplis "pos":"Verb".`;
+          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}. Remplis "pos":"Konnektor".`;
+          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}. Remplis "pos":"W-Frage".`;
+          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}. Remplis "pos":"Adjektiv".`;
+          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}. Remplis "pos":"Adverb".`;
+          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}. Remplis "pos":"Verb".`;
 
           let validCollected = [];
           for (let tryCount = 0; tryCount < 3 && validCollected.length < 12; tryCount++) {
             const needed = 12 - validCollected.length;
-            const excludeList = [already, ...validCollected.map(v => cleanBaseWord(v.singular || v.w))].filter(Boolean).join(", ");
+            const excludeList = Array.from(sessionGeneratedWords).slice(-40).join(", ");
             const prompt = `Professeur d'allemand expert CECRL.
 ${levelGuard}
 ${rule}
-Interdiction de répéter: [${excludeList}].
+INTERDICTION ABSOLUE de répéter ces mots déjà vus: [${excludeList}].
+Chaque mot DOIT être 100% nouveau, jamais utilisé dans cette liste.
 Pour chaque mot:
 - "level": DOIT être "${lvl}"
+- "pos": "Nomen" أو "Verb" أو "Adjektiv"
+- "art": si nom "der"|"die"|"das", sinon vide ""
 - "ar_explain": explication claire en arabe adaptée au niveau ${lvl}
-- "sentences": 2 phrases allemandes de niveau ${lvl} utilisant ce mot avec traductions en 4 langues.
+- "ex": phrase allemande de niveau ${lvl} avec traductions en 4 langues.
 
 JSON array strict de ${needed} objets:
-[{"singular":"...","plural":"...","art":"der/die/das","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+[{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
 
             const res = await callSmartEngine(prompt);
             if (Array.isArray(res)) {
-              const filtered = res.filter(item => isWordValidForLevel(item, lvl));
-              validCollected = [...validCollected, ...filtered];
+              for (const item of res) {
+                if (isWordValidForLevel(item, lvl)) {
+                  validCollected.push(item);
+                  const b = cleanBaseWord(item.singular || item.w).toLowerCase();
+                  if (b) sessionGeneratedWords.add(b);
+                  if (validCollected.length >= 12) break;
+                }
+              }
             }
           }
+
+          sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
 
           if (validCollected.length) {
             currentWords = validCollected.slice(0, 12).map(x => {
@@ -1153,7 +1175,7 @@ JSON array strict de ${needed} objets:
             });
             currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
           } else {
-            throw new Error(`لم يتم توليد كلمات مطابقة لمستوى ${lvl}، أعد المحاولة.`);
+            throw new Error(`لم يتم توليد كلمات جديدة مطابقة لمستوى ${lvl}، حاول مجدداً.`);
           }
         }
         renderAll();
@@ -1222,8 +1244,11 @@ JSON array strict de ${needed} objets:
           document.getElementById("img-dropzone").style.display = "none";
           document.getElementById("img-preview-wrap").style.display = "flex";
           document.getElementById("scan-btn").disabled = false;
-        } else if (imgChoiceTarget === "perso") document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
-        else if (imgChoiceTarget === "tutor") await analyzeTutorImage(selectedImage);
+        } else if (imgChoiceTarget === "perso") {
+          document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
+        } else if (imgChoiceTarget === "tutor") {
+          await analyzeTutorImage(selectedImage);
+        }
       } catch (e) { showError("❌ خطأ تحميل الصورة: " + e.message); }
       inp.value = "";
     }
@@ -1249,7 +1274,7 @@ JSON STRICT:
 {
   "extracted_text": "Texte extrait de l'image",
   "extracted_ar": "...", "extracted_fr": "...", "extracted_en": "...", "extracted_es": "...",
-  "words": [{"singular":"...","plural":"...","art":"der/die/das","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}],
+  "words": [{"singular":"...","plural":"...","art":"der/die/das","level":"${lvl}","pos":"Nomen/Verb","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}],
   "grammatik": [{"rule":"...","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "nebensatz": [{"connector":"...","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "verben_konnektoren": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
@@ -1391,7 +1416,7 @@ JSON STRICT:
       aRow.appendChild(ipa); aRow.appendChild(dual); body.appendChild(aRow);
 
       const ctx = document.createElement("div"); ctx.className = "context-card";
-      ctx.innerHTML = `<span class="pos-badge">${escapeHtml(d.pos || "")}</span>`;
+      ctx.innerHTML = `<span class="pos-badge">${escapeHtml(d.pos || item.pos || "")}</span>`;
       if (d.ar_explain || item.ar_explain) ctx.innerHTML += `<div class="ar-line" style="margin:8px 0;font-weight:700;color:var(--text)">${escapeHtml(d.ar_explain || item.ar_explain)}</div>`;
       ctx.appendChild(makeTransNode(d.main_fr, d.main_en, d.main_ar, d.main_es, true));
       if (d.context_sentence) {
@@ -1549,12 +1574,19 @@ JSON STRICT:
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
-    /* ==================== 3. VIDÉO YOUTUBE ==================== */
+    /* ==================== 3. VIDÉO YOUTUBE (استيراد وترجمة كاملة + ثمنيل حقيقي) ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
       const sec = document.getElementById("vid-history-section"), box = document.getElementById("vid-history-list"); box.innerHTML = ""; sec.classList.toggle("hidden", !videoHistory.length);
-      videoHistory.forEach((v, idx) => { const d = document.createElement("div"); d.className = "doc-card"; d.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1;overflow:hidden"><img src="${escapeHtml(v.thumbnailUrl)}" style="width:86px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0" /><div style="overflow:hidden"><strong style="font-size:13px">${escapeHtml(v.title)}</strong><div style="font-size:11px;color:var(--muted)">${v.subtitles?.length || 0} phrases</div></div></div>`; const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️"; del.onclick = e => { e.stopPropagation(); videoHistory.splice(idx, 1); localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }; d.appendChild(del); d.onclick = () => { currentVideoData = { ...v }; openVideoPlayer(); }; box.appendChild(d); });
+      videoHistory.forEach((v, idx) => {
+        const d = document.createElement("div"); d.className = "doc-card";
+        const thUrl = v.thumbnailUrl || `https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg`;
+        d.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1;overflow:hidden"><img src="${escapeHtml(thUrl)}" style="width:86px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0" /><div style="overflow:hidden"><strong style="font-size:13px">${escapeHtml(v.title)}</strong><div style="font-size:11px;color:var(--muted)">${v.subtitles?.length || 0} phrases</div></div></div>`;
+        const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
+        del.onclick = e => { e.stopPropagation(); videoHistory.splice(idx, 1); localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); };
+        d.appendChild(del); d.onclick = () => { currentVideoData = { ...v }; openVideoPlayer(); }; box.appendChild(d);
+      });
     }
     function renderVideoFeed() {
       renderVideoHistory();
@@ -1574,7 +1606,7 @@ JSON STRICT:
       showError(""); const url = document.getElementById("yt-url-input").value.trim(), vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
       const fullYtUrl = `https://www.youtube.com/watch?v=${vidId}`;
-      showStatus("⏳ استخراج محتوى الفيديو الكامل وترجمته باللغات الأربع...");
+      showStatus("⏳ جاري استخراج محتوى الفيديو بالكامل وترجمته إلى 4 لغات...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -1583,6 +1615,7 @@ JSON STRICT:
         let subs = [];
         let summaryAi = "", keyPoints = [];
 
+        // 1. محاولة جلب الترجمة من السيرفر إن توفر
         try {
           const ytRes = await fetch(`/api/yt-subs?v=${vidId}`);
           if (ytRes.ok) {
@@ -1591,23 +1624,41 @@ JSON STRICT:
           }
         } catch {}
 
+        // 2. إذا لم تتوفر، يتم استخراج كامل الجمل عبر Gemini
+        if (!subs.length && getApiKey()) {
+          showStatus("⏳ الذكاء الاصطناعي يقوم بتفريغ كل حوارات الفيديو الألمانية مع التوقيت...");
+          try {
+            const vidPrompt = `Écoute TOUTE la vidéo YouTube et fournis une transcription INTÉGRALE de chaque phrase parlée en allemand du début à la fin sans rien couper.
+Fournis un découpage chronologique précis ("start" en secondes, "duration", "de", "ar", "fr", "en", "es").
+Remplis OBLIGATOIREMENT "summary" et "subtitles" complets.
+JSON STRICT:
+{
+  "summary": "Résumé global en français et arabe",
+  "keyPoints": [{"time":"0:00","seconds":0,"summary":"..."}],
+  "subtitles": [
+    {"start":0,"duration":5,"de":"...","ar":"...","fr":"...","en":"...","es":"..."}
+  ]
+}`;
+            const vidRes = await callGeminiCore([{ fileData: { fileUri: fullYtUrl } }, { text: vidPrompt }], "", "gemini-2.5-flash");
+            if (Array.isArray(vidRes?.subtitles) && vidRes.subtitles.length) {
+              subs = vidRes.subtitles.map((s, i) => ({
+                ...s,
+                index: i,
+                timeLabel: `${Math.floor((s.start || 0) / 60)}:${String(Math.floor((s.start || 0) % 60)).padStart(2, "0")}`
+              }));
+              summaryAi = vidRes.summary || "";
+              keyPoints = vidRes.keyPoints || [];
+            }
+          } catch (e) {
+            console.warn("Échec transcription Gemini directe:", e.message);
+          }
+        }
+
+        // 3. التأكد من ترجمة كامل الجمل بدون استثناء
         if (subs.length) {
-          showStatus(`⏳ تم جلب ${subs.length} جملة! جاري إكمال الترجمة...`);
+          showStatus(`⏳ تم استخراج ${subs.length} جملة. التحقق من اكتمال الترجمات باللغات الأربع...`);
           for (let i = 0; i < subs.length; i += 25) {
             const batch = subs.slice(i, i + 25);
-            const need = batch.some(s => !s.ar || !s.fr || !s.en || !s.es);
-            if (need && getApiKey()) {
-              try {
-                const payload = batch.map(b => ({ i: b.index, de: b.de }));
-                const trRes = await callSmartEngine(`Traduis CHAQUE phrase allemande en 4 langues (ar, fr, en, es). JSON array: [{"i":0,${ALL4_SCHEMA}}]\n${JSON.stringify(payload)}`);
-                if (Array.isArray(trRes)) {
-                  trRes.forEach(t => {
-                    const target = subs.find(s => s.index === t.i);
-                    if (target) { target.ar = target.ar || t.ar || ""; target.fr = target.fr || t.fr || ""; target.en = target.en || t.en || ""; target.es = target.es || t.es || ""; }
-                  });
-                }
-              } catch {}
-            }
             for (const s of batch) {
               if (!s.ar) s.ar = await gtxTranslate(s.de, "ar");
               if (!s.fr) s.fr = await gtxTranslate(s.de, "fr");
@@ -1615,21 +1666,8 @@ JSON STRICT:
               if (!s.es) s.es = await gtxTranslate(s.de, "es");
             }
           }
-        } else if (getApiKey()) {
-          showStatus("⏳ الذكاء الاصطناعي يستمع لمحتوى الفيديو الفعلي لاستخراج الجمل...");
-          try {
-            const vidPrompt = `Écoute TOUTE la vidéo YouTube fournie.
-Transcris INTÉGRALEMENT les phrases allemandes prononcées avec timestamp exact.
-Traduis en 4 langues (ar, fr, en, es).
-JSON STRICT: {"summary":"...","keyPoints":[{"time":"0:00","seconds":0,"summary":"..."}],"subtitles":[{"start":0,"duration":5,"de":"...",${ALL4_SCHEMA}}]}`;
-            const vidRes = await callGeminiCore([{ fileData: { fileUri: fullYtUrl } }, { text: vidPrompt }], "", "gemini-2.5-flash");
-            if (Array.isArray(vidRes?.subtitles) && vidRes.subtitles.length) {
-              subs = vidRes.subtitles.map((s, i) => ({ ...s, index: i, timeLabel: `${Math.floor(s.start / 60)}:${String(Math.floor(s.start % 60)).padStart(2, "0")}` }));
-              summaryAi = vidRes.summary || ""; keyPoints = vidRes.keyPoints || [];
-            }
-          } catch (vidErr) {
-            showError("⚠️ تعذر قراءة الصوت آلياً (" + vidErr.message + "). يمكنك لصق النص يدوياً عبر 🎛️.");
-          }
+        } else {
+          showError("⚠️ لم يتم استخراج ترجمة تلقائية، يمكنك لصق النص يدوياً عبر 🎛️.");
         }
 
         currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, summaryAi, keyPoints, subtitles: subs };
@@ -1692,7 +1730,7 @@ JSON STRICT: {"summary":"...","keyPoints":[{"time":"0:00","seconds":0,"summary":
       if (vidSubDisplay === "hide") return;
       subs.forEach((s, idx) => {
         const card = document.createElement("div"); card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); card.id = "vsub-" + idx;
-        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel}</span><span>🔊</span></div>`;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span>🔊</span></div>`;
         const deWrap = document.createElement("div"); deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
         (s.de || "").split(/\s+/).forEach(tok => { const sp = document.createElement("span"); sp.className = "karaoke-word"; sp.textContent = tok + " "; const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, ""); sp.onclick = e => { e.stopPropagation(); try { ytPlayer?.pauseVideo?.(); } catch {} openWordSheet({ w: cw, ex: s.de, exAr: s.ar, exFr: s.fr, exEn: s.en, exEs: s.es }, true); }; deWrap.appendChild(sp); });
         card.appendChild(deWrap);
@@ -1717,7 +1755,7 @@ JSON STRICT: {"summary":"...","keyPoints":[{"time":"0:00","seconds":0,"summary":
     function explainCurrentVideoSub() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; if (s) { openWordSheet({ w: s, ex: s }); switchSheetMode("gram"); sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); } }
     function exportTranscriptPdf() { if (!currentVideoData) return; const a = document.getElementById("pdf-export-area"); a.classList.remove("hidden"); a.innerHTML = `<h2>${escapeHtml(currentVideoData.title)}</h2>` + currentVideoData.subtitles.map(s => `<p><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}<br><em>${escapeHtml(s.ar || s.fr || "")}</em></p>`).join(""); window.print(); a.classList.add("hidden"); }
 
-    /* ==================== 4. LECTEUR ==================== */
+    /* ==================== 4. LECTEUR (عرض الصورة المستوردة كـ Thumbnail وفي الصفحة) ==================== */
     async function toggleWakeLock(forceState = null) { const want = forceState !== null ? forceState : !wakeLockSentinel; if (want && "wakeLock" in navigator) { try { wakeLockSentinel = await navigator.wakeLock.request("screen"); document.getElementById("btn-wakelock").style.background = "#fef3c7"; } catch {} } else if (!want && wakeLockSentinel) { try { await wakeLockSentinel.release(); wakeLockSentinel = null; document.getElementById("btn-wakelock").style.background = ""; } catch {} } }
     function openImportMenu() { document.getElementById("import-backdrop").classList.add("open"); }
     function openPasteTextModal() { document.getElementById("paste-backdrop").classList.add("open"); }
@@ -1732,13 +1770,13 @@ JSON STRICT: {"summary":"...","keyPoints":[{"time":"0:00","seconds":0,"summary":
         showStatus("");
       }
       if (!sents.length) { showError("Aucun texte valide détecté."); return; }
-      const doc = { id: "doc-" + Date.now(), title, date: "Collé", sentences: sents };
+      const doc = { id: "doc-" + Date.now(), title, date: "Collé", thumb: "", sentences: sents };
       readerDocs.unshift(doc); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); openDocument(doc);
     }
 
     async function onReaderFilesAdded(inp) {
       if (!inp.files || !inp.files[0]) return;
-      showError(""); showStatus("⏳ استخراج النص وتحليل الصورة (OCR)...");
+      showError(""); showStatus("⏳ جاري استخراج النص وتوليد المعاينة (OCR)...");
       try {
         if (!getApiKey()) throw new Error("أدخل مفتاح Google AI Studio في ⚙️ Config أولاً.");
         const img = await compressImage(inp.files[0], 1200);
@@ -1761,7 +1799,15 @@ JSON STRICT:
         if (!res || !Array.isArray(res.sentences) || !res.sentences.length) {
           throw new Error("لم يتم العثور على نص واضح في الصورة.");
         }
-        const doc = { id: "doc-" + Date.now(), title: res.title || "Page scannée", date: "OCR", sentences: res.sentences, analysis: res.analysis || null };
+        // حفظ صورة المستند كـ Thumbnail حقيقي
+        const doc = {
+          id: "doc-" + Date.now(),
+          title: res.title || "Page scannée",
+          date: "Page",
+          thumb: img.dataUrl, // تخزين الصورة الحقيقية
+          sentences: res.sentences,
+          analysis: res.analysis || null
+        };
         readerDocs.unshift(doc); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs));
         openDocument(doc);
       } catch (e) {
@@ -1773,7 +1819,10 @@ JSON STRICT:
       const box = document.getElementById("reader-docs-list"); box.innerHTML = "";
       readerDocs.forEach((doc, idx) => {
         const c = document.createElement("div"); c.className = "doc-card"; c.onclick = () => openDocument(doc);
-        c.innerHTML = `<div style="display:flex;align-items:center;gap:12px"><div class="doc-cover">${escapeHtml(doc.date || "DE")}</div><div><strong>${escapeHtml(doc.title)}</strong><div style="font-size:12px;color:var(--muted)">📖 ${doc.sentences?.length || 0} phrases</div></div></div>`;
+        const thumbHtml = doc.thumb
+          ? `<div class="doc-cover" style="padding:0"><img src="${escapeHtml(doc.thumb)}" alt="Cover" /></div>`
+          : `<div class="doc-cover">${escapeHtml(doc.date || "DE")}</div>`;
+        c.innerHTML = `<div style="display:flex;align-items:center;gap:12px">${thumbHtml}<div><strong>${escapeHtml(doc.title)}</strong><div style="font-size:12px;color:var(--muted)">📖 ${doc.sentences?.length || 0} phrases</div></div></div>`;
         const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
         del.onclick = e => { e.stopPropagation(); readerDocs.splice(idx, 1); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); renderReaderLibrary(); };
         c.appendChild(del); box.appendChild(c);
@@ -1789,6 +1838,12 @@ JSON STRICT:
       document.getElementById("reader-library").classList.add("hidden"); document.getElementById("reader-view").classList.remove("hidden");
       document.getElementById("main-header")?.classList.add("hidden"); document.getElementById("bottom-nav")?.classList.add("hidden");
       document.getElementById("reader-doc-title").textContent = doc.title || "Lecture";
+
+      // عرض صورة الصفحة الحقيقية في أعلى القارئ إذا كانت متوفرة
+      const pImg = document.getElementById("reader-page-img");
+      if (doc.thumb) { pImg.src = doc.thumb; pImg.classList.remove("hidden"); }
+      else { pImg.src = ""; pImg.classList.add("hidden"); }
+
       toggleWakeLock(true); renderReaderBody(); updatePlayerUI();
     }
     function exitReader() { stopPlayback(); activeDoc = null; toggleWakeLock(false); document.getElementById("reader-view").classList.add("hidden"); document.getElementById("reader-library").classList.remove("hidden"); document.getElementById("main-header")?.classList.remove("hidden"); document.getElementById("bottom-nav")?.classList.remove("hidden"); renderReaderLibrary(); }
@@ -1862,7 +1917,7 @@ JSON STRICT:
     function openSpeedModal() { document.getElementById("speed-backdrop").classList.add("open"); }
     function applyGlobalSpeed(val) { globalSpeed = val; document.getElementById("speed-range").value = val; document.getElementById("speed-val-label").textContent = val.toFixed(1) + "x"; document.getElementById("btn-vid-speed").textContent = val.toFixed(1) + "x"; document.getElementById("btn-rd-speed").textContent = val.toFixed(1) + "x"; try { ytPlayer?.setPlaybackRate?.(val); } catch {} }
 
-    /* ==================== 5. VOCAB & 6. QUIZ ==================== */
+    /* ==================== 5. VOCAB & 6. QUIZ (المنطق المصحح للأسماء والأفعال) ==================== */
     function setVocabFilter(f, el) { vocabFilter = f; el.parentElement.querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active")); el.classList.add("active"); renderVocab(); }
     function toggleHideVocab(t) { if (t === "word") hideWord = !hideWord; else hideTrans = !hideTrans; renderVocab(); }
     function renderVocab() {
@@ -1883,8 +1938,70 @@ JSON STRICT:
     }
     function advanceSrs(w) { const idx = savedWords.findIndex(x => x.w === w); if (idx < 0) return; const s = savedWords[idx].stage || "new"; savedWords[idx].stage = s === "new" ? "learning" : (s === "learning" ? "mastered" : "new"); localStorage.setItem("dm_saved_v1", JSON.stringify(savedWords)); renderVocab(); }
     function exportCalendarReminder() { window.open(`https://calendar.google.com/calendar/render?action=TEMPLATE&text=${encodeURIComponent("Révision Deutsch (" + savedWords.length + " mots)")}`, "_blank"); }
-    function nextQuiz() { const pool = currentWords.filter(x => ["der", "die", "das"].includes(x.art)); const src = pool.length ? pool : FALLBACK_DB; quizItem = src[Math.floor(Math.random() * src.length)]; document.getElementById("quiz-word").textContent = quizItem.w.replace(/^(der|die|das)\s+/i, "___ "); document.getElementById("quiz-feedback").textContent = ""; }
-    function answerQuiz(ans) { const ok = ans === quizItem.art, fb = document.getElementById("quiz-feedback"); fb.style.color = ok ? "var(--green)" : "#ef4444"; fb.textContent = ok ? `✅ Richtig! (${quizItem.w})` : `❌ Faux! C'était: ${quizItem.art}`; speak(quizItem.w); }
+
+    // بنك معلومات لتصريف الأفعال وحالات الإعراب في الكويز
+    const VERB_CASES_DB = {
+      "besuchen": "+ Akkusativ",
+      "helfen": "+ Dativ",
+      "warten": "+ auf (Akk)",
+      "gehören": "+ Dativ",
+      "sehen": "+ Akkusativ",
+      "danken": "+ Dativ",
+      "brauchen": "+ Akkusativ",
+      "antworten": "+ Dativ"
+    };
+
+    function nextQuiz() {
+      const src = (currentWords && currentWords.length) ? currentWords : FALLBACK_DB;
+      quizItem = src[Math.floor(Math.random() * src.length)];
+      const raw = quizItem.w || quizItem.singular || "";
+      const baseClean = cleanBaseWord(raw);
+
+      // استنتاج هل الكلمة اسم أم فعل
+      const isNoun = !!(quizItem.art && ["der", "die", "das"].includes(quizItem.art.toLowerCase())) || /^(der|die|das)\s+/i.test(raw) || quizItem.pos === "Nomen";
+      const isVerb = quizItem.pos === "Verb" || (!isNoun && /en$/i.test(baseClean));
+
+      const instEl = document.getElementById("quiz-inst");
+      const wordEl = document.getElementById("quiz-word");
+      const transEl = document.getElementById("quiz-trans");
+      const fbEl = document.getElementById("quiz-feedback");
+      const optBox = document.getElementById("quiz-options-box");
+
+      fbEl.textContent = "";
+      transEl.textContent = quizItem.ar ? `(${quizItem.ar})` : (quizItem.fr ? `(${quizItem.fr})` : "");
+      optBox.innerHTML = "";
+
+      if (isNoun) {
+        // اختبار أسماء: der / die / das
+        instEl.textContent = "Devine l'article du nom (der / die / das)";
+        wordEl.textContent = raw.replace(/^(der|die|das)\s+/i, "___ ");
+        const correctArt = (quizItem.art || (raw.match(/^(der|die|das)/i) || ["", "der"])[1]).toLowerCase();
+        quizItem._correct = correctArt;
+        ["der", "die", "das"].forEach(art => {
+          const btn = document.createElement("button"); btn.className = "gen-btn"; btn.textContent = art;
+          btn.onclick = () => answerQuiz(art); optBox.appendChild(btn);
+        });
+      } else {
+        // اختبار أفعال: الإعراب الصحيح (+ Akkusativ / + Dativ / + Genitiv)
+        instEl.textContent = "Welcher Fall / Rektion passt zu diesem Verb?";
+        wordEl.textContent = baseClean;
+        const knownCase = VERB_CASES_DB[baseClean.toLowerCase()] || (raw.toLowerCase().includes("dat") ? "+ Dativ" : "+ Akkusativ");
+        quizItem._correct = knownCase;
+        const options = ["+ Akkusativ", "+ Dativ", "+ auf (Akk)"];
+        if (!options.includes(knownCase)) options[2] = knownCase;
+        options.sort(() => Math.random() - 0.5).forEach(opt => {
+          const btn = document.createElement("button"); btn.className = "gen-btn"; btn.textContent = opt;
+          btn.onclick = () => answerQuiz(opt); optBox.appendChild(btn);
+        });
+      }
+    }
+
+    function answerQuiz(ans) {
+      const ok = ans.toLowerCase() === (quizItem._correct || "").toLowerCase(), fb = document.getElementById("quiz-feedback");
+      fb.style.color = ok ? "var(--green)" : "#ef4444";
+      fb.textContent = ok ? `✅ Richtig! (${quizItem.w || quizItem._correct})` : `❌ Faux! La bonne réponse est : ${quizItem._correct}`;
+      speak(quizItem.w || quizItem.singular || "");
+    }
 
     /* ==================== GLOBAL NAVIGATION ==================== */
     function onTransLangChange() { renderAll(); renderVocab(); renderReaderBody(); renderVideoSubtitles(); }
