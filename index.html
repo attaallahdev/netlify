@@ -1243,76 +1243,126 @@
             if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
               localStorage.setItem("dm_fast_gemini_model", m);
               return parseSmartJSON(data.candidates[0].content.parts[0].text);
-            }
+/* ==================== GEMINI FAST ENGINE (2026 OFFICIAL MODELS) ==================== */
+    let geminiKeyIdx = 0;
+    const geminiCooldown = {};
+    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
+    const getApiKey = () => getApiKeys()[0] || "";
 
-            lastErr = errStr || `HTTP ${res.status}`;
-            if (res.status === 429) {
-              geminiCooldown[apiKey] = Date.now() + 30000;
-              break;
-            }
-          } catch (e) {
-            lastErr = e.message;
-          }
-        }
-      }
-      throw new Error(lastErr);
+    function toggleApiKeyMask() {
+      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
+      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
     }
-
-    async function callSmartEngine(prompt, sys = "", imgObj = null) {
-      const parts = [];
-      if (typeof prompt === "string") parts.push({ text: prompt });
-      else if (Array.isArray(prompt)) parts.push(...prompt);
-      
-      if (imgObj && imgObj.mimeType && imgObj.base64) {
-        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
-      }
-      return callGeminiCore(parts, sys);
+    function updateApiBadge() {
+      const b = document.getElementById("api-badge"), keys = getApiKeys();
+      if (!b) return;
+      const cnt = keys.length;
+      const isGroq = keys.some(k => k.startsWith("gsk_"));
+      const isGemini = keys.some(k => k.startsWith("AIzaSy"));
+      let label = "⚙️ Config";
+      if (isGroq && isGemini) label = `🟢 Groq+Gemini (${cnt})`;
+      else if (isGroq) label = `⚡ GROQ (${cnt})`;
+      else if (isGemini) label = `🟢 GEMINI (${cnt})`;
+      b.textContent = label;
+      b.classList.toggle("on", cnt > 0);
     }
-
-    // دالة فك وتصليح أخطاء الـ JSON المقاومة لأي علامات غير دقيقة
-    function parseSmartJSON(txt) {
-      let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      try {
-        return JSON.parse(c);
-      } catch (err) {
-        // استخراج كتلة الـ JSON بين الأقواس المعقوفة أو المربعة
-        const match = c.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
-        if (match) {
-          try {
-            // إزالة الفواصل الزائدة قبل إغلاق الأقواس (Trailing Commas)
-            let cleaned = match[1].replace(/,\s*([\]}])/g, '$1');
-            return JSON.parse(cleaned);
-          } catch (e2) {
-            // محاولة أخيرة عبر تقييم آمن
-            throw new Error("خطأ في تنسيق JSON المُستلم من الخادم.");
-          }
-        }
-        throw new Error("لم يتم استلام نص JSON صالح.");
-      }
+    function toggleApiPanel() {
+      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
+      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
     }
-
-    async function testConnection() {
+    function saveApiKey() {
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
       localStorage.removeItem("dm_fast_gemini_model");
-      updateApiBadge();
-
-      const box = document.getElementById("api-test-res");
-      box.style.color = "var(--purple)";
-      box.textContent = "⏳ جاري فحص الاتصال واختيار أسرع نموذج مستقر...";
-
-      try {
-        await callSmartEngine('Réponds par {"ok":true}');
-        const currentModel = localStorage.getItem("dm_fast_gemini_model") || "Modèle Auto";
-        const key = getApiKey();
-        const type = key.startsWith("gsk_") ? "Groq LPU" : `Gemini (${currentModel})`;
-        box.style.color = "var(--green)";
-        box.textContent = `✅ متصل بنجاح وسريع! (${type})`;
-      } catch (e) {
-        box.style.color = "#ef4444";
-        box.textContent = "❌ " + e.message;
-      }
+      updateApiBadge(); 
+      const p = document.getElementById("api-panel");
+      if (p) p.style.display = "none";
     }
+
+    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
+
+    // قائمة النماذج الرسمية المتوفرة في حسابك AI Studio (مرتبة بالأسرع والأقل تكلفة)
+    const OFFICIAL_STUDIO_MODELS = [
+      "gemini-3.5-flash-lite",      // أسرع نموذج مخصص للنصوص والترجمة في حسابك
+      "gemini-flash-lite-latest",   // الاسم المباشر المحدث تلقائياً
+      "gemini-3.1-flash-lite",      // بديل احتياطي مستقر
+      "gemini-3.8-flash",           // بديل فائق الذكاء
+      "gemini-flash-latest"
+    ];
+
+    // دعم محرك Groq المجاني فائق السرعة
+    async function callGroqDirect(apiKey, prompt, sys) {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          response_format: { type: "json_object" },
+          temperature: 0.5,
+          messages: [{ role: "system", content: sys }, { role: "user", content: prompt }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Groq Error ${res.status}`);
+      return JSON.parse(data.choices[0].message.content);
+    }
+
+    async function callGeminiCore(partsArray, sys = "") {
+      const keys = getApiKeys();
+      if (!keys.length) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
+      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
+
+      let lastErr = "فشل الاتصال بالنموذج.";
+
+      for (let attempt = 0; attempt < keys.length; attempt++) {
+        let apiKey = keys[geminiKeyIdx % keys.length];
+
+        for (let k = 0; k < keys.length; k++) {
+          const i = (geminiKeyIdx + k) % keys.length;
+          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
+            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
+          }
+        }
+
+        // إذا كان المفتاح Groq
+        if (apiKey.startsWith("gsk_")) {
+          const pText = partsArray.map(p => p.text || "").filter(Boolean).join("\n");
+          return await callGroqDirect(apiKey, pText, fullSys);
+        }
+
+        // تجربة النماذج المتاحة في حسابك مع التحويل التلقائي في حال الضغط
+        for (const m of OFFICIAL_STUDIO_MODELS) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const genCfg = { responseMimeType: "application/json", temperature: 0.5 };
+
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: partsArray }],
+                systemInstruction: { parts: [{ text: fullSys }] },
+                generationConfig: genCfg
+              })
+            });
+
+            const data = await res.json();
+            const errStr = data?.error?.message || "";
+
+            // تجاوز فوري لأي نموذج عليه ضغط أو غير متاح
+            if (/high demand|overloaded|spikes in demand|no longer available|404|503/i.test(errStr) || res.status === 404 || res.status === 503) {
+              console.warn(`[Auto-Switch] Modèle ${m} indisponible. Essai du suivant...`);
+              continue;
+            }
+
+            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+              localStorage.setItem("dm_fast_gemini_model", m);
+              return parseSmartJSON(data.candidates[0].content.parts[0].text);
+            }
+
+            lastErr = errStr || `HTTP ${res.status}`;
+
+    
     /* ==================== UI HELPERS ==================== */
     const escapeHtml = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
@@ -1362,7 +1412,189 @@
         }
       });
     }
+            
+/* ==================== GEMINI FAST ENGINE (2026 OFFICIAL MODELS) ==================== */
+    let geminiKeyIdx = 0;
+    const geminiCooldown = {};
+    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
+    const getApiKey = () => getApiKeys()[0] || "";
 
+    function toggleApiKeyMask() {
+      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
+      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
+    }
+    function updateApiBadge() {
+      const b = document.getElementById("api-badge"), keys = getApiKeys();
+      if (!b) return;
+      const cnt = keys.length;
+      const isGroq = keys.some(k => k.startsWith("gsk_"));
+      const isGemini = keys.some(k => k.startsWith("AIzaSy"));
+      let label = "⚙️ Config";
+      if (isGroq && isGemini) label = `🟢 Groq+Gemini (${cnt})`;
+      else if (isGroq) label = `⚡ GROQ (${cnt})`;
+      else if (isGemini) label = `🟢 GEMINI (${cnt})`;
+      b.textContent = label;
+      b.classList.toggle("on", cnt > 0);
+    }
+    function toggleApiPanel() {
+      const p = document.getElementById("api-panel"); p.style.display = p.style.display === "block" ? "none" : "block";
+      const inp = document.getElementById("api-key-input"); inp.type = "password"; inp.value = localStorage.getItem("dm_api_keys") || "";
+    }
+    function saveApiKey() {
+      const inp = document.getElementById("api-key-input");
+      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
+      localStorage.removeItem("dm_fast_gemini_model");
+      updateApiBadge(); 
+      const p = document.getElementById("api-panel");
+      if (p) p.style.display = "none";
+    }
+
+    const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
+
+    // قائمة النماذج الرسمية المتوفرة في حسابك AI Studio (مرتبة بالأسرع والأقل تكلفة)
+    const OFFICIAL_STUDIO_MODELS = [
+      "gemini-3.5-flash-lite",      // أسرع نموذج مخصص للنصوص والترجمة في حسابك
+      "gemini-flash-lite-latest",   // الاسم المباشر المحدث تلقائياً
+      "gemini-3.1-flash-lite",      // بديل احتياطي مستقر
+      "gemini-3.8-flash",           // بديل فائق الذكاء
+      "gemini-flash-latest"
+    ];
+
+    // دعم محرك Groq المجاني فائق السرعة
+    async function callGroqDirect(apiKey, prompt, sys) {
+      const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model: "llama-3.3-70b-versatile",
+          response_format: { type: "json_object" },
+          temperature: 0.5,
+          messages: [{ role: "system", content: sys }, { role: "user", content: prompt }]
+        })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data?.error?.message || `Groq Error ${res.status}`);
+      return JSON.parse(data.choices[0].message.content);
+    }
+
+    async function callGeminiCore(partsArray, sys = "") {
+      const keys = getApiKeys();
+      if (!keys.length) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
+      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
+
+      let lastErr = "فشل الاتصال بالنموذج.";
+
+      for (let attempt = 0; attempt < keys.length; attempt++) {
+        let apiKey = keys[geminiKeyIdx % keys.length];
+
+        for (let k = 0; k < keys.length; k++) {
+          const i = (geminiKeyIdx + k) % keys.length;
+          if (!geminiCooldown[keys[i]] || Date.now() > geminiCooldown[keys[i]]) {
+            apiKey = keys[i]; geminiKeyIdx = (i + 1) % keys.length; break;
+          }
+        }
+
+        // إذا كان المفتاح Groq
+        if (apiKey.startsWith("gsk_")) {
+          const pText = partsArray.map(p => p.text || "").filter(Boolean).join("\n");
+          return await callGroqDirect(apiKey, pText, fullSys);
+        }
+
+        // تجربة النماذج المتاحة في حسابك مع التحويل التلقائي في حال الضغط
+        for (const m of OFFICIAL_STUDIO_MODELS) {
+          try {
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
+            const genCfg = { responseMimeType: "application/json", temperature: 0.5 };
+
+            const res = await fetch(url, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                contents: [{ role: "user", parts: partsArray }],
+                systemInstruction: { parts: [{ text: fullSys }] },
+                generationConfig: genCfg
+              })
+            });
+
+            const data = await res.json();
+            const errStr = data?.error?.message || "";
+
+            // تجاوز فوري لأي نموذج عليه ضغط أو غير متاح
+            if (/high demand|overloaded|spikes in demand|no longer available|404|503/i.test(errStr) || res.status === 404 || res.status === 503) {
+              console.warn(`[Auto-Switch] Modèle ${m} indisponible. Essai du suivant...`);
+              continue;
+            }
+
+            if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+              localStorage.setItem("dm_fast_gemini_model", m);
+              return parseSmartJSON(data.candidates[0].content.parts[0].text);
+            }
+
+            lastErr = errStr || `HTTP ${res.status}`;
+            if (res.status === 429) {
+              geminiCooldown[apiKey] = Date.now() + 30000;
+              break;
+            }
+          } catch (e) {
+            lastErr = e.message;
+          }
+        }
+      }
+      throw new Error(lastErr);
+    }
+
+    async function callSmartEngine(prompt, sys = "", imgObj = null) {
+      const parts = [];
+      if (typeof prompt === "string") parts.push({ text: prompt });
+      else if (Array.isArray(prompt)) parts.push(...prompt);
+      
+      if (imgObj && imgObj.mimeType && imgObj.base64) {
+        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+      }
+      return callGeminiCore(parts, sys);
+    }
+
+    // دالة فك ومعالجة الـ JSON المقاومة لأي أخطاء فواصل
+    function parseSmartJSON(txt) {
+      let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+      try {
+        return JSON.parse(c);
+      } catch (err) {
+        const match = c.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
+        if (match) {
+          try {
+            let cleaned = match[1].replace(/,\s*([\]}])/g, '$1');
+            return JSON.parse(cleaned);
+          } catch (e2) {
+            throw new Error("خطأ في قراءة JSON من الخادم.");
+          }
+        }
+        throw new Error("تنسيق JSON غير صالح.");
+      }
+    }
+
+    async function testConnection() {
+      const inp = document.getElementById("api-key-input");
+      if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
+      localStorage.removeItem("dm_fast_gemini_model");
+      updateApiBadge();
+
+      const box = document.getElementById("api-test-res");
+      box.style.color = "var(--purple)";
+      box.textContent = "⏳ جاري فحص الاتصال واختيار أسرع نموذج مستقر في حسابك...";
+
+      try {
+        await callSmartEngine('Réponds par {"ok":true}');
+        const currentModel = localStorage.getItem("dm_fast_gemini_model") || "Modèle Auto";
+        const key = getApiKey();
+        const type = key.startsWith("gsk_") ? "Groq LPU" : `Gemini (${currentModel})`;
+        box.style.color = "var(--green)";
+        box.textContent = `✅ متصل بنجاح 100%! النموذج المعتمد: ${type}`;
+      } catch (e) {
+        box.style.color = "#ef4444";
+        box.textContent = "❌ " + e.message;
+      }
+    }
     /* ==================== 1. GÉNÉRER (توليد الكلمات بدون تكرار) ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
 
