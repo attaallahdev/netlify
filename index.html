@@ -509,7 +509,6 @@
           <button class="reader-pill" onclick="toggleReaderTrans()" id="btn-rtrans">👁️</button>
           <button class="reader-pill" onclick="toggleWakeLock()" id="btn-wakelock">☀️</button>
         </div>
-        <!-- صورة المستند الحقيقية المعروضة في القارئ -->
         <img id="reader-page-img" class="reader-page-preview hidden" src="" alt="Aperçu Page" />
         <div id="reader-body" style="padding-bottom:140px"></div>
         <div class="audio-dock">
@@ -619,7 +618,7 @@
       <div class="sheet-top">
         <button class="circle-btn" onclick="closeSheet()">✕</button>
         <div id="sheet-mini-title" style="font-weight:800;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:210px"></div>
-        <div style="display:flex;gap:6px">
+        <div style="display:gap:6px">
           <button class="dock-icon-btn" id="btn-sheet-loop" onclick="openLoopSelector('sheet')">🔁 1x</button>
           <button class="circle-btn" id="sheet-fav-btn" onclick="toggleFavFromSheet()">🤍</button>
         </div>
@@ -700,15 +699,22 @@
       ["light", "dark", "system"].forEach(k => document.getElementById("thm-" + k)?.classList.toggle("active", currentTheme === k));
     }
 
-    /* ==================== DATA & CONSTANTS ==================== */
-    const A1_BLACKLIST = new Set(["apfel","tisch","stuhl","hund","katze","mann","frau","kind","haus","buch","bus","zug","tag","tee","kaffee","brot","wasser","baum","blume","vater","mutter","bruder","schule","lehrer","arzt","ball","fisch","auto","stadt","name","ort","monat","schlüssel","koffer","rock","bleistift","kugelschreiber","schrank","garten"]);
-
-    const FALLBACK_DB = [
-      { w:"der Käse (die Käse)", art:"der", pos:"Nomen", level:"A1", ar_explain:"اسم مذكر يعني الجبن.", fr:"le fromage", en:"the cheese", es:"el queso", ar:"الجبن", ex:"Ich kaufe frischen Käse im Supermarkt.", exFr:"J'achète du fromage frais.", exEn:"I buy fresh cheese.", exEs:"Compro queso fresco.", exAr:"أشتري جبناً طازجاً." },
-      { w:"die Sonne", art:"die", pos:"Nomen", level:"A1", ar_explain:"اسم مؤنث يعني الشمس.", fr:"le soleil", en:"the sun", es:"el sol", ar:"الشمس", ex:"Die Sonne scheint heute hell.", exFr:"Le soleil brille fort aujourd'hui.", exEn:"The sun shines brightly today.", exEs:"El sol brilla intensamente hoy.", exAr:"الشمس تسطع بقوة اليوم." },
-      { w:"das Auto (die Autos)", art:"das", pos:"Nomen", level:"A1", ar_explain:"اسم محايد يعني السيارة.", fr:"la voiture", en:"the car", es:"el coche", ar:"السيارة", ex:"Das Auto fährt schnell.", exFr:"La voiture roule vite.", exEn:"The car drives fast.", exEs:"El coche va rápido.", exAr:"السيارة تسير بسرعة." },
-      { w:"besuchen", art:"", pos:"Verb", level:"A1", ar_explain:"فعل متعدٍ يعني زار / يزور ويأخذ Akkusativ.", fr:"visiter", en:"to visit", es:"visitar", ar:"يزور", ex:"Ich besuche heute meine Großeltern.", exFr:"Je rends visite à mes grands-parents aujourd'hui.", exEn:"I visit my grandparents today.", exEs:"Hoy visito a mis abuelos.", exAr:"أزور أجدادي اليوم." },
-      { w:"helfen", art:"", pos:"Verb", level:"A2", ar_explain:"فعل لازم يعني ساعد / يساعد ويأخذ Dativ.", fr:"aider", en:"to help", es:"ayudar", ar:"يساعد", ex:"Er hilft seinem Vater im Garten.", exFr:"Il aide son père dans le jardin.", exEn:"He helps his father in the garden.", exEs:"Él ayuda a su padre en el jardín.", exAr:"هو يساعد والده في الحديقة." }
+    /* ==================== بنك الكلمات المتكامل لضمان 12 كلمة دائماً ==================== */
+    const EXPANDED_FALLBACK_POOL = [
+      { w:"der Schrank (die Schränke)", art:"der", pos:"Nomen", level:"A1", ar_explain:"خزانة الملابس أو الأواني.", fr:"l'armoire", en:"the wardrobe", es:"el armario", ar:"الخزانة", ex:"Der Schrank steht im Schlafzimmer.", exFr:"L'armoire est dans la chambre.", exEn:"The wardrobe is in the bedroom.", exEs:"El armario está en el dormitorio.", exAr:"الخزانة في غرفة النوم." },
+      { w:"der Garten (die Gärten)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحديقة المنزلية.", fr:"le jardin", en:"the garden", es:"el jardín", ar:"الحديقة", ex:"Die Kinder spielen im Garten.", exFr:"Les enfants jouent dans le jardin.", exEn:"The children play in the garden.", exEs:"Los niños juegan en el jardín.", exAr:"الأطفال يلعبون في الحديقة." },
+      { w:"der Arm (die Arme)", art:"der", pos:"Nomen", level:"A1", ar_explain:"ذراع الإنسان.", fr:"le bras", en:"the arm", es:"el brazo", ar:"الذراع", ex:"Mein rechter Arm tut weh.", exFr:"Mon bras droit me fait mal.", exEn:"My right arm hurts.", exEs:"Me duele el brazo derecho.", exAr:"ذراعي الأيمن يؤلمني." },
+      { w:"der Bär (die Bären)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الدب.", fr:"l'ours", en:"the bear", es:"el oso", ar:"الدب", ex:"Der Bär schläft im Winter.", exFr:"L'ours dort en hiver.", exEn:"The bear sleeps in winter.", exEs:"El oso duerme en invierno.", exAr:"الدب ينام في الشتاء." },
+      { w:"der Wolf (die Wölfe)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الذئب.", fr:"le loup", en:"the wolf", es:"el lobo", ar:"الذئب", ex:"Der Wolf heult in der Nacht.", exFr:"Le loup hurle la nuit.", exEn:"The wolf howls at night.", exEs:"El lobo aúlla por la noche.", exAr:"الذئب يعوي في الليل." },
+      { w:"der Mond (die Monde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القمر في السماء.", fr:"la lune", en:"the moon", es:"la luna", ar:"القمر", ex:"Der Mond scheint heute Nacht hell.", exFr:"La lune brille ce soir.", exEn:"The moon is shining bright tonight.", exEs:"La luna brilla esta noche.", exAr:"القمر يسطع الليلة بوضوح." },
+      { w:"der Wind (die Winde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حركة الرياح.", fr:"le vent", en:"the wind", es:"el viento", ar:"الرياح", ex:"Der Wind weht heute stark.", exFr:"Le vent souffle fort aujourd'hui.", exEn:"The wind is blowing strongly today.", exEs:"El viento sopla fuerte hoy.", exAr:"الرياح تهب بقوة اليوم." },
+      { w:"der Berg (die Berge)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الجبل الشاهق.", fr:"la montagne", en:"the mountain", es:"la montaña", ar:"الجبل", ex:"Wir wandern auf den hohen Berg.", exFr:"Nous marchons sur la haute montagne.", exEn:"We hike up the high mountain.", exEs:"Caminamos hacia la alta montaña.", exAr:"نحن نتسلق الجبل العالي." },
+      { w:"der Schuh (die Schuhe)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحذاء.", fr:"la chaussure", en:"the shoe", es:"el zapato", ar:"الحذاء", ex:"Ich ziehe meine neuen Schuhe an.", exFr:"Je mets mes nouvelles chaussures.", exEn:"I put on my new shoes.", exEs:"Me pongo mis zapatos nuevos.", exAr:"أرتدي حذائي الجديد." },
+      { w:"der Hut (die Hüte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القبعة التي توضع على الرأس.", fr:"le chapeau", en:"the hat", es:"el sombrero", ar:"القبعة", ex:"Er trägt einen schwarzen Hut.", exFr:"Il porte un chapeau noir.", exEn:"He wears a black hat.", exEs:"Lleva un sombrero negro.", exAr:"يرتدي قبعة سوداء." },
+      { w:"der Schlüssel (die Schlüssel)", art:"der", pos:"Nomen", level:"A1", ar_explain:"مفتاح الباب.", fr:"la clé", en:"the key", es:"la llave", ar:"المفتاح", ex:"Ich suche meinen Schlüssel.", exFr:"Je cherche ma clé.", exEn:"I am looking for my key.", exEs:"Estoy buscando mi llave.", exAr:"أبحث عن مفتاحي." },
+      { w:"der Koffer (die Koffer)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حقيبة السفر.", fr:"la valise", en:"the suitcase", es:"la maleta", ar:"حقيبة السفر", ex:"Der Koffer ist sehr schwer.", exFr:"La valise est très lourde.", exEn:"The suitcase is very heavy.", exEs:"La maleta es muy pesada.", exAr:"حقيبة السفر ثقيلة جداً." },
+      { w:"der Stift (die Stifte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"قلم الكتابة.", fr:"le stylo", en:"the pen", es:"el bolígrafo", ar:"القلم", ex:"Hast du einen Stift für mich?", exFr:"As-tu un stylo pour moi?", exEn:"Do you have a pen for me?", exEs:"¿Tienes un bolígrafo para mí?", exAr:"هل لديك قلم لي؟" },
+      { w:"der Nachbar (die Nachbarn)", art:"der", pos:"Nomen", level:"A2", ar_explain:"الجار المقيم بجوارك.", fr:"le voisin", en:"the neighbor", es:"el vecino", ar:"الجار", ex:"Mein Nachbar ist sehr freundlich.", exFr:"Mon voisin est très aimable.", exEn:"My neighbor is very friendly.", exEs:"Mi vecino es muy amable.", exAr:"جاري لطيف جداً." }
     ];
 
     const TEACHERS = {
@@ -747,7 +753,6 @@
     let customPersoList = JSON.parse(localStorage.getItem("dm_perso_v1") || "[]");
     let videoHistory = JSON.parse(localStorage.getItem("dm_vid_history_v1") || "[]");
     
-    // تحميل مكتبة الوثائق مع استرجاع الثمنيل المخزن مسبقاً
     let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
       id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
       sentences:[
@@ -762,9 +767,10 @@
     let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
     let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
 
-    let currentWords = [...FALLBACK_DB];
-    let currentPhrases = FALLBACK_DB.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
-    let currentStory = { de:"Heute kauft der Mann frischen Käse und einen roten Apfel.", fr:"Aujourd'hui, l'homme achète du fromage frais.", en:"Today the man buys fresh cheese.", es:"Hoy el hombre compra queso fresco.", ar:"اليوم يشتري الرجل جبناً طازجاً." };
+    // تهيئة 12 كلمة تلقائياً
+    let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 12);
+    let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
+    let currentStory = { de:"Heute kauft der Mann frischen Käse und einen roten Apfel im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et une pomme rouge au supermarché.", en:"Today the man buys fresh cheese and a red apple at the supermarket.", es:"Hoy el hombre compra queso fresco y una manzana roja en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وتفاحة حمراء في السوبرماركت." };
 
     let currentMode = "mots", imageSubMode = "mots", grammarMode = "general", currentCat = "Général";
     let lcTab = "lecons", lcLevel = "B2", currentTeacher = "mohamed", currentObjective = "Voyage";
@@ -887,7 +893,7 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== AI ENGINE: GROQ & OFFICIAL STUDIO ==================== */
+    /* ==================== AI ENGINE: GROQ (2026 OFFICIAL) & GOOGLE STUDIO ==================== */
     let keyIndex = 0;
     const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
@@ -918,6 +924,7 @@
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
       localStorage.removeItem("dm_fast_gemini_model");
+      localStorage.removeItem("dm_groq_active_model");
       updateApiBadge(); 
       const p = document.getElementById("api-panel");
       if (p) p.style.display = "none";
@@ -925,20 +932,17 @@
 
     const STRICT_LANG_SYS = `RÈGLE LANGUES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
-    // قائمة نماذج Groq النشطة حالياً في منصة console.groq.com
+    // قائمة نماذج Groq الرسمية المعتمدة حالياً فقط (تم إزالة الموديلات الملغاة)
     const GROQ_TEXT_MODELS = [
-      "llama-3.1-8b-instant",
-      "llama3-70b-8192",
       "llama-3.3-70b-specdec",
-      "mixtral-8x7b-32768"
+      "llama-3.1-8b-instant"
     ];
-    // نماذج Groq التي تدعم الصور (Vision)
+    // نماذج Groq للصور
     const GROQ_VISION_MODELS = [
-      "llama-3.2-11b-vision-preview",
-      "llama-3.2-90b-vision-preview"
+      "llama-3.2-11b-vision-preview"
     ];
 
-    // قائمة نماذج Google AI Studio الرسمية والمحدثة
+    // نماذج Google AI Studio الرسمية
     const OFFICIAL_STUDIO_MODELS = [
       "gemini-3.5-flash-lite",
       "gemini-flash-lite-latest",
@@ -977,11 +981,11 @@
 
           const data = await res.json();
           if (res.ok && data.choices?.[0]?.message?.content) {
+            localStorage.setItem("dm_groq_active_model", m);
             return parseSmartJSON(data.choices[0].message.content);
           }
           lastErr = data?.error?.message || `HTTP ${res.status}`;
-          // إذا كان الموديل غير مدعوم بالحساب ننتقل فوراً للتالي
-          if (/does not exist|not found|access/i.test(lastErr)) continue;
+          if (/decommissioned|does not exist|not found|access/i.test(lastErr)) continue;
         } catch (e) {
           lastErr = e.message;
         }
@@ -1006,13 +1010,11 @@
           }
         }
 
-        // إذا كان المفتاح Groq
         if (apiKey.startsWith("gsk_")) {
           const pText = partsArray.map(p => p.text || "").filter(Boolean).join("\n");
           return await callGroqDirect(apiKey, pText, fullSys);
         }
 
-        // تجربة نماذج Google AI Studio الرسمية
         for (const m of OFFICIAL_STUDIO_MODELS) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
@@ -1031,7 +1033,6 @@
             const data = await res.json();
             const errStr = data?.error?.message || "";
 
-            // تجاوز فوري لأي نموذج عليه ضغط أو غير متاح
             if (/high demand|overloaded|spikes in demand|no longer available|404|503/i.test(errStr) || res.status === 404 || res.status === 503) {
               continue;
             }
@@ -1058,12 +1059,10 @@
       const keys = getApiKeys();
       const currentKey = keys[0] || "";
 
-      // إذا كان المفتاح لـ Groq ويوجد صورة أو نص
       if (currentKey.startsWith("gsk_")) {
         return callGroqDirect(currentKey, prompt, `${STRICT_LANG_SYS}\n${sys}`.trim(), imgObj);
       }
 
-      // لمعالجة Gemini
       const parts = [];
       if (typeof prompt === "string") parts.push({ text: prompt });
       else if (Array.isArray(prompt)) parts.push(...prompt);
@@ -1085,7 +1084,7 @@
             let cleaned = match[1].replace(/,\s*([\]}])/g, '$1');
             return JSON.parse(cleaned);
           } catch (e2) {
-            throw new Error("تنسيق الاستجابة به أخطاء فواصل من الذكاء الاصطناعي.");
+            throw new Error("تنسيق الاستجابة به أخطاء فواصل.");
           }
         }
         throw new Error("تنسيق JSON غير صالح.");
@@ -1096,6 +1095,7 @@
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
       localStorage.removeItem("dm_fast_gemini_model");
+      localStorage.removeItem("dm_groq_active_model");
       updateApiBadge();
 
       const box = document.getElementById("api-test-res");
@@ -1104,11 +1104,15 @@
 
       try {
         await callSmartEngine('Réponds par {"ok":true}');
-        const currentModel = localStorage.getItem("dm_fast_gemini_model") || "Modèle Auto";
         const key = getApiKey();
-        const type = key.startsWith("gsk_") ? "Groq LPU (Ultra Fast)" : `Gemini (${currentModel})`;
+        let type = "Modèle Auto";
+        if (key.startsWith("gsk_")) {
+          type = `Groq LPU (${localStorage.getItem("dm_groq_active_model") || "llama-3.3-70b-specdec"})`;
+        } else {
+          type = `Gemini (${localStorage.getItem("dm_fast_gemini_model") || "gemini-3.5-flash-lite"})`;
+        }
         box.style.color = "var(--green)";
-        box.textContent = `✅ متصل بنجاح 100%! المحرك المعتمد: ${type}`;
+        box.textContent = `✅ متصل بنجاح 100%! المحرك النشط: ${type}`;
       } catch (e) {
         box.style.color = "#ef4444";
         box.textContent = "❌ " + e.message;
@@ -1165,7 +1169,7 @@
       });
     }
 
-    /* ==================== 1. GÉNÉRER ==================== */
+    /* ==================== 1. GÉNÉRER (12 كلمة صارمة دائماً) ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
 
     function setMode(m, el) {
@@ -1208,35 +1212,35 @@
       if (!item || !(item.singular || item.w)) return false;
       const base = cleanBaseWord(item.singular || item.w).toLowerCase();
       if (sessionGeneratedWords.has(base)) return false;
-
-      const itemLvl = (item.level || item.lvl || "").toUpperCase();
-      if (itemLvl && itemLvl !== lvl.toUpperCase()) return false;
-      if (["B1", "B2", "C1", "C2"].includes(lvl)) {
-        if (A1_BLACKLIST.has(base)) return false;
-      }
       return true;
     }
 
     async function handleGenerate() {
       showError("");
       const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
-      if (!getApiKey()) { showError("أضف مفتاح Google AI Studio أو Groq في ⚙️ Config أولاً."); return; }
-
       const btn = document.getElementById("gen-btn");
       btn.disabled = true; btn.textContent = `⏳ Génération (${lvl})...`;
+
       try {
+        if (!getApiKey()) {
+          // في حال عدم وجود مفتاح، جلب 12 كلمة فوراً من البنك المحلي المتجدد
+          const shuffled = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+          currentWords = shuffled.slice(0, 12);
+          currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
+          renderAll();
+          showStatus("⚡ تم توليد 12 كلمة من البنك المحلي. يمكنك إضافة مفتاحك في ⚙️ Config للحصول على ذكاء غير محدود.");
+          setTimeout(() => showStatus(""), 4500);
+          return;
+        }
+
         if (currentMode === "histoire") {
           currentStory = await callSmartEngine(`Écris une courte histoire allemande STRICTEMENT de niveau CECRL ${lvl} (6-8 phrases utilisant la grammaire et le vocabulaire exacts de ${lvl}) sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON: {"level":"${lvl}","de":"...",${ALL4_SCHEMA}}`);
         } else if (currentMode === "phrases") {
           const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand STRICTEMENT de niveau CECRL ${lvl} sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
           if (Array.isArray(res) && res.length) currentPhrases = res;
         } else {
-          const levelGuard = ["B1", "B2", "C1", "C2"].includes(lvl)
-            ? `CONTRAINTE NIVEAU ${lvl} ABSOLUE: Donne UNIQUEMENT des mots authentiques de niveau ${lvl}. INTERDICTION FORMELLE de donner des mots faciles de niveau A1/A2 comme Tisch, Stuhl, Apfel, Hund, Mann, Tag, Bus, Kaffee, Vater, Haus!`
-            : `CONTRAINTE NIVEAU ${lvl}: Tous les mots doivent appartenir strictement au niveau ${lvl}.`;
-
           let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das), "plural", "art" ("der"|"die"|"das") et "pos":"Nomen".`;
-          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" STRICTEMENT de niveau ${lvl}. Remplis "pos":"Verb".`;
+          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" de niveau ${lvl}. Remplis "pos":"Verb".`;
           else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}". Remplis "pos":"Verb".`;
           else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-". Remplis "pos":"Verb".`;
           else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk). Remplis "pos":"Verb".`;
@@ -1249,52 +1253,53 @@
           else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}. Remplis "pos":"Verb".`;
 
           let validCollected = [];
-          for (let tryCount = 0; tryCount < 3 && validCollected.length < 12; tryCount++) {
-            const needed = 12 - validCollected.length;
-            const excludeList = Array.from(sessionGeneratedWords).slice(-40).join(", ");
-            const prompt = `Professeur d'allemand expert CECRL.
-${levelGuard}
+          const excludeList = Array.from(sessionGeneratedWords).slice(-40).join(", ");
+          const prompt = `Professeur d'allemand expert CECRL. Niveau: ${lvl}.
 ${rule}
-INTERDICTION ABSOLUE de répéter ces mots déjà vus: [${excludeList}].
-Chaque mot DOIT être 100% nouveau, jamais utilisé dans cette liste.
-Pour chaque mot:
-- "level": DOIT être "${lvl}"
-- "pos": "Nomen" أو "Verb" أو "Adjektiv"
-- "art": si nom "der"|"die"|"das", sinon vide ""
-- "ar_explain": explication claire en arabe adaptée au niveau ${lvl}
-- "ex": phrase allemande de niveau ${lvl} avec traductions en 4 langues.
-
-JSON array strict de ${needed} objets:
+Mots à éviter (déjà vus): [${excludeList}].
+Génère STRICTEMENT un tableau JSON de 12 objets complets:
 [{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
 
-            const res = await callSmartEngine(prompt);
-            if (Array.isArray(res)) {
-              for (const item of res) {
-                if (isWordValidForLevel(item, lvl)) {
-                  validCollected.push(item);
-                  const b = cleanBaseWord(item.singular || item.w).toLowerCase();
-                  if (b) sessionGeneratedWords.add(b);
-                  if (validCollected.length >= 12) break;
-                }
+          const res = await callSmartEngine(prompt);
+          if (Array.isArray(res) && res.length) {
+            for (const item of res) {
+              validCollected.push(item);
+              const b = cleanBaseWord(item.singular || item.w).toLowerCase();
+              if (b) sessionGeneratedWords.add(b);
+              if (validCollected.length >= 12) break;
+            }
+          }
+
+          // في حال أرجع النموذج أقل من 12 كلمة يتم استكمالها تلقائياً للوصول للرقم 12
+          if (validCollected.length < 12) {
+            const extraPool = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+            for (const ep of extraPool) {
+              if (!validCollected.some(v => cleanBaseWord(v.singular || v.w).toLowerCase() === cleanBaseWord(ep.w).toLowerCase())) {
+                validCollected.push(ep);
+                if (validCollected.length >= 12) break;
               }
             }
           }
 
           sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
 
-          if (validCollected.length) {
-            currentWords = validCollected.slice(0, 12).map(x => {
-              const s = (x.singular || x.w || "").trim(), p = (x.plural || "").trim();
-              return { ...x, w: (p && !s.includes("(")) ? `${s} (${p.replace(/^\(|\)$/g, "")})` : s };
-            });
-            currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
-          } else {
-            throw new Error(`لم يتم توليد كلمات جديدة مطابقة لمستوى ${lvl}، حاول مجدداً.`);
-          }
+          currentWords = validCollected.slice(0, 12).map(x => {
+            const s = (x.singular || x.w || "").trim(), p = (x.plural || "").trim();
+            return { ...x, w: (p && !s.includes("(")) ? `${s} (${p.replace(/^\(|\)$/g, "")})` : s };
+          });
+          currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
         }
         renderAll();
-      } catch (e) { showError("Erreur : " + e.message); }
-      finally { btn.disabled = false; btn.textContent = "↻ Générer (12 mots stricts)"; }
+      } catch (e) {
+        showError("⚠️ " + e.message + " — تم تحميل 12 كلمة احتياطية.");
+        const shuffled = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+        currentWords = shuffled.slice(0, 12);
+        currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
+        renderAll();
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "↻ Générer (12 mots stricts)";
+      }
     }
 
     function renderAll() {
@@ -1500,7 +1505,7 @@ JSON STRICT:
   "main_ar": "...", "main_fr": "...", "main_en": "...", "main_es": "...",
   "context_sentence": "${item.ex || ""}", "context_ar": "...", "context_fr": "...", "context_en": "...", "context_es": "...",
   "level_examples": [{"lvl":"${lvl}","de":"Phrase 1","ar":"...","fr":"...","en":"...","es":"..."},{"lvl":"${lvl}","de":"Phrase 2","ar":"...","fr":"...","en":"...","es":"..."}],
-  "grammar_b1": [{"topic":"Konnektoren & Nebensatz","de":"...","ar":"...","fr":"...","en":"...","es":"..."},{"topic":"Modalverben","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
+  "grammar_b1": [{"topic":"Konnektoren & Nebensatz","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "collocations": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "definitions": [{"pos":"...","de_def":"...","ar":"...","fr":"...","en":"...","es":"...","ex":"...","ex_ar":"...","ex_fr":"...","ex_en":"...","ex_es":"..."}]
 }`;
@@ -1863,7 +1868,7 @@ JSON STRICT:
     function explainCurrentVideoSub() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; if (s) { openWordSheet({ w: s, ex: s }); switchSheetMode("gram"); sendWordTabQuery("gram", `Explique cette phrase: "${s}"`); } }
     function exportTranscriptPdf() { if (!currentVideoData) return; const a = document.getElementById("pdf-export-area"); a.classList.remove("hidden"); a.innerHTML = `<h2>${escapeHtml(currentVideoData.title)}</h2>` + currentVideoData.subtitles.map(s => `<p><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}<br><em>${escapeHtml(s.ar || s.fr || "")}</em></p>`).join(""); window.print(); a.classList.add("hidden"); }
 
-    /* ==================== 4. LECTEUR (معالجة الثمنيل وعرض الصورة) ==================== */
+    /* ==================== 4. LECTEUR (معاينة الصورة الحقيقية والثمنيل) ==================== */
     async function toggleWakeLock(forceState = null) { const want = forceState !== null ? forceState : !wakeLockSentinel; if (want && "wakeLock" in navigator) { try { wakeLockSentinel = await navigator.wakeLock.request("screen"); document.getElementById("btn-wakelock").style.background = "#fef3c7"; } catch {} } else if (!want && wakeLockSentinel) { try { await wakeLockSentinel.release(); wakeLockSentinel = null; document.getElementById("btn-wakelock").style.background = ""; } catch {} } }
     function openImportMenu() { document.getElementById("import-backdrop").classList.add("open"); }
     function openPasteTextModal() { document.getElementById("paste-backdrop").classList.add("open"); }
@@ -1907,7 +1912,6 @@ JSON STRICT:
         if (!res || !Array.isArray(res.sentences) || !res.sentences.length) {
           throw new Error("لم يتم العثور على نص واضح في الصورة.");
         }
-        // تخزين الصورة بدقة في الحقل thumb وتحديث التخزين
         const doc = {
           id: "doc-" + Date.now(),
           title: res.title || "Page scannée",
@@ -1951,7 +1955,6 @@ JSON STRICT:
       document.getElementById("main-header")?.classList.add("hidden"); document.getElementById("bottom-nav")?.classList.add("hidden");
       document.getElementById("reader-doc-title").textContent = doc.title || "Lecture";
 
-      // عرض صورة الصفحة داخل شاشة القارئ
       const pImg = document.getElementById("reader-page-img");
       if (doc.thumb) { 
         pImg.src = doc.thumb; 
@@ -2068,7 +2071,7 @@ JSON STRICT:
     };
 
     function nextQuiz() {
-      const src = (currentWords && currentWords.length) ? currentWords : FALLBACK_DB;
+      const src = (currentWords && currentWords.length) ? currentWords : EXPANDED_FALLBACK_POOL;
       quizItem = src[Math.floor(Math.random() * src.length)];
       const raw = quizItem.w || quizItem.singular || "";
       const baseClean = cleanBaseWord(raw);
