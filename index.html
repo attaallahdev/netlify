@@ -53,9 +53,29 @@
     .lang-select,.api-badge,.theme-btn{border:1px solid var(--border);background:var(--card);border-radius:20px;padding:6px 10px;font-size:12px;font-weight:700;outline:none;color:var(--text);cursor:pointer}
     .api-badge.on{border-color:var(--green);color:var(--green);background:rgba(15,123,91,.12)}
 
+    /* TOAST SUCCESS NOTIFICATION */
+    #model-success-toast{
+      position:fixed;top:18px;left:50%;transform:translateX(-50%);z-index:9999;
+      background:#0f7b5b;color:#fff;padding:10px 18px;border-radius:30px;
+      font-size:13.5px;font-weight:700;box-shadow:0 8px 24px rgba(0,0,0,.25);
+      display:none;align-items:center;gap:8px;pointer-events:none;transition:opacity .3s ease;
+    }
+    #model-success-toast.show{display:flex!important;animation:fadein .3s ease}
+    @keyframes fadein{from{opacity:0;top:8px}to{opacity:1;top:18px}}
+
     /* CONFIG PANEL */
     .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
     .api-panel input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
+    
+    .api-key-actions-row{display:flex;gap:8px;align-items:center}
+    .api-key-action-btn{
+      width:40px;height:40px;border-radius:12px;border:1px solid var(--border);
+      background:var(--card-alt);color:var(--text);display:flex;align-items:center;
+      justify-content:center;font-size:16px;cursor:pointer;flex-shrink:0;transition:.15s;
+    }
+    .api-key-action-btn:active{transform:scale(0.94)}
+    .api-key-action-btn.btn-del{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.25);color:#ef4444}
+    
     .api-actions{display:flex;gap:6px;flex-wrap:wrap}
     .btn-sm{flex:1;padding:10px;border-radius:12px;border:none;font-weight:700;cursor:pointer;font-size:12.5px;min-width:80px}
     .btn-save{background:var(--green);color:#fff}
@@ -205,7 +225,7 @@
     .dock-icon-btn{border:none;background:var(--card-alt);color:var(--text);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
     .play-main-btn{width:46px;height:46px;border-radius:50%;border:none;background:var(--purple);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 
-    /* SHEETS & MODALS (FIXED HIGH CONTRAST IN DARK MODE) */
+    /* SHEETS & MODALS */
     .sheet-backdrop{position:fixed;inset:0;background:rgba(10,12,24,.65);z-index:110;display:none;align-items:flex-end;justify-content:center}
     .sheet-backdrop.open{display:flex!important}
     .sheet{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:28px 28px 0 0;padding:0 20px 28px}
@@ -226,7 +246,6 @@
     .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border);color:inherit}
     .hl{color:var(--purple);font-weight:700}
 
-    /* Dark sheet contrast overrides */
     .dark-sheet .context-card{background:#231f38!important;border-color:#53438a!important;color:#f8fafc!important}
     .dark-sheet .context-card div, .dark-sheet .context-card span{color:#f8fafc!important}
     .dark-sheet .ex-row{background:#201c33!important;border-color:#3c3558!important;color:#f8fafc!important}
@@ -253,6 +272,12 @@
   </style>
 </head>
 <body>
+  <!-- TOAST MODEL SUCCESS (5 SECONDS EXACT) -->
+  <div id="model-success-toast">
+    <span>✨</span>
+    <span id="model-toast-text">متصل بنجاح!</span>
+  </div>
+
   <div class="container">
     <!-- HEADER -->
     <div id="main-header">
@@ -276,9 +301,13 @@
     <!-- CONFIG PANEL -->
     <div id="api-panel" class="api-panel">
       <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Groq أو Google AI Studio (مفصولة بفاصلة)</div>
-      <div style="display:flex;gap:6px;align-items:center;margin:6px 0 12px">
+      <div style="display:flex;gap:6px;align-items:center;margin:8px 0 12px">
         <input id="api-key-input" type="password" autocomplete="off" placeholder="gsk_... أو AIzaSy..." style="flex:1;margin:0" />
-        <button class="icon-btn" onclick="toggleApiKeyMask()" id="btn-mask-key" title="Afficher/Masquer">👁️</button>
+        <div class="api-key-actions-row">
+          <button class="api-key-action-btn" onclick="toggleApiKeyMask()" id="btn-mask-key" title="إظهار / إخفاء">👁️</button>
+          <button class="api-key-action-btn" onclick="copyApiKeyToClipboard()" title="نسخ المفتاح">📋</button>
+          <button class="api-key-action-btn btn-del" onclick="deleteApiKeyConfirm()" title="حذف المفتاح">🗑️</button>
+        </div>
       </div>
       <div style="font-size:13px;font-weight:800;margin-bottom:6px">🎨 المظهر (Thème)</div>
       <div class="top-tabs three" style="margin:4px 0 12px;max-width:100%">
@@ -617,7 +646,7 @@
     </div>
   </div>
 
-  <!-- MODAL WORD SHEET (FIXED HIGH CONTRAST IN DARK MODE) -->
+  <!-- MODAL WORD SHEET -->
   <div id="word-backdrop" class="sheet-backdrop" onclick="closeSheet(event)">
     <div class="sheet" id="word-sheet-box" onclick="event.stopPropagation()">
       <div class="sheet-top">
@@ -704,20 +733,118 @@
       ["light", "dark", "system"].forEach(k => document.getElementById("thm-" + k)?.classList.toggle("active", currentTheme === k));
     }
 
-    /* ==================== بنك الكلمات المتكامل لضمان 12 كلمة دائماً ==================== */
+    /* ==================== 4. بنوك الكلمات الصارمة حسب الأداة والمستوى ==================== */
+    const DIE_POOL = {
+      A1: [
+        { w:"die Lampe (die Lampen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المصباح أو الإنارة.", fr:"la lampe", en:"the lamp", es:"la lámpara", ar:"المصباح", ex:"Die Lampe steht auf dem Tisch.", exFr:"La lampe est sur la table.", exEn:"The lamp is on the table.", exEs:"La lámpara está sobre la mesa.", exAr:"المصباح على الطاولة." },
+        { w:"die Tasche (die Taschen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الحقيبة اليدوية.", fr:"le sac", en:"the bag", es:"la bolsa", ar:"الحقيبة", ex:"Die Tasche ist sehr leicht.", exFr:"Le sac est très léger.", exEn:"The bag is very light.", exEs:"La bolsa es muy ligera.", exAr:"الحقيبة خفيفة جداً." },
+        { w:"die Uhr (die Uhren)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الساعة لمعرفة الوقت.", fr:"la montre", en:"the clock", es:"el reloj", ar:"الساعة", ex:"Die Uhr zeigt genau zwölf Uhr.", exFr:"L'horloge indique midi pile.", exEn:"The clock shows exactly twelve.", exEs:"El reloj marca las doce en punto.", exAr:"الساعة تشير إلى الثانية عشرة تماماً." },
+        { w:"die Küche (die Küchen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"مطبخ إعداد الطعام.", fr:"la cuisine", en:"the kitchen", es:"la cocina", ar:"المطبخ", ex:"Die Küche ist sauber und groß.", exFr:"La cuisine est propre et grande.", exEn:"The kitchen is clean and large.", exEs:"La cocina está limpia y grande.", exAr:"المطبخ نظيف وكبير." },
+        { w:"die Blume (die Blumen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الزهرة الملونة.", fr:"la fleur", en:"the flower", es:"la flor", ar:"الزهرة", ex:"Die Blume riecht wunderbar.", exFr:"La fleur sent merveilleusement bon.", exEn:"The flower smells wonderful.", exEs:"La flor huele maravilloso.", exAr:"الزهرة رائحتها رائعة." },
+        { w:"die Frage (die Fragen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السؤال للاستفسار.", fr:"la question", en:"the question", es:"la pregunta", ar:"السؤال", ex:"Ich habe eine kurze Frage.", exFr:"J'ai une petite question.", exEn:"I have a quick question.", exEs:"Tengo una pregunta rápida.", exAr:"لدي سؤال قصير." },
+        { w:"die Antwort (die Antworten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الجواب والرد.", fr:"la réponse", en:"the answer", es:"la respuesta", ar:"الجواب", ex:"Die Antwort ist ganz richtig.", exFr:"La réponse est tout à fait correcte.", exEn:"The answer is completely right.", exEs:"La respuesta es totalmente correcta.", exAr:"الجواب صحيح تماماً." },
+        { w:"die Familie (die Familien)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العائلة والأسرة.", fr:"la famille", en:"the family", es:"la familia", ar:"العائلة", ex:"Meine Familie wohnt hier.", exFr:"Ma famille habite ici.", exEn:"My family lives here.", exEs:"Mi familia vive aquí.", exAr:"عائلتي تسكن هنا." },
+        { w:"die Stadt (die Städte)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المدينة الكبيرة.", fr:"la ville", en:"the city", es:"la ciudad", ar:"المدينة", ex:"Die Stadt ist lebendig.", exFr:"La ville est animée.", exEn:"The city is lively.", exEs:"La ciudad está animada.", exAr:"المدينة مفعمة بالحياة." },
+        { w:"die Arbeit (die Arbeiten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العمل أو الوظيفة.", fr:"le travail", en:"the work", es:"el trabajo", ar:"العمل", ex:"Die Arbeit beginnt um acht Uhr.", exFr:"Le travail commence à huit heures.", exEn:"Work starts at eight.", exEs:"El trabajo empieza a las ocho.", exAr:"يبدأ العمل في الثامنة." },
+        { w:"die Musik", art:"die", pos:"Nomen", level:"A1", ar_explain:"الموسيقى والأنغام.", fr:"la musique", en:"the music", es:"la música", ar:"الموسيقى", ex:"Ich höre gerne klassische Musik.", exFr:"J'aime écouter de la musique classique.", exEn:"I like listening to classical music.", exEs:"Me gusta escuchar música clásica.", exAr:"أحب الاستماع إلى الموسيقى الكلاسيكية." },
+        { w:"die Reise (die Reisen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السفر أو الرحلة.", fr:"le voyage", en:"the trip", es:"el viaje", ar:"الرحلة", ex:"Die Reise war sehr schön.", exFr:"Le voyage était très beau.", exEn:"The journey was very pleasant.", exEs:"El viaje fue muy hermoso.", exAr:"كانت الرحلة ممتعة جداً." }
+      ],
+      A2: [
+        { w:"die Lampe (die Lampen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"المصباح المنزلي.", fr:"la lampe", en:"the lamp", es:"la lámpara", ar:"المصباح", ex:"Wir brauchen eine neue Lampe.", exFr:"Nous avons besoin d'une nouvelle lampe.", exEn:"We need a new lamp.", exEs:"Necesitamos una lámpara nueva.", exAr:"نحتاج إلى مصباح جديد." },
+        { w:"die Tasche (die Taschen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"حقيبة اليد.", fr:"le sac", en:"the bag", es:"la bolsa", ar:"الحقيبة", ex:"Wo ist meine grüne Tasche?", exFr:"Où est mon sac vert ?", exEn:"Where is my green bag?", exEs:"¿Dónde está mi bolsa verde?", exAr:"أين حقيبتي الخضراء؟" },
+        { w:"die Uhr (die Uhren)", art:"die", pos:"Nomen", level:"A2", ar_explain:"ساعة الحائط أو اليد.", fr:"l'horloge", en:"the clock", es:"el reloj", ar:"الساعة", ex:"Die Uhr tickt leise.", exFr:"L'horloge fait tic-tac doucement.", exEn:"The clock ticks softly.", exEs:"El reloj suena suavemente.", exAr:"الساعة تدق بهدوء." },
+        { w:"die Zeitung (die Zeitungen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"الجريدة الإخبارية اليومية.", fr:"le journal", en:"the newspaper", es:"el periódico", ar:"الجريدة", ex:"Er liest morgens die Zeitung.", exFr:"Il lit le journal le matin.", exEn:"He reads the newspaper in the morning.", exEs:"Él lee el periódico por la mañana.", exAr:"يقرأ الجريدة كل صباح." },
+        { w:"die Jacke (die Jacken)", art:"die", pos:"Nomen", level:"A2", ar_explain:"السترة الواقية.", fr:"la veste", en:"the jacket", es:"la chaqueta", ar:"السترة", ex:"Nimm deine warme Jacke mit.", exFr:"Prends ta veste chaude.", exEn:"Take your warm jacket with you.", exEs:"Lleva tu chaqueta abrigada.", exAr:"خذ سترتك الدافئة معك." },
+        { w:"die Tür (die Türen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"باب المنزل أو الغرفة.", fr:"la porte", en:"the door", es:"la puerta", ar:"الباب", ex:"Bitte schließe die Tür.", exFr:"Ferme la porte s'il te plaît.", exEn:"Please close the door.", exEs:"Por favor cierra la puerta.", exAr:"أغلق الباب من فضلك." },
+        { w:"die Nacht (die Nächte)", art:"die", pos:"Nomen", level:"A2", ar_explain:"فترة الليل والظلام.", fr:"la nuit", en:"the night", es:"la noche", ar:"الليل", ex:"In der Nacht ist es kühl.", exFr:"La nuit il fait frais.", exEn:"At night it is cool.", exEs:"Por la noche hace fresco.", exAr:"في الليل يكون الجو بارداً." },
+        { w:"die Küche (die Küchen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"مطبخ المنزل.", fr:"la cuisine", en:"the kitchen", es:"la cocina", ar:"المطبخ", ex:"Wir kochen gerne in der Küche.", exFr:"Nous aimons cuisiner dans la cuisine.", exEn:"We like cooking in the kitchen.", exEs:"Nos gusta cocinar en la cocina.", exAr:"نحب الطهي في المطبخ." },
+        { w:"die Blume (die Blumen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"الوردة الجميلة.", fr:"la fleur", en:"the flower", es:"la flor", ar:"الوردة", ex:"Die Blume blüht im Frühling.", exFr:"La fleur fleurit au printemps.", exEn:"The flower blooms in spring.", exEs:"La flor florece en primavera.", exAr:"تتفتح الوردة في الربيع." },
+        { w:"die Frage (die Fragen)", art:"die", pos:"Nomen", level:"A2", ar_explain:"سؤال المعلم أو التلميذ.", fr:"la question", en:"the question", es:"la pregunta", ar:"السؤال", ex:"Kannst du diese Frage beantworten?", exFr:"Peux-tu répondre à cette question ?", exEn:"Can you answer this question?", exEs:"¿Puedes responder esta pregunta?", exAr:"هل تستطيع الإجابة على هذا السؤال؟" },
+        { w:"die Antwort (die Antworten)", art:"die", pos:"Nomen", level:"A2", ar_explain:"الإجابة على الطلب.", fr:"la réponse", en:"the answer", es:"la respuesta", ar:"الإجابة", ex:"Ich warte auf seine Antwort.", exFr:"J'attends sa réponse.", exEn:"I am waiting for his answer.", exEs:"Estoy esperando su respuesta.", exAr:"أنتظر إجابته." },
+        { w:"die Familie (die Familien)", art:"die", pos:"Nomen", level:"A2", ar_explain:"الأسرة المتماسكة.", fr:"la famille", en:"the family", es:"la familia", ar:"الأسرة", ex:"Meine Familie macht einen Ausflug.", exFr:"Ma famille fait une excursion.", exEn:"My family is going on a trip.", exEs:"Mi familia hace una excursión.", exAr:"أسرتي تقوم بنزهة." }
+      ],
+      B2: [
+        { w:"die Demokratie (die Demokratien)", art:"die", pos:"Nomen", level:"B2", ar_explain:"النظام الديمقراطي والمشاركة الشعبية.", fr:"la démocratie", en:"the democracy", es:"la democracia", ar:"الديمقراطية", ex:"Die Demokratie schützt die Bürgerrechte.", exFr:"La démocratie protège les droits citoyens.", exEn:"Democracy protects civil rights.", exEs:"La democracia protege los derechos ciudadanos.", exAr:"الديمقراطية تحمي حقوق المواطنين." },
+        { w:"die Verantwortung (die Verantwortungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"تحمل المسؤولية والواجب.", fr:"la responsabilité", en:"the responsibility", es:"la responsabilidad", ar:"المسؤولية", ex:"Er übernimmt volle Verantwortung.", exFr:"Il assume l'entière responsabilité.", exEn:"He takes full responsibility.", exEs:"Él asume total responsabilidad.", exAr:"يتحمل المسؤولية الكاملة." },
+        { w:"die Herausforderung (die Herausforderungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"التحدي والصعوبة الواجب تجاوزها.", fr:"le défi", en:"the challenge", es:"el desafío", ar:"التحدي", ex:"Das ist eine echte Herausforderung.", exFr:"C'est un véritable défi.", exEn:"That is a real challenge.", exEs:"Es un verdadero desafío.", exAr:"هذا تحدٍ حقيقي." },
+        { w:"die Gelegenheit (die Gelegenheiten)", art:"die", pos:"Nomen", level:"B2", ar_explain:"الفرصة السانحة.", fr:"l'occasion", en:"the opportunity", es:"la oportunidad", ar:"الفرصة", ex:"Nutzen Sie diese seltene Gelegenheit.", exFr:"Profitez de cette occasion rare.", exEn:"Take advantage of this rare opportunity.", exEs:"Aproveche esta rara oportunidad.", exAr:"استغل هذه الفرصة النادرة." },
+        { w:"die Entwicklung (die Entwicklungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"التطور والنمو التقني أو الاجتماعي.", fr:"le développement", en:"the development", es:"el desarrollo", ar:"التطور", ex:"Die wirtschaftliche Entwicklung ist stabil.", exFr:"Le développement économique est stable.", exEn:"Economic development is stable.", exEs:"El desarrollo económico es estable.", exAr:"التطور الاقتصادي مستقر." },
+        { w:"die Voraussetzung (die Voraussetzungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"الشرط المسبق أو المتطلب الأساسي.", fr:"le prérequis", en:"the prerequisite", es:"el requisito previo", ar:"الشرط الأساسي", ex:"Erfahrung ist eine wichtige Voraussetzung.", exFr:"L'expérience est un prérequis important.", exEn:"Experience is an important prerequisite.", exEs:"La experiencia es un requisito importante.", exAr:"الخبرة شرط أساسي ومهم." },
+        { w:"die Entscheidung (die Entscheidungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"القرار الحاسم المتخذ.", fr:"la décision", en:"the decision", es:"la decisión", ar:"القرار", ex:"Wir respektieren Ihre Entscheidung.", exFr:"Nous respectons votre décision.", exEn:"We respect your decision.", exEs:"Respetamos su decisión.", exAr:"نحن نحترم قرارك." },
+        { w:"die Gesellschaft (die Gesellschaften)", art:"die", pos:"Nomen", level:"B2", ar_explain:"المجتمع البشري والمؤسسي.", fr:"la société", en:"the society", es:"la sociedad", ar:"المجتمع", ex:"Die Gesellschaft verändert sich stetig.", exFr:"La société change constamment.", exEn:"Society changes constantly.", exEs:"La sociedad cambia constantemente.", exAr:"المجتمع يتغير باستمرار." },
+        { w:"die Erinnerung (die Erinnerungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"الذكرى والذاكرة المخزونة.", fr:"le souvenir", en:"the memory", es:"el recuerdo", ar:"الذكرى", ex:"Diese Reise bleibt eine schöne Erinnerung.", exFr:"Ce voyage reste un beau souvenir.", exEn:"This trip remains a lovely memory.", exEs:"Este viaje sigue siendo un lindo recuerdo.", exAr:"تبقى هذه الرحلة ذكرى جميلة." },
+        { w:"die Fähigkeit (die Fähigkeiten)", art:"die", pos:"Nomen", level:"B2", ar_explain:"القدرة أو المهارة المكتسبة.", fr:"la compétence", en:"the ability", es:"la habilidad", ar:"القدرة", ex:"Sie besitzt die Fähigkeit zuzuhören.", exFr:"Elle a la capacité d'écouter.", exEn:"She has the ability to listen.", exEs:"Ella tiene la habilidad de escuchar.", exAr:"تمتلك القدرة على الاستماع." },
+        { w:"die Öffentlichkeit", art:"die", pos:"Nomen", level:"B2", ar_explain:"الرأي العام والمحيط المفتوح.", fr:"le public", en:"the public", es:"el público", ar:"الرأي العام", ex:"Der Fall gelangte an die Öffentlichkeit.", exFr:"L'affaire est devenue publique.", exEn:"The case became public.", exEs:"El caso se hizo público.", exAr:"وصلت القضية إلى الرأي العام." },
+        { w:"die Umgebung (die Umgebungen)", art:"die", pos:"Nomen", level:"B2", ar_explain:"البيئة المحيطة والحي.", fr:"les environs", en:"the environment", es:"el entorno", ar:"البيئة المحيطة", ex:"Die Umgebung ist ruhig und grün.", exFr:"Les environs sont calmes et verts.", exEn:"The surroundings are quiet and green.", exEs:"El entorno es tranquilo y verde.", exAr:"المحيط هادئ ومخضر." }
+      ]
+    };
+
+    const DER_POOL = {
+      A1: [
+        { w:"der Tisch (die Tische)", art:"der", pos:"Nomen", level:"A1", ar_explain:"طاولة الطعام أو المكتب.", fr:"la table", en:"the table", es:"la mesa", ar:"الطاولة", ex:"Der Tisch steht im Zimmer.", exFr:"La table est dans la chambre.", exEn:"The table is in the room.", exEs:"La mesa está en la habitación.", exAr:"الطاولة في الغرفة." },
+        { w:"der Apfel (die Äpfel)", art:"der", pos:"Nomen", level:"A1", ar_explain:"تفاحة طازجة ولذيذة.", fr:"la pomme", en:"the apple", es:"la manzana", ar:"التفاحة", ex:"Ich esse gerne einen roten Apfel.", exFr:"J'aime manger une pomme rouge.", exEn:"I like to eat a red apple.", exEs:"Me gusta comer una manzana roja.", exAr:"أحب أكل تفاحة حمراء." },
+        { w:"der Stuhl (die Stühle)", art:"der", pos:"Nomen", level:"A1", ar_explain:"كرسي الجلوس المريح.", fr:"la chaise", en:"the chair", es:"la silla", ar:"الكرسي", ex:"Der Stuhl ist sehr bequem.", exFr:"La chaise est très confortable.", exEn:"The chair is very comfortable.", exEs:"La silla es muy cómoda.", exAr:"الكرسي مريح جداً." },
+        { w:"der Hund (die Hunde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الكلب الوفي.", fr:"le chien", en:"the dog", es:"el perro", ar:"الكلب", ex:"Der Hund bellt laut im Garten.", exFr:"Le chien aboie fort dans le jardin.", exEn:"The dog barks loudly in the garden.", exEs:"El perro ladra fuerte en el jardín.", exAr:"الكلب ينبح بصوت عالٍ في الحديقة." },
+        { w:"der Fisch (die Fische)", art:"der", pos:"Nomen", level:"A1", ar_explain:"السمكة في الماء.", fr:"le poisson", en:"the fish", es:"el pez", ar:"السمكة", ex:"Der Fisch schwimmt schnell.", exFr:"Le poisson nage vite.", exEn:"The fish swims fast.", exEs:"El pez nada rápido.", exAr:"السمكة تسبح بسرعة." },
+        { w:"der Ball (die Bälle)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الكرة الرياضية.", fr:"le ballon", en:"the ball", es:"la pelota", ar:"الكرة", ex:"Die Kinder kicken den Ball.", exFr:"Les enfants frappent le ballon.", exEn:"The children kick the ball.", exEs:"Los niños patean la pelota.", exAr:"الأطفال يركلون الكرة." },
+        { w:"der Park (die Parks)", art:"der", pos:"Nomen", level:"A1", ar_explain:"المنتزه العام الواسع.", fr:"le parc", en:"the park", es:"el parque", ar:"المنتزه", ex:"Wir spazieren im Park.", exFr:"Nous nous promenons dans le parc.", exEn:"We walk in the park.", exEs:"Paseamos por el parque.", exAr:"نتنزه في الحديقة العامة." },
+        { w:"der Saft (die Säfte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"عصير الفواكه الطبيعي.", fr:"le jus", en:"the juice", es:"el jugo", ar:"العصير", ex:"Möchtest du frischen Saft trinken?", exFr:"Veux-tu boire du jus frais ?", exEn:"Would you like to drink fresh juice?", exEs:"¿Te gustaría beber jugo fresco?", exAr:"هل ترغب في شرب عصير طازج؟" },
+        { w:"der Hut (die Hüte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"قبعة الرأس الأنيقة.", fr:"le chapeau", en:"the hat", es:"el sombrero", ar:"القبعة", ex:"Er trägt einen neuen Hut.", exFr:"Il porte un nouveau chapeau.", exEn:"He is wearing a new hat.", exEs:"Lleva un sombrero nuevo.", exAr:"يرتدي قبعة جديدة." },
+        { w:"der Bus (die Busse)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حافلة النقل الجماعي.", fr:"le bus", en:"the bus", es:"el autobús", ar:"الحافلة", ex:"Der Bus kommt pünktlich an.", exFr:"Le bus arrive à l'heure.", exEn:"The bus arrives on time.", exEs:"El autobús llega a tiempo.", exAr:"الحافلة تصل في موعدها." },
+        { w:"der Wein (die Weine)", art:"der", pos:"Nomen", level:"A1", ar_explain:"مشروب العنب.", fr:"le vin", en:"the wine", es:"el vino", ar:"المشروب", ex:"Er trinkt ein Glas Wein.", exFr:"Il boit un verre de vin.", exEn:"He drinks a glass of wine.", exEs:"Bebe una copa de vino.", exAr:"يشرب كأساً من الشراب." },
+        { w:"der Arzt (die Ärzte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الطبيب المعالج.", fr:"le médecin", en:"the doctor", es:"el médico", ar:"الطبيب", ex:"Der Arzt untersucht den Patienten.", exFr:"Le médecin examine le patient.", exEn:"The doctor examines the patient.", exEs:"El médico examina al paciente.", exAr:"الطبيب يفحص المريض." }
+      ],
+      B2: [
+        { w:"der Eindruck (die Eindrücke)", art:"der", pos:"Nomen", level:"B2", ar_explain:"الانطباع أو الأثر الأولي.", fr:"l'impression", en:"the impression", es:"la impresión", ar:"الانطباع", ex:"Er hat einen bleibenden Eindruck hinterlassen.", exFr:"Il a laissé une impression durable.", exEn:"He left a lasting impression.", exEs:"Dejó una impresión duradera.", exAr:"ترك انطباعاً دائماً." },
+        { w:"der Zusammenhang (die Zusammenhänge)", art:"der", pos:"Nomen", level:"B2", ar_explain:"السياق أو الترابط والصلة بين الأمور.", fr:"le contexte", en:"the connection", es:"el contexto", ar:"السياق والارتباط", ex:"In diesem Zusammenhang ist das wichtig.", exFr:"Dans ce contexte c'est important.", exEn:"In this context it is important.", exEs:"En este contexto es importante.", exAr:"في هذا السياق يعتبر هذا مهماً." },
+        { w:"der Vorschlag (die Vorschläge)", art:"der", pos:"Nomen", level:"B2", ar_explain:"المقترح أو الفكرة المطروحة للنقاش.", fr:"la proposition", en:"the proposal", es:"la propuesta", ar:"المقترح", ex:"Ihr Vorschlag klingt sehr vernünftig.", exFr:"Votre proposition semble très raisonnable.", exEn:"Your proposal sounds very reasonable.", exEs:"Su propuesta suena muy razonable.", exAr:"مقترحك يبدو معقولاً جداً." },
+        { w:"der Einfluss (die Einflüsse)", art:"der", pos:"Nomen", level:"B2", ar_explain:"التأثير والنفوذ في اتخاذ القرار.", fr:"l'influence", en:"the influence", es:"la influencia", ar:"التأثير", ex:"Er hat großen Einfluss auf das Projekt.", exFr:"Il a une grande influence sur le projet.", exEn:"He has great influence on the project.", exEs:"Tiene gran influencia en el proyecto.", exAr:"له تأثير كبير على المشروع." },
+        { w:"der Fortschritt (die Fortschritte)", art:"der", pos:"Nomen", level:"B2", ar_explain:"التقدم والتحسن الملحوظ.", fr:"le progrès", en:"the progress", es:"el progreso", ar:"التقدم", ex:"Wir machen täglich große Fortschritte.", exFr:"Nous faisons chaque jour de grands progrès.", exEn:"We make great progress every day.", exEs:"Hacemos grandes progresos cada día.", exAr:"نحقق تقدماً ملحوظاً كل يوم." },
+        { w:"der Beitrag (die Beiträge)", art:"der", pos:"Nomen", level:"B2", ar_explain:"المساهمة أو المقال والمشاركة.", fr:"la contribution", en:"the contribution", es:"la contribución", ar:"المساهمة", ex:"Vielen Dank für Ihren wertvollen Beitrag.", exFr:"Merci pour votre précieuse contribution.", exEn:"Thank you for your valuable contribution.", exEs:"Gracias por su valiosa contribución.", exAr:"شكراً جزيلاً على مساهمتك القيمة." },
+        { w:"der Ausflug (die Ausflüge)", art:"der", pos:"Nomen", level:"B2", ar_explain:"الرحلة القصيرة والنزهة الاستكشافية.", fr:"l'excursion", en:"the excursion", es:"la excursión", ar:"النزهة", ex:"Am Wochenende machen wir einen Ausflug.", exFr:"Le week-end nous faisons une excursion.", exEn:"At the weekend we go on a trip.", exEs:"El fin de semana hacemos una excursión.", exAr:"في عطلة نهاية الأسبوع سنقوم بنزهة." },
+        { w:"der Betrieb (die Betriebe)", art:"der", pos:"Nomen", level:"B2", ar_explain:"الشركة أو المنشأة الصناعية.", fr:"l'entreprise", en:"the enterprise", es:"la empresa", ar:"المنشأة", ex:"Der Betrieb beschäftigt 50 Mitarbeiter.", exFr:"L'entreprise emploie 50 salariés.", exEn:"The company employs 50 people.", exEs:"La empresa emplea a 50 personas.", exAr:"المنشأة توظف 50 عاملاً." },
+        { w:"der Vertrag (die Verträge)", art:"der", pos:"Nomen", level:"B2", ar_explain:"العقد القانوني المبرم.", fr:"le contrat", en:"the contract", es:"el contrato", ar:"العقد", ex:"Beide Seiten unterzeichnen den Vertrag.", exFr:"Les deux parties signent le contrat.", exEn:"Both sides sign the contract.", exEs:"Ambas partes firman el contrato.", exAr:"كلا الطرفين يوقعان على العقد." },
+        { w:"der Zweifel (die Zweifel)", art:"der", pos:"Nomen", level:"B2", ar_explain:"الشك أو التردد.", fr:"le doute", en:"the doubt", es:"la duda", ar:"الشك", ex:"Daran besteht überhaupt kein Zweifel.", exFr:"Il n'y a aucun doute là-dessus.", exEn:"There is no doubt about that.", exEs:"No cabe duda de eso.", exAr:"ليس هناك أي شك في ذلك." },
+        { w:"der Vorteil (die Vorteile)", art:"der", pos:"Nomen", level:"B2", ar_explain:"الميزة أو الفائدة المحققة.", fr:"l'avantage", en:"the advantage", es:"la ventaja", ar:"الميزة", ex:"Das ist ein entscheidender Vorteil.", exFr:"C'est un avantage décisif.", exEn:"That is a decisive advantage.", exEs:"Esa es una ventaja decisiva.", exAr:"هذه ميزة حاسمة." },
+        { w:"der Umgang (die Umgänge)", art:"der", pos:"Nomen", level:"B2", ar_explain:"التعامل والتواصل مع الآخرين أو الأدوات.", fr:"le maniement", en:"the handling", es:"el trato", ar:"التعامل", ex:"Der sichere Umgang mit Daten ist essenziell.", exFr:"La manipulation sûre des données est essentielle.", exEn:"Safe data handling is essential.", exEs:"El manejo seguro de datos es esencial.", exAr:"التعامل الآمن مع البيانات أمر جوهري." }
+      ]
+    };
+
+    const DAS_POOL = {
+      A1: [
+        { w:"das Buch (die Bücher)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الكتاب المطبوع للقراءة.", fr:"le livre", en:"the book", es:"el libro", ar:"الكتاب", ex:"Das Buch liegt auf dem Schreibtisch.", exFr:"Le livre est sur le bureau.", exEn:"The book is on the desk.", exEs:"El libro está sobre el escritorio.", exAr:"الكتاب موضوع على المكتب." },
+        { w:"das Fenster (die Fenster)", art:"das", pos:"Nomen", level:"A1", ar_explain:"نافذة المنزل للإضاءة والتهوية.", fr:"la fenêtre", en:"the window", es:"la ventana", ar:"النافذة", ex:"Bitte öffne das Fenster ein wenig.", exFr:"Ouvre la fenêtre un peu s'il te plaît.", exEn:"Please open the window a bit.", exEs:"Por favor abre la ventana un poco.", exAr:"افتح النافذة قليلاً من فضلك." },
+        { w:"das Glas (die Gläser)", art:"das", pos:"Nomen", level:"A1", ar_explain:"كوب أو كأس الماء الزجاجي.", fr:"le verre", en:"the glass", es:"el vaso", ar:"الكأس الزجاجي", ex:"Ein Glas kaltes Wasser bitte.", exFr:"Un verre d'eau fraîche s'il vous plaît.", exEn:"A glass of cold water please.", exEs:"Un vaso de agua fría por favor.", exAr:"كأس ماء بارد من فضلك." },
+        { w:"das Haus (die Häuser)", art:"das", pos:"Nomen", level:"A1", ar_explain:"المنزل السكني.", fr:"la maison", en:"the house", es:"la casa", ar:"المنزل", ex:"Das Haus hat einen schönen Garten.", exFr:"La maison a un beau jardin.", exEn:"The house has a nice garden.", exEs:"La casa tiene un lindo jardín.", exAr:"المنزل يمتلك حديقة جميلة." },
+        { w:"das Bett (die Betten)", art:"das", pos:"Nomen", level:"A1", ar_explain:"سرير النوم والراحة.", fr:"le lit", en:"the bed", es:"la cama", ar:"السرير", ex:"Das Bett ist frisch bezogen.", exFr:"Le lit est fraîchement fait.", exEn:"The bed is freshly made.", exEs:"La cama está recién hecha.", exAr:"السرير مفروش بأغطية جديدة." },
+        { w:"das Bild (die Bilder)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الصورة أو اللوحة الجدارية.", fr:"l'image", en:"the picture", es:"la imagen", ar:"الصورة", ex:"Das Bild an der Wand ist antik.", exFr:"Le tableau au mur est ancien.", exEn:"The picture on the wall is antique.", exEs:"El cuadro en la pared es antiguo.", exAr:"الصورة على الجدار قديمة وقيمة." },
+        { w:"das Auto (die Autos)", art:"das", pos:"Nomen", level:"A1", ar_explain:"السيارة للتنقل.", fr:"la voiture", en:"the car", es:"el coche", ar:"السيارة", ex:"Das Auto fährt schnell.", exFr:"La voiture roule vite.", exEn:"The car drives fast.", exEs:"El coche va rápido.", exAr:"السيارة تسير بسرعة." },
+        { w:"das Brot (die Brote)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الخبز الطازج.", fr:"le pain", en:"the bread", es:"el pan", ar:"الخبز", ex:"Ich kaufe frisches Brot.", exFr:"J'achète du pain frais.", exEn:"I buy fresh bread.", exEs:"Compro pan fresco.", exAr:"أشتري خبزاً طازجاً." },
+        { w:"das Kind (die Kinder)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الطفل الصغير.", fr:"l'enfant", en:"the child", es:"el niño", ar:"الطفل", ex:"Das Kind lacht fröhlich.", exFr:"L'enfant rit joyeusement.", exEn:"The child laughs happily.", exEs:"El niño ríe alegremente.", exAr:"الطفل يضحك بفرح." },
+        { w:"das Zimmer (die Zimmer)", art:"das", pos:"Nomen", level:"A1", ar_explain:"غرفة الإقامة.", fr:"la pièce", en:"the room", es:"la habitación", ar:"الغرفة", ex:"Mein Zimmer ist hell.", exFr:"Ma chambre est lumineuse.", exEn:"My room is bright.", exEs:"Mi habitación es luminosa.", exAr:"غرفتي مضيئة." },
+        { w:"das Wasser", art:"das", pos:"Nomen", level:"A1", ar_explain:"الماء النقي الصالح للشرب.", fr:"l'eau", en:"the water", es:"el agua", ar:"الماء", ex:"Trinken Sie täglich genug Wasser.", exFr:"Buvez assez d'eau chaque jour.", exEn:"Drink enough water every day.", exEs:"Beba suficiente agua cada día.", exAr:"اشرب كفايتك من الماء يومياً." },
+        { w:"das Telefon (die Telefone)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الهاتف للاتصال.", fr:"le téléphone", en:"the telephone", es:"el teléfono", ar:"الهاتف", ex:"Das Telefon klingelt ununterbrochen.", exFr:"Le téléphone sonne sans arrêt.", exEn:"The phone is ringing constantly.", exEs:"El teléfono suena sin parar.", exAr:"الهاتف يرن باستمرار." }
+      ],
+      B2: [
+        { w:"das Abenteuer (die Abenteuer)", art:"das", pos:"Nomen", level:"B2", ar_explain:"المغامرة المشوقة.", fr:"l'aventure", en:"the adventure", es:"la aventura", ar:"المغامرة", ex:"Die Reise war ein unvergessliches Abenteuer.", exFr:"Ce voyage a été une aventure inoubliable.", exEn:"The journey was an unforgettable adventure.", exEs:"El viaje fue una aventura inolvidable.", exAr:"كانت الرحلة مغامرة لا تُنسى." },
+        { w:"das Bedürfnis (die Bedürfnisse)", art:"das", pos:"Nomen", level:"B2", ar_explain:"الحاجة أو المطلب الشخصي.", fr:"le besoin", en:"the need", es:"la necesidad", ar:"الحاجة", ex:"Ruhe ist ein menschliches Bedürfnis.", exFr:"Le calme est un besoin humain.", exEn:"Rest is a human need.", exEs:"El descanso es una necesidad humana.", exAr:"الراحة حاجة إنسانية." },
+        { w:"das Ereignis (die Ereignisse)", art:"das", pos:"Nomen", level:"B2", ar_explain:"الحدث الهام والتاريخي.", fr:"l'événement", en:"the event", es:"el evento", ar:"الحدث", ex:"Das historische Ereignis veränderte alles.", exFr:"Cet événement historique a tout changé.", exEn:"The historical event changed everything.", exEs:"El evento histórico lo cambió todo.", exAr:"الحدث التاريخي غيّر كل شيء." },
+        { w:"das Gebäude (die Gebäude)", art:"das", pos:"Nomen", level:"B2", ar_explain:"المبنى المعماري الشاهق.", fr:"le bâtiment", en:"the building", es:"el edificio", ar:"المبنى", ex:"Das moderne Gebäude spart Energie.", exFr:"Le bâtiment moderne économise l'énergie.", exEn:"The modern building saves energy.", exEs:"El edificio moderno ahorra energía.", exAr:"المبنى الحديث يوفر الطاقة." },
+        { w:"das Gewissen", art:"das", pos:"Nomen", level:"B2", ar_explain:"الضمير الداخلي والإحساس بالصواب.", fr:"la conscience", en:"the conscience", es:"la conciencia", ar:"الضمير", ex:"Ich habe ein reines Gewissen.", exFr:"J'ai la conscience tranquille.", exEn:"I have a clear conscience.", exEs:"Tengo la conciencia tranquila.", exAr:"ضميري مرتاح تماماً." },
+        { w:"das Handwerk (die Handwerke)", art:"das", pos:"Nomen", level:"B2", ar_explain:"الحرفة أو العمل اليدوي المتقن.", fr:"l'artisanat", en:"the craft", es:"la artesanía", ar:"الحرفة اليدوية", ex:"Traditionelles Handwerk wird geschätzt.", exFr:"L'artisanat traditionnel est apprécié.", exEn:"Traditional craft is valued.", exEs:"Se aprecia la artesanía tradicional.", exAr:"تُقدَّر الحرفة التقليدية كثيراً." },
+        { w:"das Klima (die Klimata)", art:"das", pos:"Nomen", level:"B2", ar_explain:"المناخ والبيئة المناخية العامة.", fr:"le climat", en:"the climate", es:"el clima", ar:"المناخ", ex:"Das Klima ändert sich weltweit.", exFr:"Le climat change dans le monde.", exEn:"The climate is changing globally.", exEs:"El clima está cambiando en todo el mundo.", exAr:"المناخ يتغير عالمياً." },
+        { w:"das Muster (die Muster)", art:"das", pos:"Nomen", level:"B2", ar_explain:"النموذج أو النمط المتكرر.", fr:"le modèle", en:"the pattern", es:"el patrón", ar:"النموذج والنمط", ex:"Wir erkennen ein klares Muster.", exFr:"Nous reconnaissons un modèle clair.", exEn:"We recognize a clear pattern.", exEs:"Reconocemos un patrón claro.", exAr:"نرى نمطاً واضحاً." },
+        { w:"das Netzwerk (die Netzwerke)", art:"das", pos:"Nomen", level:"B2", ar_explain:"شبكة الاتصال أو العلاقات العامة.", fr:"le réseau", en:"the network", es:"la red", ar:"الشبكة", ex:"Ein starkes Netzwerk hilft im Beruf.", exFr:"Un réseau solide aide dans le travail.", exEn:"A strong network helps at work.", exEs:"Una red sólida ayuda en el trabajo.", exAr:"الشبكة القوية تساعد في العمل." },
+        { w:"das Phänomen (die Phänomene)", art:"das", pos:"Nomen", level:"B2", ar_explain:"الظاهرة اللافتة في الطبيعة أو المجتمع.", fr:"le phénomène", en:"the phenomenon", es:"el fenómeno", ar:"الظاهرة", ex:"Dieses Phänomen fasziniert Forscher.", exFr:"Ce phénomène fascine les chercheurs.", exEn:"This phenomenon fascinates researchers.", exEs:"Este fenómeno fascina a los investigadores.", exAr:"هذه الظاهرة تثير اهتمام الباحثين." },
+        { w:"das Publikum", art:"das", pos:"Nomen", level:"B2", ar_explain:"الجمهور الحاضر أو المشاهدين.", fr:"le public", en:"the audience", es:"el público", ar:"الجمهور", ex:"Das Publikum spendete tosenden Beifall.", exFr:"Le public a applaudi chaleureusement.", exEn:"The audience gave thunderous applause.", exEs:"El público aplaudió con entusiasmo.", exAr:"صفق الجمهور بحرارة بالغة." },
+        { w:"das Risiko (die Risiken)", art:"das", pos:"Nomen", level:"B2", ar_explain:"المخاطرة أو المجازفة المحتملة.", fr:"le risque", en:"the risk", es:"el riesgo", ar:"المخاطرة", ex:"Man sollte kein unnötiges Risiko eingehen.", exFr:"Il ne faut pas prendre de risque inutile.", exEn:"One should not take unnecessary risks.", exEs:"No se debe correr un riesgo innecesario.", exAr:"لا ينبغي خوض مخاطرة غير ضرورية." }
+      ]
+    };
+
     const EXPANDED_FALLBACK_POOL = [
-      { w:"der Schrank (die Schränke)", art:"der", pos:"Nomen", level:"A1", ar_explain:"خزانة الملابس أو الأواني.", fr:"l'armoire", en:"the wardrobe", es:"el armario", ar:"الخزانة", ex:"Der Schrank steht im Schlafzimmer.", exFr:"L'armoire est dans la chambre.", exEn:"The wardrobe is in the bedroom.", exEs:"El armario está en el dormitorio.", exAr:"الخزانة في غرفة النوم." },
-      { w:"der Garten (die Gärten)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحديقة المنزلية.", fr:"le jardin", en:"the garden", es:"el jardín", ar:"الحديقة", ex:"Die Kinder spielen im Garten.", exFr:"Les enfants jouent dans le jardin.", exEn:"The children play in the garden.", exEs:"Los niños juegan en el jardín.", exAr:"الأطفال يلعبون في الحديقة." },
-      { w:"der Arm (die Arme)", art:"der", pos:"Nomen", level:"A1", ar_explain:"ذراع الإنسان.", fr:"le bras", en:"the arm", es:"el brazo", ar:"الذراع", ex:"Mein rechter Arm tut weh.", exFr:"Mon bras droit me fait mal.", exEn:"My right arm hurts.", exEs:"Me duele el brazo derecho.", exAr:"ذراعي الأيمن يؤلمني." },
-      { w:"der Bär (die Bären)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الدب.", fr:"l'ours", en:"the bear", es:"el oso", ar:"الدب", ex:"Der Bär schläft im Winter.", exFr:"L'ours dort en hiver.", exEn:"The bear sleeps in winter.", exEs:"El oso duerme en invierno.", exAr:"الدب ينام في الشتاء." },
-      { w:"der Wolf (die Wölfe)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الذئب.", fr:"le loup", en:"the wolf", es:"el lobo", ar:"الذئب", ex:"Der Wolf heult in der Nacht.", exFr:"Le loup hurle la nuit.", exEn:"The wolf howls at night.", exEs:"El lobo aúlla por la noche.", exAr:"الذئب يعوي في الليل." },
-      { w:"der Mond (die Monde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القمر في السماء.", fr:"la lune", en:"the moon", es:"la luna", ar:"القمر", ex:"Der Mond scheint heute Nacht hell.", exFr:"La lune brille ce soir.", exEn:"The moon is shining bright tonight.", exEs:"La luna brilla esta noche.", exAr:"القمر يسطع الليلة بوضوح." },
-      { w:"der Wind (die Winde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حركة الرياح.", fr:"le vent", en:"the wind", es:"el viento", ar:"الرياح", ex:"Der Wind weht heute stark.", exFr:"Le vent souffle fort aujourd'hui.", exEn:"The wind is blowing strongly today.", exEs:"El viento sopla fuerte hoy.", exAr:"الرياح تهب بقوة اليوم." },
-      { w:"der Berg (die Berge)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الجبل الشاهق.", fr:"la montagne", en:"the mountain", es:"la montaña", ar:"الجبل", ex:"Wir wandern auf den hohen Berg.", exFr:"Nous marchons sur la haute montagne.", exEn:"We hike up the high mountain.", exEs:"Caminamos hacia la alta montaña.", exAr:"نحن نتسلق الجبل العالي." },
-      { w:"der Schuh (die Schuhe)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحذاء.", fr:"la chaussure", en:"the shoe", es:"el zapato", ar:"الحذاء", ex:"Ich ziehe meine neuen Schuhe an.", exFr:"Je mets mes nouvelles chaussures.", exEn:"I put on my new shoes.", exEs:"Me pongo mis zapatos nuevos.", exAr:"أرتدي حذائي الجديد." },
-      { w:"der Hut (die Hüte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القبعة التي توضع على الرأس.", fr:"le chapeau", en:"the hat", es:"el sombrero", ar:"القبعة", ex:"Er trägt einen schwarzen Hut.", exFr:"Il porte un chapeau noir.", exEn:"He wears a black hat.", exEs:"Lleva un sombrero negro.", exAr:"يرتدي قبعة سوداء." },
-      { w:"der Schlüssel (die Schlüssel)", art:"der", pos:"Nomen", level:"A1", ar_explain:"مفتاح الباب.", fr:"la clé", en:"the key", es:"la llave", ar:"المفتاح", ex:"Ich suche meinen Schlüssel.", exFr:"Je cherche ma clé.", exEn:"I am looking for my key.", exEs:"Estoy buscando mi llave.", exAr:"أبحث عن مفتاحي." },
-      { w:"der Koffer (die Koffer)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حقيبة السفر.", fr:"la valise", en:"the suitcase", es:"la maleta", ar:"حقيبة السفر", ex:"Der Koffer ist sehr schwer.", exFr:"La valise est très lourde.", exEn:"The suitcase is very heavy.", exEs:"La maleta es muy pesada.", exAr:"حقيبة السفر ثقيلة جداً." }
+      ...DER_POOL.A1,
+      ...DIE_POOL.A1,
+      ...DAS_POOL.A1
     ];
 
     const TEACHERS = {
@@ -771,7 +898,7 @@
     let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
     let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
 
-    let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 12);
+    let currentWords = DER_POOL.A1.slice(0, 12);
     let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
 
@@ -896,23 +1023,55 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== AI ENGINE: DYNAMIC AUTO-DISCOVERY (GROQ 2026 + GOOGLE AI STUDIO) ==================== */
+    /* ==================== 1. & 2. & 3. AI ENGINE, KEYS & TOAST ==================== */
     let keyIndex = 0;
     const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
-    const getApiKey = () => getApiKeys()[0] || "";
 
-    function toggleApiKeyMask() {
-      const inp = document.getElementById("api-key-input"), btn = document.getElementById("btn-mask-key");
-      const isPwd = inp.type === "password"; inp.type = isPwd ? "text" : "password"; btn.textContent = isPwd ? "🙈" : "👁️";
+    let toastTimer = null;
+    function triggerModelSuccessToast(modelName) {
+      const toast = document.getElementById("model-success-toast");
+      const txt = document.getElementById("model-toast-text");
+      if (!toast || !txt) return;
+
+      const cleanName = (modelName || "IA Connecté").replace(/^openai\//, "").replace(/^google\//, "");
+      txt.textContent = `متصل بنجاح: ${cleanName}`;
+      toast.classList.add("show");
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove("show");
+      }, 5000);
     }
+
     function updateApiBadge() {
-      const b = document.getElementById("api-badge"), keys = getApiKeys();
+      const b = document.getElementById("api-badge");
       if (!b) return;
-      const cnt = keys.length;
-      b.textContent = cnt > 0 ? "🟢 Connecté" : "⚙️ Config";
-      b.classList.toggle("on", cnt > 0);
+      const keys = getApiKeys();
+      if (!keys.length) {
+        b.textContent = "⚙️ Config";
+        b.classList.remove("on");
+        return;
+      }
+
+      const groqCount = keys.filter(k => k.startsWith("gsk_")).length;
+      const geminiCount = keys.length - groqCount;
+
+      let providerName = "Gemini";
+      let count = geminiCount;
+      if (groqCount >= geminiCount && groqCount > 0) {
+        providerName = "Groq";
+        count = groqCount;
+      }
+
+      if (count > 1) {
+        b.textContent = `🟢 ${providerName}، ${count}`;
+      } else {
+        b.textContent = `🟢 ${providerName}`;
+      }
+      b.classList.add("on");
     }
+
     function toggleApiPanel() {
       const p = document.getElementById("api-panel"); 
       p.style.display = p.style.display === "block" ? "none" : "block";
@@ -920,6 +1079,39 @@
       inp.type = "password"; 
       inp.value = localStorage.getItem("dm_api_keys") || "";
     }
+
+    function toggleApiKeyMask() {
+      const inp = document.getElementById("api-key-input");
+      const btn = document.getElementById("btn-mask-key");
+      const isPwd = inp.type === "password";
+      inp.type = isPwd ? "text" : "password";
+      btn.textContent = isPwd ? "🙈" : "👁️";
+    }
+
+    async function copyApiKeyToClipboard() {
+      const keys = localStorage.getItem("dm_api_keys") || "";
+      if (!keys) { alert("لا يوجد مفتاح لنسخه."); return; }
+      try {
+        await navigator.clipboard.writeText(keys);
+        alert("✅ تم نسخ المفتاح إلى الحافظة.");
+      } catch {
+        alert("يرجى النسخ يدوياً.");
+      }
+    }
+
+    function deleteApiKeyConfirm() {
+      const keys = localStorage.getItem("dm_api_keys") || "";
+      if (!keys) { alert("لا توجد مفاتيح لحذفها."); return; }
+      if (confirm("⚠️ هل أنت متأكد من رغبتك في حذف المفاتيح نهائياً؟")) {
+        localStorage.removeItem("dm_api_keys");
+        document.getElementById("api-key-input").value = "";
+        updateApiBadge();
+        const resBox = document.getElementById("api-test-res");
+        if (resBox) resBox.textContent = "";
+        alert("🗑️ تم حذف المفاتيح بنجاح.");
+      }
+    }
+
     function saveApiKey() {
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
@@ -930,8 +1122,8 @@
     const STRICT_LANG_SYS = `RÈGLE LANGUES OBLIGATOIRES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
     const GROQ_ACTIVE_MODELS_2026 = [
-      "openai/gpt-oss-20b",
       "openai/gpt-oss-120b",
+      "openai/gpt-oss-20b",
       "qwen/qwen3.8-27b"
     ];
 
@@ -984,6 +1176,7 @@
 
           const data = await res.json();
           if (res.ok && data.choices?.[0]?.message?.content) {
+            triggerModelSuccessToast(m);
             return parseSmartJSON(data.choices[0].message.content);
           }
           lastErr = data?.error?.message || `HTTP ${res.status}`;
@@ -1040,6 +1233,7 @@
             }
 
             if (res.ok && data.candidates?.[0]?.content?.parts?.[0]?.text) {
+              triggerModelSuccessToast(m);
               return parseSmartJSON(data.candidates[0].content.parts[0].text);
             }
 
@@ -1159,8 +1353,24 @@
       });
     }
 
-    /* ==================== 1. GÉNÉRER (12 كلمة صارمة دائماً) ==================== */
+    /* ==================== 1. & 4. GÉNÉRER (صرامة أدوات التعريف Der/Die/Das) ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
+
+    function detectTargetArticle(query) {
+      const q = (query || "").trim().toLowerCase();
+      if (/^(der\b|\+?\s*der)/i.test(q) || q === "der") return "der";
+      if (/^(die\b|\+?\s*die)/i.test(q) || q === "die") return "die";
+      if (/^(das\b|\+?\s*das)/i.test(q) || q === "das") return "das";
+      return null;
+    }
+
+    function getTargetPool(targetArt, lvl) {
+      const l = ["A1", "A2", "B2"].includes(lvl) ? lvl : (["B1"].includes(lvl) ? "A2" : "B2");
+      if (targetArt === "der") return DER_POOL[l] || DER_POOL.A1;
+      if (targetArt === "die") return DIE_POOL[l] || DIE_POOL.A1;
+      if (targetArt === "das") return DAS_POOL[l] || DAS_POOL.A1;
+      return EXPANDED_FALLBACK_POOL;
+    }
 
     function setMode(m, el) {
       currentMode = m;
@@ -1201,17 +1411,19 @@
     async function handleGenerate() {
       showError("");
       const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
+      const targetArticle = detectTargetArticle(query);
       const btn = document.getElementById("gen-btn");
       btn.disabled = true; 
       btn.textContent = `⏳ Génération...`;
 
       try {
         if (!getApiKey()) {
-          const shuffled = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+          const pool = getTargetPool(targetArticle, lvl);
+          const shuffled = [...pool].sort(() => Math.random() - 0.5);
           currentWords = shuffled.slice(0, 12);
           currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
           renderAll();
-          showStatus("⚡ تم توليد 12 كلمة من البنك المحلي. أدخل مفتاحك في ⚙️ Config للحصول على ذكاء غير محدود.");
+          showStatus("⚡ تم توليد 12 كلمة مطابقة من البنك المنظم محلياً.");
           setTimeout(() => showStatus(""), 4500);
           return;
         }
@@ -1222,8 +1434,12 @@
           const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand STRICTEMENT de niveau CECRL ${lvl} sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
           currentPhrases = Array.isArray(res) ? res : (res.phrases || []);
         } else {
-          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular" (avec der/die/das), "plural", "art" ("der"|"die"|"das") et "pos":"Nomen".`;
-          if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" de niveau ${lvl}. Remplis "pos":"Verb".`;
+          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular", "plural", "art" et "pos":"Nomen".`;
+          if (targetArticle) {
+            rule = `RÈGLE ABSOLUE ET STRICTE: Génère EXACTEMENT 12 NOMS de niveau CECRL ${lvl} ayant EXCLUSIVEMENT l'article défini allemand "${targetArticle.toUpperCase()}" (${targetArticle}).
+TOUS les mots doivent avoir "art":"${targetArticle}". INTERDICTION TOTALE d'inclure des mots avec un autre article.
+Chaque élément doit comporter son pluriel entre parenthèses ou dans le champ "plural". Exemples: "${targetArticle} Lampe (die Lampen)" ou "${targetArticle} Tisch (die Tische)".`;
+          } else if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" de niveau ${lvl}. Remplis "pos":"Verb".`;
           else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}". Remplis "pos":"Verb".`;
           else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-". Remplis "pos":"Verb".`;
           else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk). Remplis "pos":"Verb".`;
@@ -1241,7 +1457,7 @@
 ${rule}
 Mots à éviter absolument (ne JAMAIS répéter): [${excludeList}].
 Génère STRICTEMENT un tableau JSON de 12 objets complets:
-[{"singular":"...","plural":"...","art":"der/die/das","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+[{"singular":"...","plural":"...","art":"${targetArticle || 'der/die/das'}","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
 
           const res = await callSmartEngine(prompt);
           let rawList = Array.isArray(res) ? res : (res.words || res.vocabulary || res.items || []);
@@ -1249,16 +1465,35 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
           if (Array.isArray(rawList) && rawList.length) {
             for (const item of rawList) {
               if (item && (item.singular || item.w)) {
+                let s = (item.singular || item.w || "").trim();
+                let art = (item.art || "").trim().toLowerCase();
+
+                // التحقق الصارم من الأداة
+                if (targetArticle) {
+                  const m = s.match(/^(der|die|das)\s+/i);
+                  if (m) {
+                    art = m[1].toLowerCase();
+                  } else {
+                    s = `${targetArticle} ${s}`;
+                    art = targetArticle;
+                  }
+                  if (art !== targetArticle) continue; // رفض أي كلمة لا تطابق الأداة
+                }
+
+                item.art = art;
+                item.singular = s;
                 validCollected.push(item);
-                const b = cleanBaseWord(item.singular || item.w).toLowerCase();
+                const b = cleanBaseWord(s).toLowerCase();
                 if (b) sessionGeneratedWords.add(b);
                 if (validCollected.length >= 12) break;
               }
             }
           }
 
+          // استكمال الكلمات إلى 12 من البنك الخاص الصارم في حال نقصت
           if (validCollected.length < 12) {
-            const extraPool = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+            const fallbackPool = getTargetPool(targetArticle, lvl);
+            const extraPool = [...fallbackPool].sort(() => Math.random() - 0.5);
             for (const ep of extraPool) {
               if (!validCollected.some(v => cleanBaseWord(v.singular || v.w).toLowerCase() === cleanBaseWord(ep.w).toLowerCase())) {
                 validCollected.push(ep);
@@ -1270,15 +1505,23 @@ Génère STRICTEMENT un tableau JSON de 12 objets complets:
           sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
 
           currentWords = validCollected.slice(0, 12).map(x => {
-            const s = (x.singular || x.w || "").trim(), p = (x.plural || "").trim();
-            return { ...x, w: (p && !s.includes("(")) ? `${s} (${p.replace(/^\(|\)$/g, "")})` : s };
+            let s = (x.singular || x.w || "").trim();
+            const p = (x.plural || "").trim();
+            if (targetArticle && !s.toLowerCase().startsWith(targetArticle + " ")) {
+              s = `${targetArticle} ${cleanBaseWord(s)}`;
+            }
+            return {
+              ...x,
+              w: (p && !s.includes("(")) ? `${s} (${p.replace(/^\(|\)$/g, "")})` : s
+            };
           });
           currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
         }
         renderAll();
       } catch (e) {
-        showError("⚠️ " + e.message + " — تم توليد 12 كلمة تلقائياً.");
-        const shuffled = [...EXPANDED_FALLBACK_POOL].sort(() => Math.random() - 0.5);
+        showError("⚠️ " + e.message + " — تم توليد 12 كلمة من البنك المنظم.");
+        const fallbackPool = getTargetPool(targetArticle, lvl);
+        const shuffled = [...fallbackPool].sort(() => Math.random() - 0.5);
         currentWords = shuffled.slice(0, 12);
         currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
         renderAll();
@@ -1676,7 +1919,7 @@ JSON STRICT:
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
-    /* ==================== 3. VIDÉO YOUTUBE (FULLY FIXED TRANSCRIPTION & TRANSLATION) ==================== */
+    /* ==================== 5. VIDÉO YOUTUBE & مزامنة دقيقة ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -1726,7 +1969,6 @@ JSON STRICT:
         let subs = [];
         let summaryAi = "", keyPoints = [];
 
-        // 1. محاولة جلب الترجمة من الخادم إن وجد
         try {
           const ytRes = await fetch(`/api/yt-subs?v=${vidId}`);
           if (ytRes.ok) {
@@ -1735,7 +1977,6 @@ JSON STRICT:
           }
         } catch {}
 
-        // 2. إذا لم تتوفر ترجمة الخادم، نقوم بتفريغ واستخراج الحوار بالذكاء الاصطناعي بدقة
         if (!subs.length && getApiKey()) {
           showStatus("⏳ الذكاء الاصطناعي يقوم بتفريغ وتلخيص كامل حوارات الفيديو...");
           try {
@@ -1823,19 +2064,40 @@ JSON STRICT:
         document.getElementById("vid-time-txt").textContent = `${Math.floor(cur / 60)}:${String(Math.floor(cur % 60)).padStart(2, "0")}`;
         document.getElementById("vid-progress-fill").style.width = dur ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
         const subs = currentVideoData.subtitles || [];
-        const idx = subs.findIndex(s => cur >= s.start && cur < (s.start + s.duration));
+        
+        // خوارزمية مزامنة دقيقة تعتمد على إيجاد أنسب توقيت زمني مطابق
+        let idx = -1;
+        for (let i = 0; i < subs.length; i++) {
+          const s = subs[i];
+          const nextStart = subs[i + 1] ? subs[i + 1].start : (s.start + (s.duration || 5));
+          if (cur >= s.start && cur < nextStart) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1 && cur >= (subs[subs.length - 1]?.start || 0)) {
+          idx = subs.length - 1;
+        }
+
         if (idx !== -1 && idx !== vidActiveSubIdx) {
           const isInf = vidRepeatTarget === "INF", lim = isInf ? 999999 : (parseInt(vidRepeatTarget) || 1);
-          if (lim > 1 && vidRepeatDone + 1 < lim && idx > vidActiveSubIdx) { vidRepeatDone++; ytPlayer.seekTo(subs[vidActiveSubIdx].start, true); return; }
-          vidRepeatDone = 0; vidActiveSubIdx = idx; renderVideoSubtitles();
+          if (lim > 1 && vidRepeatDone + 1 < lim && idx > vidActiveSubIdx) { 
+            vidRepeatDone++; 
+            ytPlayer.seekTo(subs[vidActiveSubIdx].start, true); 
+            return; 
+          }
+          vidRepeatDone = 0; 
+          vidActiveSubIdx = idx; 
+          renderVideoSubtitles();
           document.getElementById("vsub-" + idx)?.scrollIntoView({ behavior: "smooth", block: "center" });
         }
+
         if (document.getElementById("chk-karaoke").checked && subs[vidActiveSubIdx]) {
-          const s = subs[vidActiveSubIdx], prog = Math.max(0, Math.min(1, (cur - s.start) / Math.max(1, s.duration)));
+          const s = subs[vidActiveSubIdx], prog = Math.max(0, Math.min(1, (cur - s.start) / Math.max(1, s.duration || 4)));
           const words = document.querySelectorAll(`#vsub-${vidActiveSubIdx} .karaoke-word`);
           words.forEach((w, wi) => w.classList.toggle("spoken", wi === Math.floor(prog * words.length)));
         }
-      }, 150);
+      }, 120);
     }
 
     function renderVideoSubtitles() {
@@ -1864,7 +2126,8 @@ JSON STRICT:
     function revealBlindSentence() { blindStage = (blindStage % 3) + 1; if (currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); }
     function openVideoSummary() { if (!currentVideoData) return; const b = document.getElementById("summary-body"); b.innerHTML = `<div style="line-height:1.7;margin-bottom:14px" dir="auto">${escapeHtml(currentVideoData.summaryAi || "Aucun résumé.")}</div>`; (currentVideoData.keyPoints || []).forEach(kp => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800">${kp.time}</span><span>${escapeHtml(kp.summary)}</span>`; r.onclick = () => { closeModal("summary-backdrop"); if (ytPlayer?.seekTo) { ytPlayer.seekTo(kp.seconds, true); ytPlayer.playVideo(); } }; b.appendChild(r); }); document.getElementById("summary-backdrop").classList.add("open"); }
     function openPronunciationEval() { const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || "Hallo!"; document.getElementById("pron-target-sent").textContent = s; document.getElementById("pron-result-box").textContent = "Appuyez sur le micro"; document.getElementById("pron-backdrop").classList.add("open"); }
-    function startPronunciationTest() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Micro non supporté."); return; } const target = document.getElementById("pron-target-sent").textContent.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); const r = new Rec(); r.lang = "de-DE"; document.getElementById("pron-mic-btn").classList.add("recording"); r.onresult = e => { document.getElementById("pron-mic-btn").classList.remove("recording"); const said = e.results[0][0].transcript; const sw = said.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); const score = Math.round((target.filter(w => sw.includes(w)).length / Math.max(1, target.length)) * 100); document.getElementById("pron-result-box").innerHTML = `Score : <strong>${score}%</strong><br><small>"${escapeHtml(said)}"</small>`; }; r.start(); }
+    function startPronunciationTest() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Micro non supporté."); return; } const target = document.getElementById("pron-target-sent").textContent.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); const r = new Rec(); r.lang = "de-DE"; document.getElementById("pron-mic-btn").classList.add("recording"); r.onresult = e => { document.getElementById("pron-mic-btn").classList.remove("recording"); const said = e.results[0][0].transcript; const sw = said.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); const score = Math.round((target.filter(w => sw.includes(w)).length / Math.max(1, target.length)) * 100); document.getElementById("pron-result-box").innerHTML = `Score
+: <strong>${score}%</strong><br><small>"${escapeHtml(said)}"</small>`; }; r.start(); }
     function openVideoSettings() { document.getElementById("vid-settings-backdrop").classList.add("open"); }
     function openSubModeSheet() { document.getElementById("submode-backdrop").classList.add("open"); }
     function setVidSubDisplay(m) { vidSubDisplay = m; closeModal("submode-backdrop"); renderVideoSubtitles(); }
@@ -2149,5 +2412,3 @@ JSON STRICT:
   </script>
 </body>
 </html>
-
-
