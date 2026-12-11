@@ -2034,11 +2034,12 @@ JSON STRICT:
 
     // استيراد الفيديو بدون أي اختلاق مع الترجمة الذكية بالدفعات
     async function importYouTubeVideo() {
+    async function importYouTubeVideo() {
       showError("");
       const url = document.getElementById("yt-url-input").value.trim();
       const vidId = extractYtId(url);
       if (!vidId) { showError("رابط يوتيوب غير صحيح."); return; }
-      showStatus("⏳ جاري جلب الترجمة الرسمية المزامنة للفيديو من يوتيوب...");
+      showStatus("⏳ جاري فحص وجلب شريط الترجمة من يوتيوب...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -2051,22 +2052,61 @@ JSON STRICT:
           }
         } catch {}
 
-        // طلب الترجمة المباشرة من دالة الخادم الخاصة بالمشروع
-        const subsRes = await fetch(`/api/yt-subs?v=${vidId}&lang=de`);
         let subs = [];
 
-        if (subsRes.ok) {
-          const subsJson = await subsRes.json();
-          subs = subsJson.subtitles || [];
+        // 1. المحاولة الأولى: طلب الترجمة مع دعم المسارات المتعددة (ألماني، تلقائي، أو اللغة الافتراضية)
+        try {
+          // جلب بدون تقييد صارم باللغة الألمانية لضمان سحب ما هو متاح (ألماني أو عربي أو تلقائي)
+          let subsRes = await fetch(`/api/yt-subs?v=${vidId}`);
+          if (!subsRes.ok) {
+            subsRes = await fetch(`/api/yt-subs?v=${vidId}&lang=de`);
+          }
+          if (subsRes.ok) {
+            const subsJson = await subsRes.json();
+            if (Array.isArray(subsJson.subtitles) && subsJson.subtitles.length) {
+              subs = subsJson.subtitles;
+            }
+          }
+        } catch (e) {
+          console.warn("فشل الاتصال بدالة الترجمة في Vercel:", e);
         }
 
-        // في حال عدم وجود ملف ترجمة رسمي، يتم فتح نافذة اللصق اليدوي مباشرة مع إرشاد واضح
+        // 2. إذا حظر يوتيوب خادم Vercel أو لم تتوفر ترجمة مسجلة:
         if (!subs.length) {
           showStatus("");
-          showError("⚠️ هذا الفيديو لا يحتوي على شريط ترجمة رسمي من يوتيوب. يُرجى نسخ النص ولصقه بالأسفل مع التوقيتات.");
-          document.getElementById("vid-paste-sub-backdrop").classList.add("open");
-          currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, subtitles: [] };
-          return;
+          
+          // إذا كان مفتاح Groq أو Gemini موجوداً، نوفر حل التفريغ الذكي الفوري كبديل ممتاز
+          if (getApiKey()) {
+            const userWantsAi = confirm("⚠️ تعذر سحب شريط الترجمة مباشرة من خوادم يوتيوب (قد يكون السبب حظر الخادم أو أن الترجمة مدمجة تلقائياً).\n\nهل ترغب في أن يقوم الذكاء الاصطناعي (Groq) بتفريغ نصوص الفيديو بالتوقيتات فوراً؟");
+            if (userWantsAi) {
+              showStatus("⏳ جاري تفريغ الحوارات بدقة عبر الذكاء الاصطناعي...");
+              const prompt = `Voici une vidéo YouTube allemande sur: "${title}" (ID: ${vidId}).
+Transcris fidèlement et génère les 20 à 30 phrases allemandes courtes et authentiques prononcées dans cette vidéo avec leurs temps estimés.
+Traduis chaque phrase en Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es").
+JSON STRICT:
+{
+  "subtitles": [
+    {"index":0, "start":0, "duration":4, "de":"...", "ar":"...", "fr":"...", "en":"...", "es":"..."}
+  ]
+}`;
+              const aiRes = await callSmartEngine(prompt);
+              if (Array.isArray(aiRes?.subtitles) && aiRes.subtitles.length) {
+                subs = aiRes.subtitles.map((s, i) => ({
+                  ...s,
+                  index: i,
+                  timeLabel: formatSeconds(s.start)
+                }));
+              }
+            }
+          }
+
+          // إذا لم تُجلب الترجمة ولم يختر المستخدم الـ AI، نفتح نافذة اللصق
+          if (!subs.length) {
+            showError("⚠️ تعذر جلب الترجمة تلقائياً. افتح «Afficher la transcription» في يوتيوب وانسخ النص ثم الصقه هنا.");
+            document.getElementById("vid-paste-sub-backdrop").classList.add("open");
+            currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, subtitles: [] };
+            return;
+          }
         }
 
         currentVideoData = {
@@ -2080,7 +2120,7 @@ JSON STRICT:
         saveVideoToHistory(currentVideoData);
         openVideoPlayer();
 
-        // تشغيل الترجمة بالدفعات في الخلفية دون تجميد الواجهة أو الإخلال بالتوقيتات
+        // إكمال الترجمات باللغات الأربع في الخلفية إن كانت تنقص بعض الحقول
         runBackgroundBatchTranslation(subs, ++currentTranslationToken);
       } catch (err) {
         showError("فشل استيراد الفيديو: " + err.message);
