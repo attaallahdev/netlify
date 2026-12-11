@@ -3015,3 +3015,20 @@ JSON STRICT:
         vocab:"Vocabulaire", 
         quiz:"Quiz" 
       };
+
+    document.getElementById("page-title").textContent = titles[tab] || "DeutschMaster";
+      if (tab === "lessons") renderLessonsList();
+      if (tab === "video") renderVideoFeed();
+      if (tab === "reader") renderReaderLibrary();
+      if (tab === "vocab") renderVocab();
+      if (tab === "quiz") nextQuiz();
+    }
+
+    /* INIT */
+    applyTheme();
+    updateApiBadge();
+    renderAll();
+    renderLessonsList();
+  </script>
+</body>
+</html>
