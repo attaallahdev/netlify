@@ -1,6 +1,6 @@
 // api/yt-subs.js — Vercel Serverless Function (Node.js runtime)
 export default async function handler(req, res) {
-  // تفعيل CORS والتخزين المؤقت لـ 24 ساعة
+  // تفعيل CORS والتخزين المؤقت
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
@@ -18,43 +18,78 @@ export default async function handler(req, res) {
   try {
     let captionTracks = [];
 
-    // المسار أ: استخدام واجهة InnerTube الرسمية بعميل ANDROID
+    // 1. المحاولة الأولى: عميل InnerTube الحديث (Desktop Web Client)
     try {
-      const itRes = await fetch("https://www.youtube.com/youtubei/v1/player", {
+      const itRes = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
-          "User-Agent": "com.google.android.youtube/17.36.4 (Linux; U; Android 12; GB) gzip"
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+          "X-YouTube-Client-Name": "1",
+          "X-YouTube-Client-Version": "2.20240614.00.00"
         },
         body: JSON.stringify({
           videoId: videoId,
           context: {
             client: {
-              clientName: "ANDROID",
-              clientVersion: "17.36.4",
+              clientName: "WEB",
+              clientVersion: "2.20240614.00.00",
               hl: langReq,
               gl: "DE"
             }
           }
         })
       });
+
       if (itRes.ok) {
         const itData = await itRes.json();
         captionTracks = itData?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
       }
     } catch (e) {
-      console.warn("InnerTube Android failed:", e.message);
+      console.warn("InnerTube WEB failed:", e.message);
     }
 
-    // المسار ب: استخراج captionTracks من صفحة الفيديو المباشرة باستخدام عداد الأقواس المتوازن
+    // 2. المحاولة الثانية: عميل InnerTube IOS (أقل تشديداً من خوادم يوتيوب)
     if (!captionTracks.length) {
       try {
-        const pageRes = await fetch(`https://www.youtube.com/watch?v=${videoId}`, {
+        const iosRes = await fetch("https://www.youtube.com/youtubei/v1/player", {
+          method: "POST",
           headers: {
-            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
-            "Accept-Language": "de-DE,de;q=0.9,en;q=0.8"
+            "Content-Type": "application/json",
+            "User-Agent": "com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X; en_US)"
+          },
+          body: JSON.stringify({
+            videoId: videoId,
+            context: {
+              client: {
+                clientName: "IOS",
+                clientVersion: "19.29.1",
+                hl: langReq,
+                gl: "DE"
+              }
+            }
+          })
+        });
+        if (iosRes.ok) {
+          const iosData = await iosRes.json();
+          captionTracks = iosData?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
+        }
+      } catch (e) {
+        console.warn("InnerTube IOS failed:", e.message);
+      }
+    }
+
+    // 3. المحاولة الثالثة: الزحف المباشر لصفحة الفيديو مع تجاوز جدار حماية الكوكيز (Consent Bypass)
+    if (!captionTracks.length) {
+      try {
+        const pageRes = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=${langReq}`, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
+            "Accept-Language": "de-DE,de;q=0.9,ar;q=0.8,en;q=0.7",
+            "Cookie": "SOCS=CAESEwgDEgk0ODE3Nzk3MjQaAmVuIAEaBgiA_LyaBg; CONSENT=YES+cb.20210328-17-p0.en+FX+478"
           }
         });
+
         if (pageRes.ok) {
           const html = await pageRes.text();
           const marker = '"captionTracks":[';
@@ -84,23 +119,33 @@ export default async function handler(req, res) {
       }
     }
 
+    // إذا لم يتم العثور على أي شريط ترجمة
     if (!captionTracks.length) {
       return res.status(404).json({ error: "no_captions", message: "لا تتوفر ترجمة مسجلة لهذا الفيديو على يوتيوب." });
     }
 
-    // فرز وتفضيل المسارات: 1. Manual de -> 2. ASR de -> 3. يبدأ بـ de -> 4. أول مسار متاح
-    let selectedTrack = captionTracks.find(t => t.languageCode === langReq && t.kind !== "asr")
-      || captionTracks.find(t => t.languageCode === langReq)
+    // فرز وتحديد المسار الأنسب بمرونة عالية:
+    // 1. ألماني يدوي -> 2. ألماني ASR -> 3. يبدأ بـ de -> 4. المسار العربي إذا كان متوفراً -> 5. أول مسار متوفر في الفيديو
+    let selectedTrack = captionTracks.find(t => (t.languageCode === langReq || t.languageCode === "de-DE") && t.kind !== "asr")
+      || captionTracks.find(t => t.languageCode === langReq || t.languageCode === "de-DE")
       || captionTracks.find(t => (t.languageCode || "").startsWith(langReq))
+      || captionTracks.find(t => t.languageCode === "ar" || (t.languageCode || "").startsWith("ar"))
       || captionTracks[0];
 
-    const targetUrl = selectedTrack.baseUrl;
+    let targetUrl = selectedTrack.baseUrl;
     const isAsr = selectedTrack.kind === "asr";
 
-    // جلب بصيغة json3 للحصول على توقيتات الكلمات بدقة (كاريوكي)
     let subs = [];
+
+    // محاولة الجلب بصيغة json3 لدعم أوقات الكلمات (الكاريوكي)
     try {
-      const json3Res = await fetch(targetUrl + "&fmt=json3");
+      const json3Url = targetUrl.includes("fmt=") ? targetUrl : `${targetUrl}&fmt=json3`;
+      const json3Res = await fetch(json3Url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+        }
+      });
+
       if (json3Res.ok) {
         const json3Data = await json3Res.json();
         if (Array.isArray(json3Data.events)) {
@@ -139,27 +184,35 @@ export default async function handler(req, res) {
       console.warn("json3 parse failed, trying XML fallback:", e.message);
     }
 
-    // البديل: قراءة XML التقليدي
+    // البديل المباشر: قراءة ملف XML التقليدي في حال فشل json3
     if (!subs.length) {
-      const xmlRes = await fetch(targetUrl);
-      const xmlText = await xmlRes.text();
-      const regex = /<text\s+start="([\d.]+)"(?:\s+dur="([\d.]+)")?[^>]*>([\s\S]*?)<\/text>/gi;
-      let m;
-      let rIdx = 0;
-      while ((m = regex.exec(xmlText)) !== null) {
-        const startSec = parseFloat(m[1]) || 0;
-        const durSec = parseFloat(m[2]) || 3;
-        const rawTxt = decodeXmlEntities(m[3].replace(/<[^>]+>/g, "").trim());
-        if (rawTxt) {
-          subs.push({
-            index: rIdx++,
-            start: Math.round(startSec * 100) / 100,
-            duration: Math.round(durSec * 100) / 100,
-            de: rawTxt,
-            timeLabel: formatSeconds(startSec),
-            words: null
-          });
+      try {
+        const xmlRes = await fetch(targetUrl, {
+          headers: {
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
+          }
+        });
+        const xmlText = await xmlRes.text();
+        const regex = /<text\s+start="([\d.]+)"(?:\s+dur="([\d.]+)")?[^>]*>([\s\S]*?)<\/text>/gi;
+        let m;
+        let rIdx = 0;
+        while ((m = regex.exec(xmlText)) !== null) {
+          const startSec = parseFloat(m[1]) || 0;
+          const durSec = parseFloat(m[2]) || 3;
+          const rawTxt = decodeXmlEntities(m[3].replace(/<[^>]+>/g, "").trim());
+          if (rawTxt) {
+            subs.push({
+              index: rIdx++,
+              start: Math.round(startSec * 100) / 100,
+              duration: Math.round(durSec * 100) / 100,
+              de: rawTxt,
+              timeLabel: formatSeconds(startSec),
+              words: null
+            });
+          }
         }
+      } catch (e) {
+        console.warn("XML fallback failed:", e.message);
       }
     }
 
