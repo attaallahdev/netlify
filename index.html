@@ -2128,23 +2128,78 @@ JSON STRICT:
       });
     }
 
-    function applyPastedVideoSubs() { 
-      const raw = document.getElementById("vid-paste-sub-txt").value.trim(); 
-      if (!raw || !currentVideoData) return; 
-      closeModal("vid-paste-sub-backdrop"); 
-      currentVideoData.subtitles = raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map((l, i) => ({ 
-        index: i, 
-        start: i * 5, 
-        duration: 5, 
-        timeLabel: `0:${String(i * 5).padStart(2, "0")}`, 
-        de: l, 
-        ar: "", 
-        fr: "", 
-        en: "", 
-        es: "" 
-      })); 
-      renderVideoSubtitles(); 
+    // دالة تحليل ولصق الترجمات اليدوية بصيغ SRT, VTT, أو أسطر يوتيوب مع أوقاتها الحقيقية
+function parseCustomSubtitles(rawText) {
+  const lines = rawText.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const result = [];
+  let runningIdx = 0;
+
+  // فحص صيغة التوقيت الزمني
+  const timeRegex = /(?:(\d{1,2}):)?(\d{1,2}):(\d{2})(?:[.,](\d{1,3}))?/;
+
+  const parseToSeconds = (str) => {
+    const m = str.match(timeRegex);
+    if (!m) return null;
+    const h = m[1] ? parseInt(m[1]) : 0;
+    const min = parseInt(m[2]);
+    const sec = parseInt(m[3]);
+    const ms = m[4] ? parseInt(m[4].padEnd(3, '0').slice(0, 3)) : 0;
+    return h * 3600 + min * 60 + sec + (ms / 1000);
+  };
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    
+    // فحص SRT أو VTT: 00:01:20,000 --> 00:01:24,000
+    if (line.includes("-->")) {
+      const parts = line.split("-->").map(s => s.trim());
+      const start = parseToSeconds(parts[0]);
+      const end = parseToSeconds(parts[1]);
+      let text = "";
+      while (i + 1 < lines.length && !lines[i + 1].includes("-->") && !/^\d+$/.test(lines[i + 1])) {
+        text += (text ? " " : "") + lines[++i];
+      }
+      if (start !== null && text) {
+        result.push({
+          index: runningIdx++,
+          start: Math.round(start * 100) / 100,
+          duration: end ? Math.round((end - start) * 100) / 100 : 3.5,
+          de: text,
+          timeLabel: formatSeconds(start),
+          words: null
+        });
+      }
+    } 
+    // فحص صيغة سطر يوتيوب: إما "0:15 النص" أو "0:15" ويليه النص بالسطر التالي
+    else if (timeRegex.test(line)) {
+      const start = parseToSeconds(line);
+      let text = line.replace(timeRegex, "").trim();
+      if (!text && i + 1 < lines.length && !timeRegex.test(lines[i + 1])) {
+        text = lines[++i];
+      }
+      if (start !== null && text) {
+        result.push({
+          index: runningIdx++,
+          start: Math.round(start * 100) / 100,
+          duration: 3.5,
+          de: text,
+          timeLabel: formatSeconds(start),
+          words: null
+        });
+      }
     }
+  }
+
+  // ضبط مدة كل جملة حتى بداية الجملة التالية
+  for (let j = 0; j < result.length - 1; j++) {
+    const diff = result[j + 1].start - result[j].start;
+    if (diff > 0 && diff < 15) {
+      result[j].duration = Math.round(diff * 100) / 100;
+    }
+  }
+
+  return result;
+}
 
     function openVideoDiscussion() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]; 
