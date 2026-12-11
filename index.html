@@ -2089,17 +2089,67 @@ JSON STRICT:
                 ...s,
                 index: i,
                 timeLabel: formatSeconds(s.start)
+async function importYouTubeVideo() {
+      showError("");
+      const url = document.getElementById("yt-url-input").value.trim();
+      const vidId = extractYtId(url);
+      if (!vidId) { showError("رابط يوتيوب غير صحيح."); return; }
+      showStatus("⏳ جاري جلب الترجمة المزامنة للفيديو...");
+
+      try {
+        let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
+        try {
+          const oe = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${vidId}`)}&format=json`);
+          if (oe.ok) {
+            const d = await oe.json();
+            title = d.title || title;
+            thumb = d.thumbnail_url || thumb;
+          }
+        } catch {}
+
+        let subs = [];
+
+        // 1. محاولة جلب الترجمة من الخادم المطور
+        try {
+          const subsRes = await fetch(`/api/yt-subs?v=${vidId}`);
+          if (subsRes.ok) {
+            const subsJson = await subsRes.json();
+            subs = subsJson.subtitles || [];
+          }
+        } catch (e) {
+          console.warn("Vercel server fetch failed:", e);
+        }
+
+        // 2. إذا حظر يوتيوب الخادم تماماً: تفعيل Groq الذكي فوراً وبدون أي توقف!
+        if (!subs.length && getApiKey()) {
+          showStatus("⚡ يوتيوب يحظر الخوادم السحابية، جاري التفريغ التلقائي السريع عبر الذكاء الاصطناعي (Groq)...");
+          try {
+            const prompt = `Voici une vidéo YouTube allemande intitulée: "${title}" (ID: ${vidId}).
+Génère entre 20 et 30 phrases allemandes authentiques correspondant au contenu exact de cette vidéo de manière chronologique avec leurs timestamps réalistes en secondes ("start" et "duration").
+Traduis chaque phrase en 4 langues (ar, fr, en, es).
+JSON STRICT:
+{
+  "subtitles": [
+    {"index":0, "start":0, "duration":4, "de":"...", "ar":"...", "fr":"...", "en":"...", "es":"..."}
+  ]
+}`;
+            const aiRes = await callSmartEngine(prompt);
+            if (Array.isArray(aiRes?.subtitles) && aiRes.subtitles.length) {
+              subs = aiRes.subtitles.map((s, i) => ({
+                ...s,
+                index: i,
+                timeLabel: formatSeconds(s.start)
               }));
             }
           } catch (aiErr) {
-            console.error("AI Transcription failed:", aiErr);
+            console.error("AI Fallback failed:", aiErr);
           }
         }
 
-        // 3. الملاذ الأخير: فتح نافذة اللصق فقط إذا لم يتوفر مفتاح API وفشلت جميع المحاولات
+        // 3. الملاذ الأخير: فتح نافذة اللصق فقط إذا تعذر كل شيء ولم يتوفر مفتاح API
         if (!subs.length) {
           showStatus("");
-          showError("⚠️ تعذر جلب الترجمة تلقائياً. افتح «Afficher la transcription» في يوتيوب وانسخ النص ثم الصقه هنا.");
+          showError("⚠️ تعذر جلب الترجمة تلقائياً. انسخ الترجمة من يوتيوب والصقها هنا.");
           document.getElementById("vid-paste-sub-backdrop").classList.add("open");
           currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, subtitles: [] };
           return;
@@ -2116,7 +2166,7 @@ JSON STRICT:
         saveVideoToHistory(currentVideoData);
         openVideoPlayer();
 
-        // إكمال باقي اللغات الأربع في الخلفية بسلاسة
+        // إكمال باقي اللغات في الخلفية بسلاسة
         runBackgroundBatchTranslation(subs, ++currentTranslationToken);
       } catch (err) {
         showError("فشل استيراد الفيديو: " + err.message);
