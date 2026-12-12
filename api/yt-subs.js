@@ -10,14 +10,22 @@ export default async function handler(req, res) {
   const RAPID_KEY = process.env.RAPIDAPI_KEY;
 
   try {
-    // 1. محاولة جلب الترجمة الجاهزة من يوتيوب أولاً (الأسرع)
+    // -------------------------------------------------------------
+    // 1. محاولة جلب الترجمة الجاهزة من يوتيوب بسرعة فائقة مع Timeout
+    // -------------------------------------------------------------
     try {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 2500); // مهلة 2.5 ثانية فقط لعدم إبطاء المستخدم
+
       const ytPage = await fetch(`https://www.youtube.com/watch?v=${v}&hl=de`, {
+        signal: controller.signal,
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
           "Cookie": "CONSENT=YES+cb.20210328-17-p0.en+FX+417;"
         }
       });
+      clearTimeout(timeoutId);
+
       const html = await ytPage.text();
       const match = html.match(/"captionTracks":(\[.*?\])/);
       if (match) {
@@ -59,10 +67,12 @@ export default async function handler(req, res) {
       }
     } catch {}
 
-    // 2. سحب الصوت عبر RapidAPI (youtube-mp36) + تفريغه عبر Groq Whisper (مبدأ Miraa)
+    // -------------------------------------------------------------
+    // 2. سحب الصوت السريع عبر RapidAPI + تفريغ فوري عبر Groq Whisper
+    // -------------------------------------------------------------
     if (!gsk || !gsk.startsWith("gsk_")) {
       return res.status(400).json({
-        error: "يجب إدخال مفتاح Groq (gsk_...) في ⚙️ Config لتفعيل التفريغ الصوتي مثل Miraa."
+        error: "يجب إدخال مفتاح Groq (gsk_...) في ⚙️ Config لتفعيل التفريغ الذكي."
       });
     }
 
@@ -72,8 +82,9 @@ export default async function handler(req, res) {
       });
     }
 
+    // تسريع استجابة RapidAPI بحلقات فحص قصيرة (800ms بدلاً من 2000ms)
     let mp3Link = null;
-    for (let attempt = 0; attempt < 6; attempt++) {
+    for (let attempt = 0; attempt < 8; attempt++) {
       const rapidRes = await fetch(`https://youtube-mp36.p.rapidapi.com/dl?id=${v}`, {
         method: "GET",
         headers: {
@@ -87,9 +98,9 @@ export default async function handler(req, res) {
         mp3Link = rapidData.link;
         break;
       } else if (rapidData.status === "processing") {
-        await new Promise(r => setTimeout(r, 2000));
+        await new Promise(r => setTimeout(r, 800)); // فحص فوري وسريع
       } else {
-        throw new Error(rapidData.msg || "فشل استخراج ملف الصوت من RapidAPI.");
+        throw new Error(rapidData.msg || "فشل استخراج مسار الصوت.");
       }
     }
 
@@ -97,6 +108,7 @@ export default async function handler(req, res) {
       throw new Error("استغرق تحويل الصوت وقتاً طويلاً، يرجى المحاولة مرة أخرى.");
     }
 
+    // تحميل ملف الصوت مع الترويسات المعتمدة
     const audioRes = await fetch(mp3Link, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -106,7 +118,8 @@ export default async function handler(req, res) {
     if (!audioRes.ok) throw new Error("تعذر تحميل ملف الـ MP3 المستخرج.");
     const arrayBuffer = await audioRes.arrayBuffer();
 
-    const maxBytes = 24 * 1024 * 1024;
+    // أخذ حجم آمن وسريع (حد أقصى 20MB) لسرعة النقل إلى سيرفرات Groq
+    const maxBytes = 20 * 1024 * 1024;
     const safeBuffer = arrayBuffer.byteLength > maxBytes ? arrayBuffer.slice(0, maxBytes) : arrayBuffer;
 
     const formData = new FormData();
@@ -115,6 +128,7 @@ export default async function handler(req, res) {
     formData.append("model", "whisper-large-v3-turbo");
     formData.append("response_format", "verbose_json");
     formData.append("language", "de");
+    formData.append("temperature", "0.0"); // دقة وسرعة أعلى بدون تردد
 
     const groqRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
       method: "POST",
@@ -124,7 +138,7 @@ export default async function handler(req, res) {
 
     const groqData = await groqRes.json();
     if (!groqRes.ok) {
-      throw new Error(groqData?.error?.message || "خطأ من Groq Whisper أثناء التفريغ.");
+      throw new Error(groqData?.error?.message || "خطأ أثناء التفريغ السريع.");
     }
 
     const subtitles = (groqData.segments || []).map((seg, idx) => ({
@@ -139,7 +153,7 @@ export default async function handler(req, res) {
       es: ""
     })).filter(s => s.de);
 
-    return res.status(200).json({ source: "miraa_whisper_engine", subtitles });
+    return res.status(200).json({ source: "ai_whisper_engine", subtitles });
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
