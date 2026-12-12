@@ -1990,7 +1990,7 @@ JSON STRICT:
       const vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
       
-      showStatus("⏳ [Miraa] جاري استخراج الكلام الحقيقي المنطوق في الفيديو وتوقيته...");
+      showStatus("⏳ [Miraa Engine] جاري استخراج الكلام الحقيقي المنطوق في الفيديو وتوقيته...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -2003,16 +2003,22 @@ JSON STRICT:
           } 
         } catch {}
 
-        // جلب الكلام الحقيقي
-        let subs = await fetchRawYouTubeTranscript(vidId);
+        // جلب الترجمة الحقيقية من الـ API الداخلي
+        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}`);
+        if (!subApiRes.ok) {
+          throw new Error("⚠️ لم نتمكن من العثور على كلام منطوق مدمج في هذا الفيديو. يمكنك لصقه يدوياً من زر 🎛️.");
+        }
+        
+        const subData = await subApiRes.json();
+        const subs = subData.subtitles || [];
 
-        if (!subs || !subs.length) {
-          throw new Error("⚠️ تعذر جلب الكلام المنطوق تلقائياً من هذا الفيديو. يمكنك نسخه ولصقه يدوياً عبر زر 🎛️.");
+        if (!subs.length) {
+          throw new Error("⚠️ لم نتمكن من استخراج جمل من هذا الفيديو.");
         }
 
-        showStatus(`⏳ [Miraa] تم استخراج ${subs.length} جملة حقيقية من الفيديو! جاري ترجمتها فورياً إلى 4 لغات...`);
+        showStatus(`⏳ [Miraa Engine] تم استخراج ${subs.length} جملة حقيقية! جاري ترجمتها فورياً إلى 4 لغات...`);
 
-        // ترجمة كل جملة حقيقية إلى اللغات الأربع
+        // ترجمة الجمل الحقيقية فورياً إلى 4 لغات
         for (let i = 0; i < subs.length; i += 10) {
           const batch = subs.slice(i, i + 10);
           await Promise.all(batch.map(async s => {
