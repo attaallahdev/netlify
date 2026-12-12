@@ -1922,68 +1922,7 @@ JSON STRICT:
     }
 
     // دالة تحليل ملف VTT واستخراج الجمل والتوقيت الحقيقي المنطوق
-    function parseVttSubtitles(vtt) {
-      const lines = vtt.split(/\r?\n/);
-      const subs = [];
-      let currentItem = null;
-
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i].trim();
-        const timeMatch = line.match(/((\d{2}:)?\d{2}:\d{2}\.\d{3})\s*-->\s*((\d{2}:)?\d{2}:\d{2}\.\d{3})/);
-        if (timeMatch) {
-          const parseSec = (t) => {
-            const parts = t.split(':');
-            if (parts.length === 3) return parseFloat(parts[0])*3600 + parseFloat(parts[1])*60 + parseFloat(parts[2]);
-            return parseFloat(parts[0])*60 + parseFloat(parts[1]);
-          };
-          const start = parseSec(timeMatch[1]);
-          const end = parseSec(timeMatch[3]);
-          currentItem = {
-            index: subs.length,
-            start: Math.round(start),
-            duration: Math.max(2, Math.round(end - start)),
-            timeLabel: `${Math.floor(start / 60)}:${String(Math.floor(start % 60)).padStart(2, "0")}`,
-            de: "",
-            ar: "", fr: "", en: "", es: ""
-          };
-        } else if (currentItem && line && !line.startsWith("WEBVTT") && !line.match(/^\d+$/)) {
-          const cleanText = line.replace(/<[^>]*>/g, '').trim();
-          if (cleanText) {
-            currentItem.de = currentItem.de ? (currentItem.de + " " + cleanText) : cleanText;
-            if (!subs.includes(currentItem)) subs.push(currentItem);
-          }
-        }
-      }
-      return subs;
-    }
-
-    /* جلب نص الكلام الفعلي من يوتيوب بدون أي تخمين أو تأليف */
-    async function fetchRawYouTubeTranscript(vidId) {
-      const instances = [
-        `https://api.invidious.io/api/v1/captions/${vidId}`,
-        `https://yewtu.be/api/v1/captions/${vidId}`,
-        `https://invidious.asir.dev/api/v1/captions/${vidId}`
-      ];
-
-      for (const inst of instances) {
-        try {
-          const r = await fetch(inst);
-          if (r.ok) {
-            const data = await r.json();
-            if (data?.captions?.length) {
-              const track = data.captions.find(c => c.languageCode === 'de') || data.captions[0];
-              const subRes = await fetch(track.url);
-              if (subRes.ok) {
-                const text = await subRes.text();
-                return parseVttSubtitles(text);
-              }
-            }
-          }
-        } catch(e) {}
-      }
-      return [];
-    }
-
+    
     async function importYouTubeVideo() {
       showError(""); 
       const url = document.getElementById("yt-url-input").value.trim();
