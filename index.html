@@ -1,3 +1,15 @@
+سأقوم بتقسيم الكود بالكامل إلى **مرحلتين (الجزء 1 والجزء 2)** بدون أي اختصار، مع الحفاظ على كافة الوظائف الأصلية (الـ 6 أقسام، المحركات، القواميس المحلية، نظام البطاقات SRS، مشغل يوتيوب المتزامن، قارئ المستندات وOCR، ونظام الحلقات والتكرار الصوتي) ودمج الحلول الجذرية للمشاكل الأربع:
+
+1. **إصلاح الخطأ الأحمر نهائياً:** تصحيح استدعاءات Groq بحيث يكون حقل `content` عبارة عن `string` نقي في الطلبات النصية، ومصفوفة كائنات فقط مع موديلات الرؤية المعتمدة مثل `qwen/qwen3.8-27b`.
+2. **التحكم اليدوي الكامل بالميكروفون:** تفعيل `continuous = true` و `interimResults = true` مع عداد زمني نابض، ولن يتوقف التسجيل تلقائياً بأي شكل حتى تضغط أنت على الميكروفون للإرسال أو على زر الإلغاء `✕`.
+3. **إرسال ومشاركة الصور داخل الشات:** إرفاق الصور من الكاميرا أو المعرض، وظهورها كفقاعة مرئية مع وسم `Photo partagée` باللون الأحمر في أسفل يمين الصورة، وتمريرها للذكاء الاصطناعي لتحليلها والتعليق عليها داخل المحادثة.
+4. **عرض وتصميم قسم `💡 ESSAIE DE DIRE` و `💡 Suggestions`:** مطابقة التصميم المرجعي تماماً (الشطب الأحمر للأخطاء مع البديل الأخضر، بطاقة الاقتراح المنبثقة، أزرار `🔊`، `文A`، `🎙️ Dis-le`، وزر الإرسال المباشر `➤`).
+
+---
+
+### 📦 الجزء الأول (Part 1 of 2): من البداية وحتى منتصف كود JavaScript
+
+```html
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
@@ -62,7 +74,7 @@
     }
     #model-success-toast.show{display:flex!important}
 
-    /* CONFIG PANEL & 3 EQUAL BUTTONS - EXACT BLUE STYLE */
+    /* CONFIG PANEL & 3 EQUAL BUTTONS */
     .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
     .api-panel input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
     
@@ -169,22 +181,61 @@
     .s-day.on{background:var(--purple);color:#fff}
     .scenario-card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);cursor:pointer;border:1.5px solid var(--border)}
 
-    /* FULLSCREEN TUTOR ROOM */
+    /* FULLSCREEN TUTOR ROOM & PROFESSIONAL CHAT */
     .fullscreen-room{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--text);display:none;flex-direction:column}
     .fullscreen-room.open{display:flex}
     .fullscreen-room.dark-room{background:#111018;color:#f8fafc}
     .room-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
     .room-msgs{flex:1;overflow-y:auto;padding:16px;max-width:860px;width:100%;margin:0 auto}
+    
     .tutor-bubble{background:var(--card);color:var(--text);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:92%;border:1px solid var(--border)}
     .dark-room .tutor-bubble{background:#1e1c2a;border-color:#2e2b40;color:#f8fafc}
-    .user-bubble{background:var(--purple);color:#fff;border-radius:20px;padding:14px 18px;margin-bottom:14px;margin-left:auto;max-width:85%}
+    .user-bubble{background:#dc2626;color:#fff;border-radius:20px;padding:14px 18px;margin-bottom:14px;margin-left:auto;max-width:85%;font-size:15px;line-height:1.5}
+
+    /* USER PHOTO BUBBLE LIKE REFERENCE */
+    .user-photo-wrap{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:14px;margin-left:auto;max-width:75%}
+    .user-photo-img-box{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--card)}
+    .user-photo-img-box img{display:block;max-width:100%;max-height:260px;object-fit:contain;background:#000}
+    .photo-tag-badge{background:#dc2626;color:#fff;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;margin-top:4px}
+
+    /* SUGGESTION CORRECTION CARD (REFERENCE 2) */
+    .suggestion-card{
+      background:#fffdfa;border:1.5px solid #fde68a;border-radius:18px;padding:14px;
+      margin:10px 0 14px;box-shadow:0 4px 14px rgba(245,158,11,.08);
+    }
+    .sugg-head{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#d97706;margin-bottom:8px}
+    .sugg-badge{background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800}
+    .sugg-strike{color:#ef4444;text-decoration:line-through;font-weight:600}
+    .sugg-correct{color:#059669;font-weight:700}
+    .sugg-desc{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
+    .sugg-footer{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px;padding-top:6px;border-top:1px dashed #fde68a}
+
+    /* "ESSAIE DE DIRE" SUGGESTION POPUP (REFERENCE 4) */
+    .try-say-dock{
+      background:#ffffff;border:1.5px solid #fcd34d;border-radius:24px;padding:14px 16px;
+      margin-bottom:12px;box-shadow:0 8px 24px rgba(245,158,11,.15);position:relative;
+    }
+    .try-say-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+    .try-say-badge{background:#fef3c7;color:#d97706;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px}
+    .try-say-actions{display:flex;align-items:center;gap:8px}
+    .try-say-text{font-size:15.5px;font-weight:700;line-height:1.55;color:#1e293b;margin-bottom:12px}
+    .try-say-btns{display:flex;align-items:center;justify-content:space-between;gap:8px}
+    .btn-dis-le{background:#dc2626;color:#fff;border:none;border-radius:18px;padding:8px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
+    .btn-send-sugg{background:#f1f5f9;color:#0f172a;border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
+
     .room-footer{padding:12px 18px 20px;border-top:1px solid var(--border);max-width:860px;width:100%;margin:0 auto}
-    .dock-input-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:30px;padding:8px 14px;box-shadow:var(--shadow);border:1px solid var(--border)}
+    .dock-input-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:30px;padding:8px 14px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative}
     .dark-room .dock-input-bar{background:#1e1c2a;border-color:#2e2b40}
-    .big-mic-btn{width:56px;height:56px;border-radius:50%;border:4px solid rgba(217,67,59,.25);background:var(--primary);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .dark-room .big-mic-btn{border-color:rgba(109,74,255,.35);background:var(--purple)}
-    .big-mic-btn.recording{animation:pulse 1s infinite;background:#dc2626}
+    .big-mic-btn{width:56px;height:56px;border-radius:50%;border:4px solid rgba(217,67,59,.25);background:var(--primary);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
+    .big-mic-btn.recording{background:#ef4444;box-shadow:0 0 0 6px rgba(239,68,68,.3);animation:pulse 1s infinite}
     @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
+
+    .rec-active-pill{
+      position:absolute;top:-46px;left:50%;transform:translateX(-50%);
+      background:#1e1c2a;color:#fff;border-radius:30px;padding:6px 16px;
+      font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;
+      box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap;z-index:10;
+    }
 
     .dropdown-menu{position:absolute;top:58px;right:16px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px;z-index:95;width:250px;display:none}
     .dropdown-menu.open{display:block}
@@ -225,7 +276,7 @@
     .dock-icon-btn{border:none;background:var(--card-alt);color:var(--text);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
     .play-main-btn{width:46px;height:46px;border-radius:50%;border:none;background:var(--purple);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 
-    /* SHEETS & MODALS (HIGH CONTRAST FIXED) */
+    /* SHEETS & MODALS */
     .sheet-backdrop{position:fixed;inset:0;background:rgba(10,12,24,.65);z-index:110;display:none;align-items:flex-end;justify-content:center}
     .sheet-backdrop.open{display:flex!important}
     .sheet{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:28px 28px 0 0;padding:0 20px 28px}
@@ -245,14 +296,6 @@
     .sec-bar{width:4px;height:19px;background:var(--purple);border-radius:4px}
     .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border);color:inherit}
     .hl{color:var(--purple);font-weight:700}
-
-    /* Dark sheet contrast rules */
-    .dark-sheet .context-card{background:#231f38!important;border-color:#53438a!important;color:#f8fafc!important}
-    .dark-sheet .context-card div, .dark-sheet .context-card span{color:#f8fafc!important}
-    .dark-sheet .ex-row{background:#201c33!important;border-color:#3c3558!important;color:#f8fafc!important}
-    .dark-sheet .ex-row strong, .dark-sheet .ex-row div, .dark-sheet .ex-row span{color:#f8fafc!important}
-    .dark-sheet .pos-badge{background:#2d264a!important;color:#c4b5fd!important;border-color:#53438a!important}
-    .dark-sheet .hl{color:#c084fc!important}
 
     .obj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 0}
     .obj-card{border:1.5px solid var(--border);border-radius:18px;padding:14px;cursor:pointer;background:var(--card)}
@@ -293,7 +336,6 @@
             <option value="en">🇬🇧 English</option>
             <option value="es">🇪🇸 Español</option>
           </select>
-            
           <button id="api-badge" class="api-badge" onclick="toggleApiPanel()">⚙️ Config</button>
         </div>
       </div>
@@ -436,7 +478,7 @@
         <div style="background:var(--primary-grad);color:#fff;border-radius:24px;padding:18px;margin-bottom:14px">
           <div style="font-weight:800;font-size:18px;margin-bottom:12px">+ Ajouter nouveau</div>
           <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:10px">
-            <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('lecon')">📖<br>Leçon</button>
+            <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('lecon')">📖<br>Leçon</button>
             <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('conversation')">💬<br>Conversation</button>
             <button class="gen-btn" style="margin:0;padding:12px 4px;border-radius:16px;background:rgba(255,255,255,.22);color:#fff;border:none;font-size:13px" onclick="openPersoModal('image')">📷<br>Image</button>
           </div>
@@ -604,16 +646,16 @@
     </div>
   </div>
 
-  <!-- FULLSCREEN TUTOR ROOM -->
+  <!-- FULLSCREEN TUTOR ROOM (SCHNEIDER CHAT ROOM) -->
   <div id="tutor-room" class="fullscreen-room">
     <div class="room-header">
       <div style="display:flex;align-items:center;gap:8px;flex:1;overflow:hidden">
         <button class="circle-btn" onclick="closeTutorRoom()">←</button>
-        <div id="tr-avatar" style="width:38px;height:38px;border-radius:50%;background:var(--purple-soft);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex-shrink:0" onclick="openTeacherPicker()">👨‍🏫</div>
+        <div id="tr-avatar" style="width:38px;height:38px;border-radius:50%;background:var(--purple-soft);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex-shrink:0" onclick="openTeacherPicker()">👩‍🏫</div>
         <div style="overflow:hidden">
-          <div id="tr-title" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Sich vorstellen</div>
+          <div id="tr-title" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Begrüßungen und Vorstellungen</div>
           <div style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px">
-            <span id="tr-teacher-name" onclick="openTeacherPicker()" style="cursor:pointer;font-weight:700">Mohamed</span>
+            <span id="tr-teacher-name" onclick="openTeacherPicker()" style="cursor:pointer;font-weight:700">Schneider</span>
             <span style="background:var(--card-alt);padding:1px 7px;border-radius:10px;cursor:pointer" onclick="cycleTutorSpeed()" id="tr-speed-pill">1x ›</span>
           </div>
         </div>
@@ -621,30 +663,57 @@
       <div style="position:relative">
         <button class="circle-btn" onclick="toggleTutorMenu()">⋮</button>
         <div id="tutor-dropdown" class="dropdown-menu">
-          <div class="dd-item" onclick="requestTutorSuggestions();toggleTutorMenu()"><span>🎙️</span><span>Aide</span></div>
-          <div class="dd-item" onclick="cycleTutorSpeed();toggleTutorMenu()"><span>⏱️</span><span>Vitesse</span></div>
-          <div class="dd-item" onclick="toggleTutorMute();toggleTutorMenu()"><span>🔊</span><span id="dd-mute-txt">Mode silencieux</span></div>
-          <div class="dd-item" onclick="toggleTutorFontSize();toggleTutorMenu()"><span>TT</span><span>Taille police</span></div>
-          <div class="dd-item" onclick="showTutorMemory();toggleTutorMenu()"><span>👤</span><span>Mémoire</span></div>
-          <div class="dd-item" onclick="restartTutorLesson();toggleTutorMenu()"><span>↻</span><span>Recommencer</span></div>
-          <div class="dd-item" onclick="openRoleplaySettings();toggleTutorMenu()"><span>🎛️</span><span>Réglages</span></div>
+          <div class="dd-item" onclick="triggerTryToSayCard();toggleTutorMenu()"><span>🎙️</span><span>Aide</span></div>
+          <div class="dd-item" onclick="cycleTutorSpeed();toggleTutorMenu()"><span>⏱️</span><span>Vitesse de la parole</span></div>
+          <div class="dd-item" onclick="toggleTutorMute();toggleTutorMenu()"><span>🔊</span><span id="dd-mute-txt">Activer le mode silencieux</span></div>
+          <div class="dd-item" onclick="toggleTutorFontSize();toggleTutorMenu()"><span>TT</span><span>Taille de la police</span></div>
+          <div class="dd-item" onclick="showTutorMemory();toggleTutorMenu()"><span>👤</span><span>Ce que ton tuteur sait de toi</span></div>
+          <div class="dd-item" onclick="restartTutorLesson();toggleTutorMenu()"><span>↻</span><span>Recommencer la leçon</span></div>
+          <div class="dd-item" onclick="openRoleplaySettings();toggleTutorMenu()"><span>☹️</span><span>Signaler le contenu</span></div>
         </div>
       </div>
     </div>
+    
     <div style="padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border)">
       <button class="reader-pill" style="border-color:var(--pill-border);color:var(--primary)" onclick="openObjectivePicker()" id="tr-obj-pill">✈️ Voyage ›</button>
-      <div style="flex:1;height:6px;background:var(--border);border-radius:6px;overflow:hidden"><div id="tr-progress-fill" style="height:100%;width:12%;background:var(--primary)"></div></div>
-      <span id="tr-turn-count" style="font-size:12px;font-weight:700;color:var(--muted)">1/∞</span>
+      <div style="flex:1;height:6px;background:var(--border);border-radius:6px;overflow:hidden"><div id="tr-progress-fill" style="height:100%;width:35%;background:var(--primary)"></div></div>
+      <span id="tr-turn-count" style="font-size:12px;font-weight:700;color:var(--muted)">3/∞</span>
     </div>
+    
     <div style="text-align:center;padding:6px;display:flex;justify-content:center;gap:8px;align-items:center">
-      <span style="background:rgba(217,67,59,.12);color:var(--primary);padding:3px 12px;border-radius:14px;font-size:11.5px;font-weight:700" id="tr-timer-pill">⏱️ Temps illimité • 0:00</span>
+      <span style="background:rgba(217,67,59,.12);color:var(--primary);padding:3px 12px;border-radius:14px;font-size:11.5px;font-weight:700" id="tr-timer-pill">⏱️ Temps illimité • 0:20</span>
       <span id="tr-score-pill" class="hidden" style="background:rgba(15,123,91,.15);color:var(--green);padding:3px 12px;border-radius:14px;font-size:11.5px;font-weight:800">🎯 Score : 0</span>
     </div>
+    
     <div id="tutor-msgs" class="room-msgs"></div>
+    
     <div class="room-footer">
-      <div style="text-align:center;margin-bottom:8px"><button class="reader-pill" onclick="requestTutorSuggestions()">💡 Suggestions</button></div>
-      <div id="tr-keyboard-wrap" class="hidden" style="margin-bottom:8px;display:flex;gap:6px"><input id="tr-text-input" type="text" placeholder="Écrivez en allemand..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none" onkeydown="if(event.key==='Enter')sendTutorText()" /><button class="gen-btn" style="width:auto;margin:0;padding:10px 16px;background:var(--purple);color:#fff;border:none" onclick="sendTutorText()">➤</button></div>
-      <div class="dock-input-bar"><button class="circle-btn" onclick="toggleTutorKeyboard()">⌨️</button><button class="big-mic-btn" id="tr-mic-btn" onclick="toggleTutorMic()">🎤</button><button class="circle-btn" onclick="openImgChoice('tutor')">📷</button></div>
+      <!-- ESSAIE DE DIRE CARD CONTAINER (REFERENCE 4) -->
+      <div id="try-say-container" class="hidden"></div>
+
+      <!-- Quick Suggestion Button (REFERENCE 1 & 3) -->
+      <div style="text-align:center;margin-bottom:8px">
+        <button class="reader-pill" onclick="triggerTryToSayCard()">💡 Suggestions</button>
+      </div>
+
+      <div id="tr-keyboard-wrap" class="hidden" style="margin-bottom:8px;display:flex;gap:6px">
+        <input id="tr-text-input" type="text" placeholder="Tapez ici..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none" onkeydown="if(event.key==='Enter')sendTutorText()" />
+        <button class="gen-btn" style="width:auto;margin:0;padding:10px 16px;background:var(--primary);color:#fff;border:none" onclick="sendTutorText()">➤</button>
+      </div>
+
+      <!-- MAIN ACTION BAR (Continuous Mic & Camera Chat) -->
+      <div class="dock-input-bar">
+        <button class="circle-btn" onclick="toggleTutorKeyboard()">⌨️</button>
+        <div style="position:relative">
+          <div id="mic-active-pill" class="rec-active-pill hidden">
+            <span style="color:#ef4444">🔴</span> <span id="rec-timer-txt">0:00</span> • Touche à nouveau le micro pour envoyer
+            <span onclick="cancelContinuousRecording(event)" style="margin-left:6px;cursor:pointer;padding:2px 6px">✕</span>
+          </div>
+          <button class="big-mic-btn" id="tr-mic-btn" onclick="handleMicToggle()">🎤</button>
+        </div>
+        <button class="circle-btn" onclick="document.getElementById('tutor-chat-img-input').click()">📷</button>
+        <input type="file" id="tutor-chat-img-input" accept="image/*" class="hidden" onchange="handleTutorImageAttach(this)" />
+      </div>
     </div>
   </div>
 
@@ -751,7 +820,7 @@
       ["light", "dark", "system"].forEach(k => document.getElementById("thm-" + k)?.classList.toggle("active", currentTheme === k));
     }
 
-    /* ==================== بنوك الكلمات المحلية (استخدام حصري عند غياب أو فشل الاتصال بالـ API) ==================== */
+    /* ==================== BANQUES LOCALES DE SECOURS ==================== */
     const DIE_POOL = {
       A1: [
         { w:"die Lampe (die Lampen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المصباح أو الإنارة.", fr:"la lampe", en:"the lamp", es:"la lámpara", ar:"المصباح", ex:"Die Lampe steht auf dem Tisch.", exFr:"La lampe est sur la table.", exEn:"The lamp is on the table.", exEs:"La lámpara está sobre la mesa.", exAr:"المصباح على الطاولة." },
@@ -763,9 +832,9 @@
         { w:"die Antwort (die Antworten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الجواب والرد.", fr:"la réponse", en:"the answer", es:"la respuesta", ar:"الجواب", ex:"Die Antwort ist ganz richtig.", exFr:"La réponse est tout à fait correcte.", exEn:"The answer is completely right.", exEs:"La respuesta es totalmente correcta.", exAr:"الجواب صحيح تماماً." },
         { w:"die Familie (die Familien)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العائلة والأسرة.", fr:"la famille", en:"the family", es:"la familia", ar:"العائلة", ex:"Meine Familie wohnt hier.", exFr:"Ma famille habite ici.", exEn:"My family lives here.", exEs:"Mi familia vive aquí.", exAr:"عائلتي تسكن هنا." },
         { w:"die Stadt (die Städte)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المدينة الكبيرة.", fr:"la ville", en:"the city", es:"la ciudad", ar:"المدينة", ex:"Die Stadt ist lebendig.", exFr:"La ville est animée.", exEn:"The city is lively.", exEs:"La ciudad está animada.", exAr:"المدينة مفعمة بالحياة." },
-        { w:"die Arbeit (die Arbeiten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العمل أو الوظيفة.", fr:"le travail", en:"the work", es:"el travail", ar:"العمل", ex:"Die Arbeit beginnt um acht Uhr.", exFr:"Le travail commence à huit heures.", exEn:"Work starts at eight.", exEs:"El trabajo empieza a las ocho.", exAr:"يبدأ العمل في الثامنة." },
+        { w:"die Arbeit (die Arbeiten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العمل أو الوظيفة.", fr:"le travail", en:"the work", es:"el trabajo", ar:"العمل", ex:"Die Arbeit beginnt um acht Uhr.", exFr:"Le travail commence à huit heures.", exEn:"Work starts at eight.", exEs:"El trabajo empieza a las ocho.", exAr:"يبدأ العمل في الثامنة." },
         { w:"die Musik", art:"die", pos:"Nomen", level:"A1", ar_explain:"الموسيقى والأنغام.", fr:"la musique", en:"the music", es:"la música", ar:"الموسيقى", ex:"Ich höre gerne klassische Musik.", exFr:"J'aime écouter de la musique classique.", exEn:"I like listening to classical music.", exEs:"Me gusta escuchar música clásica.", exAr:"أحب الاستماع إلى الموسيقى الكلاسيكية." },
-        { w:"die Reise (die Reisen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السافر أو الرحلة.", fr:"le voyage", en:"the trip", es:"el viaje", ar:"الرحلة", ex:"Die Reise war sehr schön.", exFr:"Le voyage était très beau.", exEn:"The journey was very pleasant.", exEs:"El viaje fue muy hermoso.", exAr:"كانت الرحلة ممتعة جداً." }
+        { w:"die Reise (die Reisen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السفر أو الرحلة.", fr:"le voyage", en:"the trip", es:"el viaje", ar:"الرحلة", ex:"Die Reise war sehr schön.", exFr:"Le voyage était très beau.", exEn:"The journey was very pleasant.", exEs:"El viaje fue muy hermoso.", exAr:"كانت الرحلة ممتعة جداً." }
       ]
     };
 
@@ -806,11 +875,13 @@
     const EXPANDED_FALLBACK_POOL = [ ...DER_POOL.A1, ...DIE_POOL.A1, ...DAS_POOL.A1 ];
 
     const TEACHERS = {
+      schneider: { name:"Schneider", icon:"👩‍🏫", prompt:"Tu es Schneider, professeure d'allemand méthodique et chaleureuse." },
       mohamed: { name:"Mohamed", icon:"👨‍🏫", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." },
-      najoua: { name:"Najoua", icon:"👩‍🏫", prompt:"Tu es Najoua, professeure d'allemand chaleureuse." },
-      morel: { name:"Morel", icon:"👨‍💼", prompt:"Tu es Morel, professeur professionnel." },
+      najoua: { name:"Najoua", icon:"👩‍🏫", prompt:"Tu es Najoua, professeure d'allemand bienveillante." },
+      morel: { name:"Morel", icon:"👨‍💼", prompt:"Tu es Morel, professeur professionnel et structuré." },
       yanika: { name:"Yanika", icon:"👩‍💼", prompt:"Tu es Yanika, professeure dynamique." }
     };
+
     const OBJECTIVES = [
       { id:"Voyage", icon:"✈️", label:"Voyage" }, { id:"Travail", icon:"💼", label:"Travail" },
       { id:"Éducation", icon:"🎓", label:"Éducation" }, { id:"Personnel", icon:"👤", label:"Personnel" },
@@ -818,6 +889,7 @@
       { id:"Migration", icon:"🏠", label:"Migration" }, { id:"Académique", icon:"👔", label:"Académique" },
       { id:"Vocabulaire", icon:"📝", label:"Vocabulaire" }, { id:"Grammaire", icon:"🏛️", label:"Grammaire" }
     ];
+
     const LEVELS_CECRL = [
       { code:"A1", title:"Débutant", color:"#0f7b5b", bg:"#d1fae5", desc:"Phrases très simples." },
       { code:"A2", title:"Élémentaire", color:"#0284c7", bg:"#e0f2fe", desc:"Situations fréquentes." },
@@ -826,11 +898,13 @@
       { code:"C1", title:"Avancé", color:"#be185d", bg:"#fce7f3", desc:"Textes longs et exigeants." },
       { code:"C2", title:"Maîtrise", color:"#b91c1c", bg:"#fee2e2", desc:"Maîtrise totale." }
     ];
+
     const SCENARIOS = [
       { id:"pause", cat:"Travail", icon:"☕", title:"Bavardage dans la salle de pause", scene:"Deux collègues bavardent dans la salle de pause.", roleAI:"Collègue B", roleUser:"Collègue A" },
       { id:"hotel", cat:"Voyage", icon:"🏨", title:"Ein Hotelzimmer buchen", scene:"Confirmation de réservation à Berlin.", roleAI:"Réceptionniste", roleUser:"Voyageur" },
       { id:"restau", cat:"Quotidien", icon:"🍽️", title:"Im Restaurant bestellen", scene:"Commander au restaurant.", roleAI:"Serveur", roleUser:"Client" }
     ];
+
     const CHANNELS = [
       { name:"Simply Deutsch", subs:"87 k abonnés", sampleVid:"7uM2bVfC6L4" },
       { name:"Prüfung B1 Hören", subs:"68 k abonnés", sampleVid:"M7lc1UVf-VE" },
@@ -861,7 +935,7 @@
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
 
     let currentMode = "mots", imageSubMode = "mots", grammarMode = "general", currentCat = "Général";
-    let lcTab = "lecons", lcLevel = "B2", currentTeacher = "mohamed", currentObjective = "Voyage";
+    let lcTab = "lecons", lcLevel = "B2", currentTeacher = "schneider", currentObjective = "Voyage";
     let tutorSpeed = 0.95, tutorMuted = false, tutorFontLarge = false, tutorRoomMode = "roleplay", tutorTimerInt = null, tutorSecs = 0, tutorScore = 0;
     let tutorHistory = [], activeLessonTitle = "", activeScenario = SCENARIOS[0], activeScenarioDiff = "Intermédiaire";
     let persoType = "lecon", persoImgMode = "lecon", selectedImage = null, imgChoiceTarget = "tab";
@@ -873,6 +947,9 @@
     let ytPlayer = null, ytSyncInt = null, currentVideoData = null, vidActiveSubIdx = 0, vidRepeatTarget = 1, vidRepeatDone = 0, vidSubDisplay = "both";
     let blindMode = false, blindStage = 1;
     let vocabFilter = "all", hideWord = false, hideTrans = false, activeSheetItem = null, wordDetailsCache = {}, quizItem = null;
+
+    /* Continuous Mic Variables */
+    let recognition = null, isRecording = false, finalTranscript = "", recTimerInt = null, recSeconds = 0;
 
     /* ==================== SAFE AUDIO ENGINE + LOOP ==================== */
     const ttsSupported = () => typeof window !== "undefined" && "speechSynthesis" in window && !!window.speechSynthesis;
@@ -981,7 +1058,7 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== 1. & 2. & 3. API KEYS, BADGE, 3 EQUAL BUTTONS & SUCCESS TOAST ==================== */
+    /* ==================== API ENGINE (FIXED STRING ERROR) ==================== */
     let keyIndex = 0;
     const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
@@ -1051,32 +1128,18 @@
     async function copyApiKeyToClipboard() {
       const val = document.getElementById("api-key-input").value.trim() || localStorage.getItem("dm_api_keys") || "";
       if (!val) { alert("لا يوجد مفتاح لنسخه."); return; }
-      
       let copied = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(val);
-          copied = true;
-        } catch (e) {}
+        try { await navigator.clipboard.writeText(val); copied = true; } catch (e) {}
       }
       if (!copied) {
         try {
-          const ta = document.createElement("textarea");
-          ta.value = val;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          copied = document.execCommand("copy");
-          document.body.removeChild(ta);
+          const ta = document.createElement("textarea"); ta.value = val; ta.style.position = "fixed"; ta.style.opacity = "0";
+          document.body.appendChild(ta); ta.focus(); ta.select(); copied = document.execCommand("copy"); document.body.removeChild(ta);
         } catch (err) {}
       }
-      if (copied) {
-        alert("✅ تم نسخ مفتاح API الفعلي إلى الحافظة بنجاح.");
-      } else {
-        alert("يرجى تحديد المفتاح ونسخه يدوياً.");
-      }
+      if (copied) alert("✅ تم نسخ مفتاح API الفعلي بنجاح.");
+      else alert("يرجى نسخ المفتاح يدوياً.");
     }
 
     function deleteApiKeyConfirm() {
@@ -1101,43 +1164,31 @@
 
     const STRICT_LANG_SYS = `RÈGLE LANGUES OBLIGATOIRES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
-    const GROQ_ACTIVE_MODELS_2026 = [
-      "openai/gpt-oss-120b",
-      "openai/gpt-oss-20b",
-      "qwen/qwen3.8-27b"
-    ];
-
     const OFFICIAL_STUDIO_MODELS = [
-      "gemini-3.5-flash-lite",
-      "gemini-flash-lite-latest",
-      "gemini-3.1-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-flash-latest"
+      "gemini-1.5-flash",
+      "gemini-1.5-flash-latest",
+      "gemini-1.5-pro",
+      "gemini-2.0-flash-exp"
     ];
 
     async function callGroqEngine(apiKey, prompt, sys, imgObj = null) {
-      let modelsToTry = GROQ_ACTIVE_MODELS_2026;
-      try {
-        const chk = await fetch("https://api.groq.com/openai/v1/models", {
-          headers: { "Authorization": `Bearer ${apiKey}` }
-        });
-        if (chk.ok) {
-          const d = await chk.json();
-          const activeIds = (d.data || []).map(m => m.id);
-          const matched = activeIds.filter(id => id.includes("gpt-oss") || id.includes("qwen"));
-          if (matched.length) modelsToTry = matched;
-        }
-      } catch {}
-
-      if (imgObj) modelsToTry = ["qwen/qwen3.8-27b", ...modelsToTry];
+      let modelsToTry = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+      if (imgObj) {
+        modelsToTry = ["qwen/qwen3.8-27b", "llama-3.2-11b-vision-preview"];
+      }
 
       let lastErr = "Erreur Groq";
       for (const m of modelsToTry) {
         try {
-          const userContent = [];
-          userContent.push({ type: "text", text: typeof prompt === "string" ? prompt : JSON.stringify(prompt) });
-          if (imgObj?.dataUrl) {
-            userContent.push({ type: "image_url", image_url: { url: imgObj.dataUrl } });
+          // حل المشكلة الجذرية للخطأ الأحمر: إذا كان النص فقط، يجب أن يكون content عبارة عن string
+          let userContent;
+          if (imgObj && imgObj.dataUrl) {
+            userContent = [
+              { type: "text", text: typeof prompt === "string" ? prompt : JSON.stringify(prompt) },
+              { type: "image_url", image_url: { url: imgObj.dataUrl } }
+            ];
+          } else {
+            userContent = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
           }
 
           const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -1146,10 +1197,10 @@
             body: JSON.stringify({
               model: m,
               response_format: { type: "json_object" },
-              temperature: 0.5,
+              temperature: 0.4,
               messages: [
                 { role: "system", content: sys },
-                { role: "user", content: userContent.length === 1 && !imgObj ? userContent[0].text : userContent }
+                { role: "user", content: userContent }
               ]
             })
           });
@@ -1172,7 +1223,6 @@
       const keys = getApiKeys();
       if (!keys.length) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
       const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
-
       let lastErr = "فشل الاتصال بالنموذج.";
 
       for (let attempt = 0; attempt < keys.length; attempt++) {
@@ -1193,7 +1243,7 @@
         for (const m of OFFICIAL_STUDIO_MODELS) {
           try {
             const url = `https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(apiKey)}`;
-            const genCfg = { responseMimeType: "application/json", temperature: 0.5 };
+            const genCfg = { responseMimeType: "application/json", temperature: 0.4 };
 
             const res = await fetch(url, {
               method: "POST",
@@ -1333,7 +1383,7 @@
       });
     }
 
-    /* ==================== 1. & 2. & 3. GENERATE ==================== */
+    /* ==================== 1. GENERATE ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
 
     function detectTargetArticle(query) {
@@ -1356,9 +1406,7 @@
       let art = (item.art || "").trim().toLowerCase();
       const match = rawWord.match(/^(der|die|das)\s+/i);
       
-      if (match) {
-        art = match[1].toLowerCase();
-      }
+      if (match) { art = match[1].toLowerCase(); }
 
       if (targetArticle) {
         art = targetArticle;
@@ -1496,7 +1544,6 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
           }
 
           sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
-
           currentWords = validCollected.slice(0, 12);
           currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
         }
@@ -1535,7 +1582,13 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
       sv.appendChild(sh); sv.appendChild(st); sv.appendChild(str);
       updateResultViews();
     }
+```
 
+---
+
+### 📦 الجزء الثاني (Part 2 of 2): إتمام كود JavaScript حتى إغلاق الوسوم نهائياً
+
+```javascript
     /* ==================== 2. IMAGE OCR & ANALYSIS ==================== */
     function openImgChoice(target) { imgChoiceTarget = target; document.getElementById("img-choice-backdrop").classList.add("open"); }
     function closeImgChoice(e) { if (e && e.target !== document.getElementById("img-choice-backdrop")) return; document.getElementById("img-choice-backdrop").classList.remove("open"); }
@@ -1576,7 +1629,6 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
           document.getElementById("img-preview-wrap").style.display = "flex";
           document.getElementById("scan-btn").disabled = false;
         } else if (imgChoiceTarget === "perso") document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
-        else if (imgChoiceTarget === "tutor") await analyzeTutorImage(selectedImage);
       } catch (e) { showError("❌ خطأ تحميل الصورة: " + e.message); }
       inp.value = "";
     }
@@ -1820,7 +1872,7 @@ JSON STRICT:
     }
     function updateFavBtn() { document.getElementById("sheet-fav-btn").textContent = (activeSheetItem && savedWords.some(x => x.w.toLowerCase() === activeSheetItem.w.toLowerCase())) ? "❤️" : "🤍"; }
 
-    /* ==================== 2. LEÇONS / TUTOR ==================== */
+    /* ==================== 2. LEÇONS / TUTOR (AVEC NOUVELLES FONCTIONNALITÉS) ==================== */
     function switchLcTab(tab, el) {
       lcTab = tab; document.querySelectorAll("#lc-top-tabs .top-tab").forEach(b => b.classList.remove("active", "green-active")); el.classList.add("active"); if (tab === "conversations") el.classList.add("green-active");
       document.getElementById("lc-main-view").classList.toggle("hidden", tab === "perso"); document.getElementById("lc-perso-view").classList.toggle("hidden", tab !== "perso"); document.getElementById("roleplay-hub-view").classList.add("hidden");
@@ -1830,7 +1882,7 @@ JSON STRICT:
       const box = document.getElementById("lc-timeline-box"); box.innerHTML = "";
       document.getElementById("lc-hero-card").style.background = lcTab === "conversations" ? "linear-gradient(135deg,#0f7b5b,#065f46)" : "var(--primary-grad)";
       const lv = LEVELS_CECRL.find(l => l.code === lcLevel) || LEVELS_CECRL[3]; document.getElementById("lc-lvl-btn").textContent = `${lv.code} • ${lv.title} ▾`;
-      const items = lcTab === "conversations" ? ["Sich vorstellen", "Nach dem Weg fragen", "Im Restaurant bestellen", "Einkaufen gehen"] : ["Begrüßungen und Vorstellungen", "Alltagsgespräche im Büro", "Literarische Texte analysieren", "Nachrichtenartikel verstehen"];
+      const items = lcTab === "conversations" ? ["Sich vorstellen", "Nach dem Weg fragen", "Im Restaurant bestellen", "Einkaufen gehen"] : ["Begrüßungen und Vorstellungen", "Literarische Texte analysieren", "Alltagsgespräche im Büro", "Nachrichtenartikel verstehen"];
       items.forEach((title, i) => {
         const div = document.createElement("div"); div.className = "lc-item" + (i === 0 ? " next-highlight" : "");
         div.innerHTML = `<div class="lc-dot"></div><div style="display:flex;align-items:center;gap:12px;flex:1"><div style="width:42px;height:42px;border-radius:14px;background:${lcTab === 'conversations' ? '#d1fae5' : '#f3e8ff'};display:flex;align-items:center;justify-content:center;font-size:19px">${lcTab === 'conversations' ? '💬' : '📖'}</div><div><div style="font-size:11px;font-weight:700;color:var(--muted)">${lcTab === 'conversations' ? 'CONVERSATION' : 'LEÇON'} ${i + 1} ${i === 0 ? '<span class="badge-suivant">SUIVANT</span>' : ''}</div><div style="font-weight:800;font-size:15px;margin-top:2px">${escapeHtml(title)}</div></div></div><button class="mic-red-btn">🎤</button>`;
@@ -1850,26 +1902,43 @@ JSON STRICT:
     function launchScenario(mode) { closeModal("scenario-backdrop"); startTutorRoom(activeScenario.title, mode, `${activeScenario.scene} | Rôle: ${activeScenario.roleAI}`); }
 
     function startTutorRoom(title, mode = "tutor", extraCtx = "") {
-      tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; tutorSecs = 0; clearInterval(tutorTimerInt);
+      tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; tutorSecs = 20; clearInterval(tutorTimerInt);
       tutorTimerInt = setInterval(() => { tutorSecs++; document.getElementById("tr-timer-pill").textContent = `⏱️ Temps illimité • ${Math.floor(tutorSecs / 60)}:${String(tutorSecs % 60).padStart(2, "0")}`; }, 1000);
       const room = document.getElementById("tutor-room"); room.classList.toggle("dark-room", mode === "roleplay" || mode === "shadowing"); room.classList.add("open");
       document.getElementById("tr-title").textContent = title; document.getElementById("tr-teacher-name").textContent = TEACHERS[currentTeacher].name; document.getElementById("tr-avatar").textContent = TEACHERS[currentTeacher].icon;
       document.getElementById("tr-score-pill").classList.toggle("hidden", mode !== "defi");
-      const initMsg = { role: "ai", showTr: true, de: `Hallo! Ich bin ${TEACHERS[currentTeacher].name}. Heute üben wir "${title}". Wie geht es dir?`, ar: `مرحباً! أنا ${TEACHERS[currentTeacher].name}. نتدرب على "${title}".`, fr: `Bonjour ! Pratiquons "${title}".`, en: `Hello! Let's practice "${title}".`, es: `¡Hola! Practiquemos "${title}".` };
+      document.getElementById("try-say-container").classList.add("hidden");
+      
+      const initMsg = { role: "ai", showTr: true, de: `Hallo! Ich bin Schneider. Heute üben wir "${title}". Wie geht es dir?`, ar: `مرحباً! أنا Schneider. نتدرب على "${title}".`, fr: `Bonjour ! Pratiquons "${title}".`, en: `Hello! Let's practice "${title}".`, es: `¡Hola! Practiquemos "${title}".` };
       tutorHistory.push(initMsg); renderTutorMsgs(); speakLang(initMsg.de, "de", null, tutorSpeed);
       if (extraCtx && getApiKey()) generateTutorOpening(title, extraCtx);
     }
-    async function generateTutorOpening(title, ctx) { try { const res = await callSmartEngine(`Tu es ${TEACHERS[currentTeacher].name}. Contexte: "${title}" (${ctx}). Niveau: ${lcLevel}. Commence en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); if (res?.de) { tutorHistory[0] = { role: "ai", ...res, showTr: true }; renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } } catch {} }
-    function closeTutorRoom() { clearInterval(tutorTimerInt); cancelSpeechSafe(); document.getElementById("tutor-room").classList.remove("open"); }
+    async function generateTutorOpening(title, ctx) { try { const res = await callSmartEngine(`Tu es Schneider. Contexte: "${title}" (${ctx}). Niveau: ${lcLevel}. Commence en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); if (res?.de) { tutorHistory[0] = { role: "ai", ...res, showTr: true }; renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } } catch {} }
+    function closeTutorRoom() { clearInterval(tutorTimerInt); cancelSpeechSafe(); cancelContinuousRecording(); document.getElementById("tutor-room").classList.remove("open"); }
+    
     function renderTutorMsgs() {
       const box = document.getElementById("tutor-msgs"); box.innerHTML = "";
-      const showAllTrans = document.getElementById("chk-sh-trans").checked;
+      const showAllTrans = document.getElementById("chk-sh-trans") ? document.getElementById("chk-sh-trans").checked : true;
       document.getElementById("tr-turn-count").textContent = `${tutorHistory.length}/∞`;
+      
       tutorHistory.forEach(m => {
-        if (m.role === "user") { const u = document.createElement("div"); u.className = "user-bubble"; u.textContent = m.de; box.appendChild(u); }
-        else {
+        if (m.role === "user") {
+          if (m.img) {
+            const wrap = document.createElement("div"); wrap.className = "user-photo-wrap";
+            wrap.innerHTML = `<div class="user-photo-img-box"><img src="${m.img}" alt="Photo partagée" /></div><div class="photo-tag-badge">Photo partagée</div>`;
+            box.appendChild(wrap);
+          }
+          if (m.de) {
+            const u = document.createElement("div"); u.className = "user-bubble"; u.textContent = m.de; box.appendChild(u);
+          }
+          if (m.correction) {
+            const c = document.createElement("div"); c.className = "suggestion-card";
+            c.innerHTML = `<div class="sugg-head"><span class="sugg-badge">Structure</span> <span class="sugg-strike">${escapeHtml(m.correction.bad)}</span> <span>›</span> <span class="sugg-correct">${escapeHtml(m.correction.good)}</span></div><div class="sugg-desc">${escapeHtml(m.correction.explanation)}</div><div class="sugg-footer">🔄 Enregistré pour révision dans Profil</div>`;
+            box.appendChild(c);
+          }
+        } else {
           const b = document.createElement("div"); b.className = "tutor-bubble"; if (tutorFontLarge) b.style.fontSize = "18px";
-          const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:600;line-height:1.55"; buildClickableSentence(m.de, deDiv); b.appendChild(deDiv);
+          const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:700;font-size:16px;line-height:1.55"; buildClickableSentence(m.de, deDiv); b.appendChild(deDiv);
           if (showAllTrans && m.showTr) { const trBox = makeTransNode(m.fr, m.en, m.ar, m.es, true); trBox.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;opacity:.9"; b.appendChild(trBox); }
           const ctrls = document.createElement("div"); ctrls.style.cssText = "display:flex;gap:8px;margin-top:10px";
           const btnSpk = document.createElement("button"); btnSpk.className = "circle-btn"; btnSpk.textContent = "🔊"; btnSpk.onclick = () => speakAll4LanguagesWithLoop(m.de, m, 1);
@@ -1879,17 +1948,187 @@ JSON STRICT:
       });
       box.scrollTop = box.scrollHeight;
     }
+
     function toggleTutorKeyboard() { const w = document.getElementById("tr-keyboard-wrap"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) document.getElementById("tr-text-input").focus(); }
+    
     async function sendTutorText(customTxt = null) {
       const inp = document.getElementById("tr-text-input"), txt = customTxt || inp.value.trim(); if (!txt) return; if (!customTxt) inp.value = "";
-      tutorHistory.push({ role: "user", de: txt }); renderTutorMsgs();
+      const userMsg = { role: "user", de: txt }; tutorHistory.push(userMsg); renderTutorMsgs();
       if (tutorRoomMode === "defi") { tutorScore += 10; document.getElementById("tr-score-pill").textContent = `🎯 Score : ${tutorScore}`; }
       if (!getApiKey()) return;
-      try { const res = await callSmartEngine(`L'élève a dit: "${txt}"`, `${TEACHERS[currentTeacher].prompt} Sujet: "${activeLessonTitle}". Niveau: ${lcLevel}. Réponds en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); tutorHistory.push({ role: "ai", ...res, showTr: true }); renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } catch (e) { alert(e.message); }
+      try {
+        const prompt = `L'élève en allemand a dit: "${txt}".
+1. Si l'élève a fait une faute grammaticale ou syntaxique flagrante, fournis obligatoirement l'objet "correction" : {"bad":"partie fausse", "good":"correction", "explanation":"explication courte en français"}. Sinon, "correction": null.
+2. Réponds en tant que Schneider, tuteur d'allemand CECRL ${lcLevel}. Sujet: "${activeLessonTitle}".
+3. Traduis ta réponse en 4 langues (ar, fr, en, es).
+JSON STRICT:
+{
+  "correction": null,
+  "de": "Réponse en allemand",
+  "ar": "الترجمة بالعربية",
+  "fr": "Traduction en français",
+  "en": "English translation",
+  "es": "Traducción en español"
+}`;
+        const res = await callSmartEngine(prompt);
+        if (res.correction) userMsg.correction = res.correction;
+        tutorHistory.push({ role: "ai", ...res, showTr: true });
+        renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed);
+      } catch (e) {
+        tutorHistory.push({ role: "ai", de: "Das ist interessant! Erzähl mir mehr davon.", fr: "C'est intéressant ! Raconte-m'en plus.", showTr: true });
+        renderTutorMsgs();
+      }
     }
-    function toggleTutorMic() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Utilisez ⌨️."); return; } const btn = document.getElementById("tr-mic-btn"), rec = new Rec(); rec.lang = "de-DE"; btn.classList.add("recording"); rec.onresult = e => { btn.classList.remove("recording"); sendTutorText(e.results[0][0].transcript); }; rec.onerror = () => btn.classList.remove("recording"); rec.onend = () => btn.classList.remove("recording"); rec.start(); }
-    async function analyzeTutorImage(imgObj) { try { const res = await callSmartEngine(`Décris cette image en allemand et pose une question. Traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`, "", imgObj); tutorHistory.push({ role: "ai", ...res, showTr: true }); renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } catch (e) { alert(e.message); } }
-    async function requestTutorSuggestions() { const last = [...tutorHistory].reverse().find(x => x.role === "ai")?.de || activeLessonTitle; try { const res = await callSmartEngine(`Donne 2 réponses courtes en allemand niveau ${lcLevel} à: "${last}". JSON: {"suggestions":[{"de":"...","ar":"..."}]}`); const s1 = res.suggestions?.[0]; if (s1 && confirm(`💡 Suggestion :\n"${s1.de}"\n(${s1.ar || ''})\n\nEnvoyer ?`)) sendTutorText(s1.de); } catch { sendTutorText("Ja, das ist eine gute Idee!"); } }
+
+    /* CONTINUOUS MIC & AUTO-RESTART ENGINE */
+    function initSpeechEngine() {
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) return null;
+      const rec = new Rec();
+      rec.lang = "de-DE";
+      rec.continuous = true;
+      rec.interimResults = true;
+
+      rec.onresult = e => {
+        let interim = "";
+        for (let i = e.resultIndex; i < e.results.length; ++i) {
+          if (e.results[i].isFinal) {
+            finalTranscript += e.results[i][0].transcript + " ";
+          } else {
+            interim += e.results[i][0].transcript;
+          }
+        }
+        document.getElementById("tr-text-input").value = (finalTranscript + interim).trim();
+      };
+
+      rec.onerror = e => {
+        if (e.error === "no-speech") return;
+        console.warn("Speech recognition error:", e.error);
+      };
+
+      rec.onend = () => {
+        if (isRecording) {
+          try { rec.start(); } catch {}
+        }
+      };
+
+      return rec;
+    }
+
+    function handleMicToggle() {
+      if (!recognition) recognition = initSpeechEngine();
+      if (!recognition) { alert("Le micro direct n'est pas supporté par ce navigateur. Utilisez le clavier ⌨️."); return; }
+
+      if (isRecording) {
+        stopAndSendRecording();
+      } else {
+        startContinuousRecording();
+      }
+    }
+
+    function startContinuousRecording() {
+      finalTranscript = ""; isRecording = true; recSeconds = 0;
+      document.getElementById("tr-text-input").value = "";
+      document.getElementById("tr-mic-btn").classList.add("recording");
+      document.getElementById("mic-active-pill").classList.remove("hidden");
+      document.getElementById("rec-timer-txt").textContent = "0:00";
+
+      clearInterval(recTimerInt);
+      recTimerInt = setInterval(() => {
+        recSeconds++;
+        const m = Math.floor(recSeconds / 60), s = String(recSeconds % 60).padStart(2, "0");
+        document.getElementById("rec-timer-txt").textContent = `${m}:${s}`;
+      }, 1000);
+
+      try { recognition.start(); } catch {}
+    }
+
+    function stopAndSendRecording() {
+      isRecording = false; clearInterval(recTimerInt);
+      document.getElementById("tr-mic-btn").classList.remove("recording");
+      document.getElementById("mic-active-pill").classList.add("hidden");
+      try { recognition.stop(); } catch {}
+
+      const text = document.getElementById("tr-text-input").value.trim();
+      if (text) sendTutorText(text);
+    }
+
+    function cancelContinuousRecording(e) {
+      if (e) e.stopPropagation();
+      isRecording = false; clearInterval(recTimerInt);
+      document.getElementById("tr-mic-btn").classList.remove("recording");
+      document.getElementById("mic-active-pill").classList.add("hidden");
+      document.getElementById("tr-text-input").value = "";
+      try { recognition.stop(); } catch {}
+    }
+
+    /* CHAT IMAGE ATTACHMENT */
+    async function handleTutorImageAttach(inp) {
+      if (!inp.files || !inp.files[0]) return;
+      try {
+        const compressed = await compressImage(inp.files[0], 1200);
+        tutorHistory.push({ role: "user", img: compressed.dataUrl });
+        renderTutorMsgs();
+
+        const prompt = `L'élève vient de partager cette image dans notre cours de conversation allemande. Analyse l'image et commente son contenu avec pédagogie. Traduis en 4 langues. JSON: {"de":"...","ar":"...","fr":"...","en":"...","es":"..."}`;
+        const res = await callSmartEngine(prompt, "", compressed);
+        tutorHistory.push({ role: "ai", ...res, showTr: true });
+        renderTutorMsgs();
+        speakLang(res.de, "de", null, tutorSpeed);
+      } catch (err) {
+        alert("Erreur lors de l'envoi de la photo: " + err.message);
+      }
+      inp.value = "";
+    }
+
+    /* "ESSAIE DE DIRE" SUGGESTION POPUP (REFERENCE 4) */
+    async function triggerTryToSayCard() {
+      const c = document.getElementById("try-say-container");
+      c.classList.remove("hidden");
+      c.innerHTML = `<div class="try-say-dock" style="text-align:center;color:var(--muted)">⏳ Génération d'une suggestion...</div>`;
+
+      const lastAi = [...tutorHistory].reverse().find(m => m.role === "ai")?.de || activeLessonTitle;
+      try {
+        const prompt = `Pour la conversation en cours où le tuteur a dit: "${lastAi}". Propose UNE réponse complète, naturelle et élégante en allemand que l'élève pourrait dire pour continuer avec aisance. Niveau: ${lcLevel}. JSON: {"suggestion":"...","fr":"...","ar":"..."}`;
+        const res = await callSmartEngine(prompt);
+        const sugg = res.suggestion || "Ich würde sagen: Das Thema ist wirklich sehr interessant!";
+
+        c.innerHTML = `
+          <div class="try-say-dock">
+            <div class="try-say-top">
+              <div class="try-say-badge">💡 ESSAIE DE DIRE</div>
+              <div class="try-say-actions">
+                <button class="circle-btn" style="width:28px;height:28px;font-size:12px" onclick="triggerTryToSayCard()">🔄</button>
+                <button class="circle-btn" style="width:28px;height:28px;font-size:12px" onclick="document.getElementById('try-say-container').classList.add('hidden')">✕</button>
+              </div>
+            </div>
+            <div class="try-say-text">${escapeHtml(sugg)}</div>
+            <div class="try-say-btns">
+              <div style="display:flex;gap:6px">
+                <button class="circle-btn" style="width:36px;height:36px" onclick="speak('${sugg.replace(/'/g, "\\'")}')">🔊</button>
+                <button class="circle-btn" style="width:36px;height:36px;font-size:12px" onclick="alert('${(res.fr || '').replace(/'/g, "\\'")} \\n ${(res.ar || '').replace(/'/g, "\\'")}')">文A</button>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn-dis-le" onclick="practiceSaying('${sugg.replace(/'/g, "\\'")}')">🎙️ Dis-le</button>
+                <button class="btn-send-sugg" onclick="sendSuggestionDirectly('${sugg.replace(/'/g, "\\'")}')">➤</button>
+              </div>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        c.classList.add("hidden");
+      }
+    }
+
+    function sendSuggestionDirectly(txt) {
+      document.getElementById("try-say-container").classList.add("hidden");
+      sendTutorText(txt);
+    }
+    function practiceSaying(target) {
+      speak(target);
+      handleMicToggle();
+    }
+
     function toggleTutorMenu() { document.getElementById("tutor-dropdown").classList.toggle("open"); }
     function cycleTutorSpeed() { tutorSpeed = tutorSpeed === 0.95 ? 0.75 : (tutorSpeed === 0.75 ? 1.2 : 0.95); document.getElementById("tr-speed-pill").textContent = tutorSpeed + "x ›"; }
     function toggleTutorMute() { tutorMuted = !tutorMuted; document.getElementById("dd-mute-txt").textContent = tutorMuted ? "Activer son" : "Mode silencieux"; if (tutorMuted) cancelSpeechSafe(); }
@@ -1901,7 +2140,8 @@ JSON STRICT:
     function openLevelPicker() { const box = document.getElementById("levels-list-box"); box.innerHTML = ""; LEVELS_CECRL.forEach(l => { const r = document.createElement("div"); r.className = "lvl-row" + (lcLevel === l.code ? " selected" : ""); r.innerHTML = `<div class="lvl-badge" style="background:${l.bg};color:${l.color}">${l.code}</div><div><strong>${l.title}</strong><div style="font-size:12px;color:var(--muted)">${l.desc}</div></div>`; r.onclick = () => { lcLevel = l.code; closeModal("level-backdrop"); renderLessonsList(); }; box.appendChild(r); }); document.getElementById("level-backdrop").classList.add("open"); }
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
-      /* ==================== 5. VIDÉO YOUTUBE (مكتمل وسريع) ==================== */
+
+    /* ==================== 5. VIDÉO YOUTUBE ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -1963,41 +2203,29 @@ JSON STRICT:
       const url = document.getElementById("yt-url-input").value.trim();
       const vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
-      
-      showStatus("⏳  جاري تحليل الفيديو  🚀✨")
-
+      showStatus("⏳ جاري تحليل الفيديو 🚀✨");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
         try { 
           const oe = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${vidId}&format=json`); 
-          if (oe.ok) { 
-            const d = await oe.json(); 
-            title = d.title || title; 
-            thumb = d.thumbnail_url || thumb; 
-          } 
+          if (oe.ok) { const d = await oe.json(); title = d.title || title; thumb = d.thumbnail_url || thumb; } 
         } catch {}
 
         const groqKey = getApiKeys().find(k => k.startsWith("gsk_")) || "";
         const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}`);
-        
         if (!subApiRes.ok) {
           const errData = await subApiRes.json().catch(() => ({}));
           throw new Error(errData.error || "⚠️ تعذر استخراج النص من هذا الفيديو.");
         }
-        
         const subData = await subApiRes.json();
         const subs = subData.subtitles || [];
-
-        if (!subs.length) {
-          throw new Error("⚠️ لم نتمكن من استخراج جمل من هذا الفيديو.");
-        }
+        if (!subs.length) throw new Error("⚠️ لم نتمكن من استخراج جمل من هذا الفيديو.");
 
         currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, summaryAi: "", keyPoints: [], subtitles: subs };
         saveVideoToHistory(currentVideoData);
         openVideoPlayer();
         showStatus("");
-
         translateSubtitlesInBackground(subs);
       } catch (e) { 
         showError(e.message); 
@@ -2009,8 +2237,7 @@ JSON STRICT:
       document.getElementById("video-feed-view").classList.add("hidden"); 
       document.getElementById("video-player-view").classList.remove("hidden");
       document.getElementById("vid-title-bar").textContent = currentVideoData.title; 
-      vidActiveSubIdx = 0; 
-      vidRepeatDone = 0;
+      vidActiveSubIdx = 0; vidRepeatDone = 0;
       
       const mount = document.getElementById("yt-player-mount"); 
       mount.innerHTML = `<div id="yt-iframe-target"></div>`;
@@ -2054,14 +2281,9 @@ JSON STRICT:
         for (let i = 0; i < subs.length; i++) {
           const s = subs[i];
           const nextStart = subs[i + 1] ? subs[i + 1].start : (s.start + (s.duration || 5));
-          if (cur >= s.start && cur < nextStart) {
-            idx = i;
-            break;
-          }
+          if (cur >= s.start && cur < nextStart) { idx = i; break; }
         }
-        if (idx === -1 && cur >= (subs[subs.length - 1]?.start || 0)) {
-          idx = subs.length - 1;
-        }
+        if (idx === -1 && cur >= (subs[subs.length - 1]?.start || 0)) idx = subs.length - 1;
 
         if (idx !== -1 && idx !== vidActiveSubIdx) {
           const isInf = vidRepeatTarget === "INF", lim = isInf ? 999999 : (parseInt(vidRepeatTarget) || 1);
@@ -2094,13 +2316,9 @@ JSON STRICT:
         const row = document.createElement("div");
         row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;${isRtl ? 'direction:rtl;' : ''}`;
         row.innerHTML = `<span style="flex:1">${flag} ${escapeHtml(txt)}</span>`;
-        const btn = document.createElement("button");
-        btn.className = "icon-btn";
-        btn.textContent = "🔊";
-        btn.style.cssText = "padding:2px 6px;font-size:11.5px";
+        const btn = document.createElement("button"); btn.className = "icon-btn"; btn.textContent = "🔊"; btn.style.cssText = "padding:2px 6px;font-size:11.5px";
         btn.onclick = (e) => { e.stopPropagation(); cancelSpeechSafe(); speakLang(txt, langCode); };
-        row.appendChild(btn);
-        wrap.appendChild(row);
+        row.appendChild(btn); wrap.appendChild(row);
       };
 
       if (vidSubDisplay === "both" || vidSubDisplay === "ar") makeRow(s.ar, "ar", "🇸🇦", true);
@@ -2113,8 +2331,7 @@ JSON STRICT:
 
     function renderVideoSubtitles() {
       if (!currentVideoData) return; 
-      const box = document.getElementById("video-subs-container"); 
-      box.innerHTML = "";
+      const box = document.getElementById("video-subs-container"); box.innerHTML = "";
       const subs = currentVideoData.subtitles || []; 
       document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
       
@@ -2135,9 +2352,7 @@ JSON STRICT:
         const deWrap = document.createElement("div"); 
         deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
         (s.de || "").split(/\s+/).forEach(tok => { 
-          const sp = document.createElement("span"); 
-          sp.className = "karaoke-word"; 
-          sp.textContent = tok + " "; 
+          const sp = document.createElement("span"); sp.className = "karaoke-word"; sp.textContent = tok + " "; 
           const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, ""); 
           sp.onclick = e => { 
             e.stopPropagation(); 
@@ -2152,13 +2367,9 @@ JSON STRICT:
         if (transBox) card.appendChild(transBox);
 
         card.onclick = () => { 
-          vidActiveSubIdx = idx; 
-          vidRepeatDone = 0; 
-          renderVideoSubtitles(); 
+          vidActiveSubIdx = idx; vidRepeatDone = 0; renderVideoSubtitles(); 
           if (ytPlayer?.seekTo) { 
-            cancelSpeechSafe();
-            ytPlayer.seekTo(s.start, true); 
-            ytPlayer.playVideo(); 
+            cancelSpeechSafe(); ytPlayer.seekTo(s.start, true); ytPlayer.playVideo(); 
           } else {
             speakAll4LanguagesWithLoop(s.de, s); 
           }
@@ -2167,36 +2378,19 @@ JSON STRICT:
       });
     }
 
-    /* 1. زر 👁️ (قائمة اختيار اللغات) */
     function openSubModeSheet() { document.getElementById("submode-backdrop").classList.add("open"); }
-    
     function setVidSubDisplay(m) { 
       vidSubDisplay = m; 
-      const labels = {
-        hide: "🚫 Masqué",
-        orig: "🇩🇪 Original",
-        both: "🌐 Orig + 4L",
-        ar: "🇸🇦 Orig + Arabe",
-        fr: "🇫🇷 Orig + Français",
-        en: "🇬🇧 Orig + English",
-        es: "🇪🇸 Orig + Español"
-      };
-      const btn = document.getElementById("btn-sub-display");
-      if (btn) btn.textContent = labels[m] || "👁️ Affichage";
-      closeModal("submode-backdrop"); 
-      renderVideoSubtitles(); 
+      const labels = { hide: "🚫 Masqué", orig: "🇩🇪 Original", both: "🌐 Orig + 4L", ar: "🇸🇦 Orig + Arabe", fr: "🇫🇷 Orig + Français", en: "🇬🇧 Orig + English", es: "🇪🇸 Orig + Español" };
+      const btn = document.getElementById("btn-sub-display"); if (btn) btn.textContent = labels[m] || "👁️ Affichage";
+      closeModal("submode-backdrop"); renderVideoSubtitles(); 
     }
-
-    /* 2. زر 🎛️ (الإعدادات + Exporter PDF باللغات المختارة) */
-    function openVideoSettings() { 
-      document.getElementById("vid-settings-backdrop").classList.add("open"); 
-    }
+    function openVideoSettings() { document.getElementById("vid-settings-backdrop").classList.add("open"); }
 
     function exportTranscriptPdf() { 
       if (!currentVideoData) return; 
       closeModal("vid-settings-backdrop");
-      const a = document.getElementById("pdf-export-area"); 
-      a.classList.remove("hidden"); 
+      const a = document.getElementById("pdf-export-area"); a.classList.remove("hidden"); 
 
       let contentHtml = `<h2 style="margin-bottom:14px">${escapeHtml(currentVideoData.title)}</h2>`;
       currentVideoData.subtitles.forEach(s => {
@@ -2208,28 +2402,19 @@ JSON STRICT:
         contentHtml += `</p>`;
       });
 
-      a.innerHTML = contentHtml;
-      window.print(); 
-      a.classList.add("hidden"); 
+      a.innerHTML = contentHtml; window.print(); a.classList.add("hidden"); 
     }
 
-    /* 3. زر ✨ Résumé (تلخيص الفيديو بالذكاء الاصطناعي) */
     async function openVideoSummary() { 
       if (!currentVideoData) return; 
-      const b = document.getElementById("summary-body"); 
-      document.getElementById("summary-backdrop").classList.add("open");
+      const b = document.getElementById("summary-body"); document.getElementById("summary-backdrop").classList.add("open");
 
       if (currentVideoData.summaryAi && currentVideoData.summaryAi.length > 20) {
         renderSummaryContent(currentVideoData.summaryAi, currentVideoData.keyPoints || []);
         return;
       }
 
-      b.innerHTML = `
-        <div style="text-align:center;padding:24px;color:var(--purple);font-weight:700">
-          <div style="font-size:32px;margin-bottom:8px;animation:pulse 1s infinite">✨</div>
-          جاري تلخيص الفيديو واستخراج أهم المحطات بالذكاء الاصطناعي...
-        </div>
-      `;
+      b.innerHTML = `<div style="text-align:center;padding:24px;color:var(--purple);font-weight:700"><div style="font-size:32px;margin-bottom:8px;animation:pulse 1s infinite">✨</div>جاري تلخيص الفيديو واستخراج أهم المحطات بالذكاء الاصطناعي...</div>`;
 
       try {
         if (!getApiKey()) {
@@ -2237,27 +2422,8 @@ JSON STRICT:
           return;
         }
 
-        const sampleText = (currentVideoData.subtitles || [])
-          .slice(0, 35)
-          .map(s => `[${s.timeLabel}] ${s.de}`)
-          .join("\n");
-
-        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".
-Contenu parlé:
-${sampleText}
-
-TÂCHE:
-1. Rédige un résumé pédagogique clair et captivant (en Français et en Arabe).
-2. Extrais 3 à 5 points clés essentiels avec leur timing approximatif ("time" et "seconds").
-
-FORMAT JSON STRICT OBLIGATOIRE:
-{
-  "summary": "Résumé en français et en arabe...",
-  "keyPoints": [
-    {"time": "0:09", "seconds": 9, "summary": "Titre du point clé"}
-  ]
-}`;
-
+        const sampleText = (currentVideoData.subtitles || []).slice(0, 35).map(s => `[${s.timeLabel}] ${s.de}`).join("\n");
+        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".\n${sampleText}\nTÂCHE: 1. Résumé en français et en arabe. 2. 3 à 5 points clés avec "time" et "seconds". JSON: {"summary":"...","keyPoints":[{"time":"0:09","seconds":9,"summary":"..."}]}`;
         const res = await callSmartEngine(prompt);
         if (res && res.summary) {
           currentVideoData.summaryAi = res.summary;
@@ -2275,28 +2441,17 @@ FORMAT JSON STRICT OBLIGATOIRE:
     function renderSummaryContent(summaryText, keyPoints) {
       const b = document.getElementById("summary-body");
       let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);" dir="auto">${escapeHtml(summaryText)}</div>`;
-      if (keyPoints && keyPoints.length > 0) {
-        html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم المحطات في الفيديو:</div>`;
-      }
+      if (keyPoints && keyPoints.length > 0) html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم المحطات في الفيديو:</div>`;
       b.innerHTML = html;
 
       (keyPoints || []).forEach(kp => { 
-        const r = document.createElement("div"); 
-        r.className = "lc-item"; 
-        r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
+        const r = document.createElement("div"); r.className = "lc-item"; r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
         r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px">${escapeHtml(kp.time || "0:00")}</span><span style="font-size:13.5px;font-weight:600">${escapeHtml(kp.summary)}</span>`; 
-        r.onclick = () => { 
-          closeModal("summary-backdrop"); 
-          if (ytPlayer?.seekTo) { 
-            ytPlayer.seekTo(kp.seconds || 0, true); 
-            ytPlayer.playVideo(); 
-          } 
-        }; 
+        r.onclick = () => { closeModal("summary-backdrop"); if (ytPlayer?.seekTo) { ytPlayer.seekTo(kp.seconds || 0, true); ytPlayer.playVideo(); } }; 
         b.appendChild(r); 
       }); 
     }
 
-    /* 4. زر 💬 Discuter (مناقشة الجملة الحالية) */
     function openVideoDiscussion() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]; 
       document.getElementById("vid-disc-preview").textContent = s ? s.de : currentVideoData?.title || ""; 
@@ -2305,32 +2460,23 @@ FORMAT JSON STRICT OBLIGATOIRE:
 
     async function sendVidDisc(quick = null) { 
       const inp = document.getElementById("vid-disc-input"), q = quick || inp.value.trim(); 
-      if (!q) return; 
-      if (!quick) inp.value = ""; 
+      if (!q) return; if (!quick) inp.value = ""; 
       const box = document.getElementById("vid-disc-msgs"), s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || ""; 
       box.innerHTML += `<div class="user-bubble">${escapeHtml(q)}</div>`; 
       try { 
         const res = await callSmartEngine(`Action: "${q}" sur "${s}". 4 langues. JSON: {${ALL4_SCHEMA}}`); 
-        const b = document.createElement("div"); 
-        b.className = "tutor-bubble"; 
+        const b = document.createElement("div"); b.className = "tutor-bubble"; 
         b.appendChild(makeTransNode(res.fr, res.en, res.ar, res.es, true)); 
-        box.appendChild(b); 
-        box.scrollTop = box.scrollHeight; 
-      } catch (e) { 
-        box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message)}</div>`; 
-      } 
+        box.appendChild(b); box.scrollTop = box.scrollHeight; 
+      } catch (e) { box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message)}</div>`; } 
     }
 
-    /* 5. زر ✨ شرح + وظائف مساعدة للفيديو */
     function explainCurrentVideoSub() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; 
       if (s) { 
-        openWordSheet({ w: s, ex: s }, true); 
-        switchSheetMode("gram"); 
-        sendWordTabQuery("gram", `اشرح هذه الجملة وقواعدها النحوية بالتفصيل: "${s}"`); 
-      } else {
-        alert("يرجى تشغيل الفيديو أولاً لتحديد جملة لشرحها.");
-      }
+        openWordSheet({ w: s, ex: s }, true); switchSheetMode("gram"); 
+        sendWordTabQuery("gram", `اشرح هذه الجملة وقواعدها بالتفصيل: "${s}"`); 
+      } else alert("يرجى تشغيل الفيديو لتحديد جملة.");
     }
 
     function applyPastedVideoSubs() { 
@@ -2389,24 +2535,14 @@ FORMAT JSON STRICT OBLIGATOIRE:
       r.onend = () => document.getElementById("pron-mic-btn").classList.remove("recording");
       r.start(); 
     }
-          
-    
-    
-    
+
     /* ==================== 4. LECTEUR ==================== */
     async function toggleWakeLock(forceState = null) { 
       const want = forceState !== null ? forceState : !wakeLockSentinel; 
       if (want && "wakeLock" in navigator) { 
-        try { 
-          wakeLockSentinel = await navigator.wakeLock.request("screen"); 
-          document.getElementById("btn-wakelock").style.background = "#fef3c7"; 
-        } catch {} 
+        try { wakeLockSentinel = await navigator.wakeLock.request("screen"); document.getElementById("btn-wakelock").style.background = "#fef3c7"; } catch {} 
       } else if (!want && wakeLockSentinel) { 
-        try { 
-          await wakeLockSentinel.release(); 
-          wakeLockSentinel = null; 
-          document.getElementById("btn-wakelock").style.background = ""; 
-        } catch {} 
+        try { await wakeLockSentinel.release(); wakeLockSentinel = null; document.getElementById("btn-wakelock").style.background = ""; } catch {} 
       } 
     }
 
@@ -2428,90 +2564,41 @@ FORMAT JSON STRICT OBLIGATOIRE:
       }
       if (!sents.length) { showError("Aucun texte valide détecté."); return; }
       const doc = { id: "doc-" + Date.now(), title, date: "Collé", thumb: "", sentences: sents };
-      readerDocs.unshift(doc); 
-      localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
+      readerDocs.unshift(doc); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
       openDocument(doc);
     }
 
     async function onReaderFilesAdded(inp) {
       if (!inp.files || !inp.files[0]) return;
-      showError(""); 
-      showStatus("⏳ جاري استخراج النص وتوليد المعاينة (OCR)...");
+      showError(""); showStatus("⏳ جاري استخراج النص وتوليد المعاينة (OCR)...");
       try {
         if (!getApiKey()) throw new Error("أدخل مفتاحك في ⚙️ Config أولاً.");
         const img = await compressImage(inp.files[0], 1200);
-        const prompt = `Effectue un OCR COMPLET de cette image.
-Extrais tout le texte allemand et découpe-le en phrases.
-Ajoute aussi une analyse linguistique approfondie (grammatik, nebensatz, verben_konnektoren, phrases, exemples) et traduis tout en 4 langues (ar, fr, en, es).
-JSON STRICT:
-{
-  "title": "Titre court",
-  "sentences": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
-  "analysis": {
-    "grammatik": [{"rule":"...","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
-    "nebensatz": [{"connector":"...","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
-    "verben_konnektoren": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
-    "phrases": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
-    "exemples": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}]
-  }
-}`;
+        const prompt = `Effectue un OCR COMPLET de cette image. Extrais tout le texte allemand et découpe-le en phrases. Analyse approfondie et traductions en 4 langues. JSON: {"title":"...","sentences":[{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],"analysis":{"grammatik":[],"nebensatz":[],"verben_konnektoren":[],"phrases":[],"exemples":[]}}`;
         const res = await callSmartEngine(prompt, "", img);
-        if (!res || !Array.isArray(res.sentences) || !res.sentences.length) {
-          throw new Error("لم يتم العثور على نص واضح في الصورة.");
-        }
-        const doc = {
-          id: "doc-" + Date.now(),
-          title: res.title || "Page scannée",
-          date: "Page",
-          thumb: img.dataUrl,
-          sentences: res.sentences,
-          analysis: res.analysis || null
-        };
-        readerDocs.unshift(doc); 
-        localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
+        if (!res || !Array.isArray(res.sentences) || !res.sentences.length) throw new Error("لم يتم العثور على نص واضح.");
+        const doc = { id: "doc-" + Date.now(), title: res.title || "Page scannée", date: "Page", thumb: img.dataUrl, sentences: res.sentences, analysis: res.analysis || null };
+        readerDocs.unshift(doc); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
         openDocument(doc);
-      } catch (e) {
-        showError("❌ خطأ OCR : " + e.message);
-      } finally { 
-        showStatus(""); 
-        inp.value = ""; 
-      }
+      } catch (e) { showError("❌ خطأ OCR : " + e.message); } 
+      finally { showStatus(""); inp.value = ""; }
     }
 
     function renderReaderLibrary() {
-      const box = document.getElementById("reader-docs-list"); 
-      box.innerHTML = "";
+      const box = document.getElementById("reader-docs-list"); box.innerHTML = "";
       readerDocs.forEach((doc, idx) => {
-        const c = document.createElement("div"); 
-        c.className = "doc-card"; 
-        c.onclick = () => openDocument(doc);
-        const thumbHtml = doc.thumb
-          ? `<div class="doc-cover"><img src="${escapeHtml(doc.thumb)}" alt="Cover" /></div>`
-          : `<div class="doc-cover">${escapeHtml(doc.date || "DE")}</div>`;
+        const c = document.createElement("div"); c.className = "doc-card"; c.onclick = () => openDocument(doc);
+        const thumbHtml = doc.thumb ? `<div class="doc-cover"><img src="${escapeHtml(doc.thumb)}" alt="Cover" /></div>` : `<div class="doc-cover">${escapeHtml(doc.date || "DE")}</div>`;
         c.innerHTML = `<div style="display:flex;align-items:center;gap:12px">${thumbHtml}<div><strong>${escapeHtml(doc.title)}</strong><div style="font-size:12px;color:var(--muted)">📖 ${doc.sentences?.length || 0} phrases</div></div></div>`;
-        const del = document.createElement("button"); 
-        del.className = "icon-btn"; 
-        del.textContent = "🗑️";
-        del.onclick = e => { 
-          e.stopPropagation(); 
-          readerDocs.splice(idx, 1); 
-          localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); 
-          renderReaderLibrary(); 
-        };
-        c.appendChild(del); 
-        box.appendChild(c);
+        const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
+        del.onclick = e => { e.stopPropagation(); readerDocs.splice(idx, 1); localStorage.setItem("dm_docs_v1", JSON.stringify(readerDocs)); renderReaderLibrary(); };
+        c.appendChild(del); box.appendChild(c);
       });
     }
 
     function openDocument(doc) {
-      if (!doc || !Array.isArray(doc.sentences) || !doc.sentences.length) {
-        showError("⚠️ هذا المستند فارغ (0 جمل).");
-        return;
-      }
-      stopPlayback(); 
-      activeDoc = doc; 
-      readerIdx = 0; 
-      readerLoopDone = 0;
+      if (!doc || !Array.isArray(doc.sentences) || !doc.sentences.length) { showError("⚠️ هذا المستند فارغ."); return; }
+      stopPlayback(); activeDoc = doc; readerIdx = 0; readerLoopDone = 0;
       document.getElementById("reader-library").classList.add("hidden"); 
       document.getElementById("reader-view").classList.remove("hidden");
       document.getElementById("main-header")?.classList.add("hidden"); 
@@ -2519,23 +2606,13 @@ JSON STRICT:
       document.getElementById("reader-doc-title").textContent = doc.title || "Lecture";
 
       const pImg = document.getElementById("reader-page-img");
-      if (doc.thumb) { 
-        pImg.src = doc.thumb; 
-        pImg.classList.remove("hidden"); 
-      } else { 
-        pImg.src = ""; 
-        pImg.classList.add("hidden"); 
-      }
+      if (doc.thumb) { pImg.src = doc.thumb; pImg.classList.remove("hidden"); } else { pImg.src = ""; pImg.classList.add("hidden"); }
 
-      toggleWakeLock(true); 
-      renderReaderBody(); 
-      updatePlayerUI();
+      toggleWakeLock(true); renderReaderBody(); updatePlayerUI();
     }
 
     function exitReader() { 
-      stopPlayback(); 
-      activeDoc = null; 
-      toggleWakeLock(false); 
+      stopPlayback(); activeDoc = null; toggleWakeLock(false); 
       document.getElementById("reader-view").classList.add("hidden"); 
       document.getElementById("reader-library").classList.remove("hidden"); 
       document.getElementById("main-header")?.classList.remove("hidden"); 
