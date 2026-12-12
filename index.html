@@ -288,11 +288,11 @@
           <button id="theme-toggle-btn" class="theme-btn" onclick="cycleTheme()" title="Thème">☀️</button>
           <select id="trans-lang" class="lang-select" onchange="onTransLangChange()">
             <option value="ALL">🌐 4 Langues</option>
-            <option value="ar">🇸🇦 العربية</option>
+            <option value="ar">🇸🇦 
             <option value="fr">🇫🇷 Français</option>
             <option value="en">🇬🇧 English</option>
             <option value="es">🇪🇸 Español</option>
-          </select>
+          </select>العربية</option>
           <button id="api-badge" class="api-badge" onclick="toggleApiPanel()">⚙️ Config</button>
         </div>
       </div>
@@ -1884,7 +1884,7 @@ JSON STRICT:
     function openLevelPicker() { const box = document.getElementById("levels-list-box"); box.innerHTML = ""; LEVELS_CECRL.forEach(l => { const r = document.createElement("div"); r.className = "lvl-row" + (lcLevel === l.code ? " selected" : ""); r.innerHTML = `<div class="lvl-badge" style="background:${l.bg};color:${l.color}">${l.code}</div><div><strong>${l.title}</strong><div style="font-size:12px;color:var(--muted)">${l.desc}</div></div>`; r.onclick = () => { lcLevel = l.code; closeModal("level-backdrop"); renderLessonsList(); }; box.appendChild(r); }); document.getElementById("level-backdrop").classList.add("open"); }
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
-            /* ==================== 5. VIDÉO YOUTUBE (مزامنة دقيقة واستخراج بمبدأ MIRAA) ==================== */
+            /* ==================== 5. VIDÉO YOUTUBE (مزامنة دقيقة واستخراج الصوت) ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -1929,7 +1929,7 @@ JSON STRICT:
       const vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
       
-      showStatus("⏳ [Miraa Engine] جاري استخراج الكلام الحقيقي المنطوق في الفيديو وتوقيته...");
+      showStatus("العملية جارية المرجو الانتظار  ...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
