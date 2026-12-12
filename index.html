@@ -779,22 +779,25 @@
       throw new Error("Erreur Gemini.");
     }
 
+  
     async function callSmartEngine(prompt, sys = "", imgObj = null) {
       const keys = getApiKeys(), key = keys[0] || "";
+      // إعادة دمج STRICT_LANG_SYS كما كانت تماماً في نسختك المرجعية لضمان وجود كلمة JSON دائماً
+      const fullSys = `${STRICT_LANG_SYS}\n${sys}`.trim();
+
       if (key.startsWith("gsk_")) {
-        return callGroqEngine(key, prompt, sys, imgObj);
+        return callGroqEngine(key, prompt, fullSys, imgObj);
       }
+
       const parts = [];
       if (typeof prompt === "string") parts.push({ text: prompt });
-      if (imgObj?.base64) parts.push({ inlineData: { mimeType: imgObj.mimeType || "image/jpeg", data: imgObj.base64 } });
+      else if (Array.isArray(prompt)) parts.push(...prompt);
+
+      if (imgObj && imgObj.mimeType && imgObj.base64) {
+        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+      }
       return callGeminiCore(parts, sys);
     }
-
-    function parseSmartJSON(txt) {
-      let c = (txt || "").trim().replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
-      return JSON.parse(c);
-    }
-
     /* ==================== DYNAMIC SUGGESTIONS (ESSAIE DE DIRE) ==================== */
     async function requestTutorSuggestions() {
       const box = document.getElementById("essaie-de-dire-container");
@@ -915,24 +918,7 @@ JSON STRICT:
       if (toastTimerId) clearTimeout(toastTimerId);
       toastTimerId = setTimeout(() => toast.classList.remove("show"), 5000);
     }
-    async function testConnection() {
-      saveApiKey();
-      const box = document.getElementById("api-test-res");
-      box.style.color = "var(--purple)"; box.textContent = "⏳ جاري فحص الاتصال التلقائي...";
-      try {
-        await callSmartEngine('Réponds par {"ok":true}');
-        box.style.color = "var(--green)"; box.textContent = `✅ متصل بنجاح! تم تفعيل الذكاء الاصطناعي.`;
-        setTimeout(() => toggleApiPanel(), 1200);
-      } catch (e) { box.style.color = "#ef4444"; box.textContent = "❌ " + e.message; }
-    }
-
-    const escapeHtml = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
-    function highlightWord(sent, w) {
-      const c = cleanBaseWord(w), s = escapeHtml(sent);
-      if (!c || c.length > 40) return s;
-      return s.replace(new RegExp(`(${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), '<span class="hl">$1</span>');
-    }
+    
     function showError(m) { const b = document.getElementById("error-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
     function showStatus(m) { const b = document.getElementById("status-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
     function closeModal(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove("open"); }
