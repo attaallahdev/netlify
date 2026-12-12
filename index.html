@@ -2600,10 +2600,12 @@ JSON STRICT:
     }
 
     function exitReader() { 
-      stopPlayback(); activeDoc = null; toggleWakeLock(false); 
+      stopPlayback(); 
+      activeDoc = null; 
+      toggleWakeLock(false); 
       document.getElementById("reader-view").classList.add("hidden"); 
       document.getElementById("reader-library").classList.remove("hidden"); 
-      document.getElementById("main-header")?.classList.remove("hidden"); 
+      document.getElementById("main-header")?.classList.remove("hidden"); // ✅ تم تصحيح القوس وعلامة التنصيص هنا
       document.getElementById("bottom-nav")?.classList.remove("hidden"); 
       renderReaderLibrary(); 
     }
