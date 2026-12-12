@@ -1,4 +1,3 @@
-
 export const config = {
   maxDuration: 60,
 };
@@ -128,7 +127,8 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: err.message });
   }
 }
-/*export const config = {
+/*
+export const config = {
   maxDuration: 60,
 };
 
