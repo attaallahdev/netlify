@@ -3,7 +3,6 @@ export default async function handler(req, res) {
   if (!v) return res.status(400).json({ error: "Missing video id" });
 
   try {
-    // 1. جلب كود صفحة الفيديو من يوتيوب مباشرة كمتصفح عادي
     const ytPageRes = await fetch(`https://www.youtube.com/watch?v=${v}`, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36",
@@ -12,7 +11,6 @@ export default async function handler(req, res) {
     });
     const html = await ytPageRes.text();
 
-    // 2. استخراج مسار ملف الترجمة الرسمي
     const match = html.match(/"captionTracks":\s*(\[.*?\])/);
     if (!match) {
       return res.status(404).json({ error: "No captions found for this video" });
@@ -21,11 +19,9 @@ export default async function handler(req, res) {
     const tracks = JSON.parse(match[1]);
     const track = tracks.find(t => t.languageCode === "de") || tracks[0];
 
-    // 3. جلب ملف الترجمة الفعلي بصيغة XML
     const xmlRes = await fetch(track.baseUrl);
     const xml = await xmlRes.text();
 
-    // 4. استخراج الجمل وتوقيتها بدقة
     const regex = /<text start="([\d\.]+)" dur="([\d\.]+)".*?>(.*?)<\/text>/g;
     const subtitles = [];
     let m, idx = 0;
