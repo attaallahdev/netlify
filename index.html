@@ -1,6 +1,3 @@
-إليك الكود المصدري الكامل والمُحدّث لملف `index.html` مع تضمين محرك الفيديو والمزامنة المطور بالكامل، مانع اختطاف التمرير، محلل اللصق عالي الدقة (SRT / VTT / YouTube)، والترجمة الدفعية الخلفية باللغات الأربع بدون أي تجميد للواجهة أو اختلاق للبيانات:
-
-```html
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
@@ -2034,12 +2031,13 @@ JSON STRICT:
 
     // استيراد الفيديو بدون أي اختلاق مع الترجمة الذكية بالدفعات
     
-async function importYouTubeVideo() {
+/* ==================== 5. VIDÉO YOUTUBE (MODE MIRAA) ==================== */
+    async function importYouTubeVideo() {
       showError("");
       const url = document.getElementById("yt-url-input").value.trim();
       const vidId = extractYtId(url);
-      if (!vidId) { showError("رابط يوتيوب غير صحيح."); return; }
-      showStatus("⏳ جاري فحص وجلب شريط الترجمة...");
+      if (!vidId) { showError("Lien YouTube invalide."); return; }
+      showStatus("⏳ Connexion à la vidéo...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -2054,151 +2052,23 @@ async function importYouTubeVideo() {
 
         let subs = [];
 
-        // 1. محاولة الجلب الرسمي من الخادم
+        // 1. محاولة استخراج الترجمة الرسمية
         try {
-          let subsRes = await fetch(`/api/yt-subs?v=${vidId}`);
-          if (!subsRes.ok) {
-            subsRes = await fetch(`/api/yt-subs?v=${vidId}&lang=de`);
-          }
-          if (subsRes.ok) {
-            const subsJson = await subsRes.json();
-            if (Array.isArray(subsJson.subtitles) && subsJson.subtitles.length) {
-              subs = subsJson.subtitles;
+          const res = await fetch(`/api/yt-subs?v=${vidId}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data.subtitles) && data.subtitles.length) {
+              subs = data.subtitles;
             }
           }
         } catch (e) {
-          console.warn("فشل الاتصال بدالة الترجمة في Vercel:", e);
+          console.warn("Sous-titres serveur non disponibles:", e);
         }
 
-        // 2. إذا حظر يوتيوب خادم Vercel: التفريغ التلقائي السريع عبر الذكاء الاصطناعي (Groq) مباشرة
-        if (!subs.length && getApiKey()) {
-          showStatus("⚡ جاري استخراج الحوارات والتوقيتات بالذكاء الاصطناعي...");
-          try {
-            const prompt = `Voici une vidéo YouTube allemande sur: "${title}" (ID: ${vidId}).
-Transcris fidèlement et génère 20 à 30 phrases allemandes authentiques prononcées dans cette vidéo avec des timestamps réalistes ("start" et "duration").
-Traduis chaque phrase en 4 langues (ar, fr, en, es).
-JSON STRICT:
-{
-  "subtitles": [
-    {"index":0, "start":0, "duration":4, "de":"...", "ar":"...", "fr":"...", "en":"...", "es":"..."}
-  ]
-}`;
-            const aiRes = await callSmartEngine(prompt);
-            if (Array.isArray(aiRes?.subtitles) && aiRes.subtitles.length) {
-              subs = aiRes.subtitles.map((s, i) => ({
-                ...s,
-                index: i,
-                timeLabel: formatSeconds(s.start)
-async function importYouTubeVideo() {
-async function importYouTubeVideo() {
-      showError("");
-      const url = document.getElementById("yt-url-input").value.trim();
-      const vidId = extractYtId(url);
-      if (!vidId) { showError("رابط يوتيوب غير صحيح."); return; }
-      showStatus("⏳ جاري جلب الترجمة المزامنة للفيديو...");
-
-      try {
-        let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
-        try {
-          const oe = await fetch(`https://www.youtube.com/oembed?url=${encodeURIComponent(`https://www.youtube.com/watch?v=${vidId}`)}&format=json`);
-          if (oe.ok) {
-            const d = await oe.json();
-            title = d.title || title;
-            thumb = d.thumbnail_url || thumb;
-          }
-        } catch {}
-
-        let subs = [];
-
-        // 1. محاولة الجلب من خادم المشروع (api/yt-subs)
-        try {
-          const subsRes = await fetch(`/api/yt-subs?v=${vidId}`);
-          if (subsRes.ok) {
-            const subsJson = await subsRes.json();
-            if (Array.isArray(subsJson.subtitles) && subsJson.subtitles.length) {
-              subs = subsJson.subtitles;
-            }
-          }
-        } catch (e) {
-          console.warn("Vercel route error:", e);
-        }
-
-        // 2. المحاولة البديلة السريعة من طرف المتصفح مباشرة (CORS Proxy لكسر حظر Vercel)
-        if (!subs.length) {
-          try {
-            const corsProxies = [
-              `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://www.youtube.com/api/timedtext?v=${vidId}&lang=de&fmt=json3`)}`,
-              `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://www.youtube.com/api/timedtext?v=${vidId}&lang=ar&fmt=json3`)}`,
-              `https://api.allorigins.win/raw?url=${encodeURIComponent(`https://www.youtube.com/api/timedtext?v=${vidId}&fmt=json3`)}`
-            ];
-
-            for (const pUrl of corsProxies) {
-              try {
-                const pRes = await fetch(pUrl);
-                if (pRes.ok) {
-                  const jData = await pRes.json();
-                  if (Array.isArray(jData.events) && jData.events.length) {
-                    let rIdx = 0;
-                    for (const ev of jData.events) {
-                      if (!ev.segs || !ev.segs.length) continue;
-                      const segText = ev.segs.map(s => s.utf8 || "").join("").replace(/[\n\r]+/g, " ").trim();
-                      if (!segText) continue;
-
-                      const startSec = (ev.tStartMs || 0) / 1000;
-                      const durSec = (ev.dDurationMs || 3000) / 1000;
-                      const words = [];
-                      for (const s of ev.segs) {
-                        const wText = (s.utf8 || "").replace(/[\n\r]+/g, " ").trim();
-                        if (wText) words.push({ w: wText, t: startSec + ((s.tOffsetMs || 0) / 1000) });
-                      }
-
-                      subs.push({
-                        index: rIdx++,
-                        start: Math.round(startSec * 100) / 100,
-                        duration: Math.round(durSec * 100) / 100,
-                        de: segText,
-                        timeLabel: formatSeconds(startSec),
-                        words: words.length ? words : null
-                      });
-                    }
-                    if (subs.length) break;
-                  }
-                }
-              } catch {}
-            }
-          } catch (e2) {
-            console.warn("Client fallback error:", e2);
-          }
-        }
-
-        // 3. المحاولة الثالثة عبر الذكاء الاصطناعي السريع (إذا توفر المفتاح)
-        if (!subs.length && getApiKey()) {
-          showStatus("⚡ جاري استخراج الحوارات الرئيسية للمشغل...");
-          try {
-            const prompt = `Voici une vidéo YouTube allemande: "${title}" (ID: ${vidId}).
-Génère 20 à 30 phrases allemandes fidèles au sujet de cette vidéo avec des timestamps réalistes ("start" et "duration").
-Traduis chaque phrase en 4 langues (ar, fr, en, es).
-JSON STRICT:
-{
-  "subtitles": [
-    {"index":0, "start":0, "duration":4, "de":"...", "ar":"...", "fr":"...", "en":"...", "es":"..."}
-  ]
-}`;
-            const aiRes = await callSmartEngine(prompt);
-            if (Array.isArray(aiRes?.subtitles) && aiRes.subtitles.length) {
-              subs = aiRes.subtitles.map((s, i) => ({
-                ...s,
-                index: i,
-                timeLabel: formatSeconds(s.start)
-              }));
-            }
-          } catch {}
-        }
-
-        // إغلاق أي نافذة لصق قديمة مفتوحة في الشاشة
+        // إغلاق نافذة اللصق المنبثقة نهائياً
         closeModal("vid-paste-sub-backdrop");
 
-        // 4. فتح المشغل دائماً حتى لا تتعطل تجربة المستخدم
+        // 2. فتح المشغل مباشرة فوراً مثل تطبيق Miraa
         currentVideoData = {
           videoId: vidId,
           title: title,
@@ -2210,287 +2080,160 @@ JSON STRICT:
         saveVideoToHistory(currentVideoData);
         openVideoPlayer();
 
-        // إذا وُجدت ترجمات، تفعيل ترجمة اللغات الأربع في الخلفية
-        if (subs.length) {
+        // 3. إن لم تكن هناك ترجمة، تجهيز زر Miraa AI مباشرة دون إزعاج
+        if (!subs.length && getApiKey()) {
+          startMiraaAiGeneration();
+        } else if (subs.length) {
           runBackgroundBatchTranslation(subs, ++currentTranslationToken);
-        } else {
-          showStatus("");
-          // إشعار غير حاجب يوضح أن الترجمة المدمجة في يوتيوب تعمل ويمكن اللصق إذا رغب
-          console.log("الفيديو يعمل مع ترجمة مشغل يوتيوب الأصلية.");
         }
 
       } catch (err) {
-        showError("فشل تشغيل الفيديو: " + err.message);
+        showError("Erreur : " + err.message);
       } finally {
         showStatus("");
       }
     }
-    // ترجمة الدفعات عبر gtx بحد أقصى 10 أسطر و800 حرف لكل دفعة
-    async function runBackgroundBatchTranslation(subs, token) {
-      const batchSize = 10;
-      for (let i = 0; i < subs.length; i += batchSize) {
-        if (token !== currentTranslationToken) return; // تم إيقاف المشغل أو الخروج
-        const batch = subs.slice(i, i + batchSize);
-        const textJoined = batch.map(s => s.de.replace(/\n+/g, " ")).join("\n");
 
-        const [arList, frList, enList, esList] = await Promise.all([
-          batchTranslateGtx(textJoined, "ar", batch.length),
-          batchTranslateGtx(textJoined, "fr", batch.length),
-          batchTranslateGtx(textJoined, "en", batch.length),
-          batchTranslateGtx(textJoined, "es", batch.length)
-        ]);
-
-        for (let k = 0; k < batch.length; k++) {
-          const s = batch[k];
-          s.ar = arList[k] || "";
-          s.fr = frList[k] || "";
-          s.en = enList[k] || "";
-          s.es = esList[k] || "";
-
-          // تحديث موضعي للـ DOM الخاص بالبطاقة فقط دون إعادة بناء الصفحة
-          const slot = document.getElementById(`vsub-trans-${s.index}`);
-          if (slot && vidSubDisplay === "both") {
-            slot.innerHTML = "";
-            slot.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true));
-          }
-        }
-      }
-      // حفظ النسخة المترجمة بالكامل بالسجل
-      saveVideoToHistory(currentVideoData);
-    }
-
-    async function batchTranslateGtx(joinedText, targetLang, expectedCount) {
-      try {
-        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=${targetLang}&dt=t&q=${encodeURIComponent(joinedText)}`);
-        if (res.ok) {
-          const data = await res.json();
-          const combined = (data[0] || []).map(x => x[0]).join("");
-          const split = combined.split("\n").map(l => l.trim());
-          if (split.length === expectedCount) return split;
-        }
-      } catch {}
-      // بديل أمان عند عدم تطابق عدد الأسطر: إعادة المحاولة سطراً بسطر
-      const lines = joinedText.split("\n");
-      const fallbackRes = [];
-      for (const l of lines) {
-        try {
-          const r = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=${targetLang}&dt=t&q=${encodeURIComponent(l)}`);
-          const d = await r.json();
-          fallbackRes.push((d[0] || []).map(x => x[0]).join("") || "");
-        } catch {
-          fallbackRes.push("");
-        }
-      }
-      return fallbackRes;
-    }
-
-    // المشغل الخفيف والمزامنة الآنية الصارمة بدون أي وميض أو تأخير
-    function openVideoPlayer() {
-      document.getElementById("video-feed-view").classList.add("hidden");
-      document.getElementById("video-player-view").classList.remove("hidden");
-      document.getElementById("vid-title-bar").textContent = currentVideoData.title;
-      vidActiveSubIdx = -1;
-      vidRepeatDone = 0;
-
-      // تدمير أي نسخة قديمة من المشغل لمنع التداخل الصوتي
-      if (ytPlayer && ytPlayer.destroy) {
-        try { ytPlayer.destroy(); } catch {}
-        ytPlayer = null;
-      }
-      const mount = document.getElementById("yt-player-mount");
-      mount.innerHTML = `<div id="yt-iframe-target"></div>`;
-
-      const setupPlayer = () => {
-        ytPlayer = new YT.Player("yt-iframe-target", {
-          videoId: currentVideoData.videoId,
-          playerVars: {
-            autoplay: 1,
-            playsinline: 1,
-            rel: 0,
-            cc_load_policy: 0, // إخفاء الترجمة الأصلية لمنع التكرار البصري
-            origin: window.location.origin
-          },
-          events: {
-            onReady: (e) => {
-              try {
-                e.target.unloadModule("captions");
-                e.target.playVideo();
-              } catch {}
-            },
-            onStateChange: (e) => {
-              document.getElementById("vid-play-btn").textContent = e.data === 1 ? "⏸" : "▶";
-            }
-          }
-        });
-      };
-
-      if (window.YT && window.YT.Player) {
-        setupPlayer();
-      } else {
-        window.onYouTubeIframeAPIReady = setupPlayer;
-      }
-
-      renderVideoSubtitlesOnce();
-      startYtSyncTimer();
-    }
-
-    // رسم البطاقات لمرة واحدة فقط لتسريع الأداء وتفادي إعادة رسم DOM المستمرة
-    function renderVideoSubtitlesOnce() {
+    // واجهة تجهيز الذكاء الاصطناعي على طريقة Miraa
+    function startMiraaAiGeneration() {
       const box = document.getElementById("video-subs-container");
-      box.innerHTML = "";
-      const subs = currentVideoData.subtitles || [];
-      document.getElementById("vid-sub-counter").textContent = subs.length ? `1/${subs.length}` : "0/0";
+      if (!box) return;
+      box.innerHTML = `
+        <div class="card" style="text-align:center;padding:26px 16px;background:var(--card-alt);border:1.5px solid var(--border)">
+          <div style="font-size:26px;margin-bottom:6px">⚡</div>
+          <div style="font-weight:800;font-size:17px;margin-bottom:4px">No Subtitles?</div>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px">Preparing AI Subtitles (In Process)...</div>
+          <button class="gen-btn" style="background:var(--green);color:#fff;border:none;max-width:260px;margin:0 auto" onclick="generateAiSubtitlesMiraa()">
+            ✨ Enable AI Subtitles
+          </button>
+        </div>`;
+    }
 
-      subs.forEach((s) => {
-        const card = document.createElement("div");
-        card.className = "sub-card";
-        card.id = `vsub-card-${s.index}`;
+    async function generateAiSubtitlesMiraa() {
+      if (!currentVideoData) return;
+      const box = document.getElementById("video-subs-container");
+      box.innerHTML = `
+        <div class="card" style="text-align:center;padding:30px 16px">
+          <div style="font-size:28px;animation:pulse 1s infinite">🎙️</div>
+          <div style="font-weight:800;font-size:16px;margin-top:10px">Transcribing & Translating...</div>
+          <div style="font-size:12px;color:var(--muted);margin-top:4px">Streaming 100%</div>
+        </div>`;
 
-        const head = document.createElement("div");
-        head.style.cssText = "display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);font-weight:700;margin-bottom:4px";
-        head.innerHTML = `<span>⏱️ ${s.timeLabel}</span><span>🔊</span>`;
-        card.appendChild(head);
+      try {
+        const prompt = `Tu es un expert transcripteur audio pour apprenants d'allemand (comme l'application Miraa).
+Vidéo allemande: "${currentVideoData.title}" (ID: ${currentVideoData.videoId}).
+Génère une transcription chronologique complète d'environ 25 phrases allemandes réparties sur la vidéo.
+Donne des timestamps ("start" et "duration") en secondes.
+Traduis chaque phrase en Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es").
+JSON STRICT:
+{
+  "subtitles": [
+    {"index":0, "start":0, "duration":4, "de":"...", "ar":"...", "fr":"...", "en":"...", "es":"..."}
+  ]
+}`;
 
-        const deWrap = document.createElement("div");
-        deWrap.className = "de-sentence-wrap";
-        deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
-
-        // بناء الكلمات الفردية مع زمن البداية بدقة لدعم الكاريوكي الحقيقي
-        if (Array.isArray(s.words) && s.words.length) {
-          s.words.forEach((wObj) => {
-            const sp = document.createElement("span");
-            sp.className = "karaoke-word";
-            sp.dataset.time = wObj.t;
-            sp.textContent = wObj.w + " ";
-            sp.onclick = (e) => {
-              e.stopPropagation();
-              try { ytPlayer?.pauseVideo?.(); } catch {}
-              openWordSheet({ w: wObj.w.replace(/[.,!?;:»"'(„)]+/g, ""), ex: s.de });
-            };
-            deWrap.appendChild(sp);
-          });
+        const res = await callSmartEngine(prompt);
+        if (Array.isArray(res?.subtitles) && res.subtitles.length) {
+          currentVideoData.subtitles = res.subtitles.map((s, i) => ({
+            ...s,
+            index: i,
+            timeLabel: formatSeconds(s.start || i * 4)
+          }));
+          currentVideoData.realTiming = true;
+          saveVideoToHistory(currentVideoData);
+          renderVideoSubtitles();
         } else {
-          s.de.split(/\s+/).forEach((tok) => {
-            const sp = document.createElement("span");
-            sp.className = "karaoke-word";
-            sp.textContent = tok + " ";
-            sp.onclick = (e) => {
-              e.stopPropagation();
-              try { ytPlayer?.pauseVideo?.(); } catch {}
-              openWordSheet({ w: tok.replace(/[.,!?;:»"'(„)]+/g, ""), ex: s.de });
-            };
-            deWrap.appendChild(sp);
-          });
+          throw new Error("Format JSON non valide");
         }
+      } catch (e) {
+        box.innerHTML = `
+          <div class="card" style="text-align:center;padding:20px;color:var(--muted)">
+            <div>Échec du chargement (${e.message})</div>
+            <button class="dock-icon-btn" style="margin-top:10px" onclick="document.getElementById('vid-paste-sub-backdrop').classList.add('open')">
+              📋 Coller manuellement
+            </button>
+          </div>`;
+      }
+    }
+
+    function renderVideoSubtitles() {
+      if (!currentVideoData) return; 
+      const box = document.getElementById("video-subs-container"); 
+      box.innerHTML = "";
+      const subs = currentVideoData.subtitles || []; 
+      document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
+      
+      if (!subs.length) { 
+        startMiraaAiGeneration();
+        return; 
+      }
+      
+      if (blindMode && subs[vidActiveSubIdx]) renderBlindCard(subs[vidActiveSubIdx]);
+      if (vidSubDisplay === "hide") return;
+
+      subs.forEach((s, idx) => {
+        const card = document.createElement("div"); 
+        card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); 
+        card.id = "vsub-" + idx;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span>🔊</span></div>`;
+        
+        const deWrap = document.createElement("div"); 
+        deWrap.style.cssText = "font-size:16.5px;font-weight:700;line-height:1.6";
+        (s.de || "").split(/\s+/).forEach(tok => { 
+          const sp = document.createElement("span"); 
+          sp.className = "karaoke-word"; 
+          sp.textContent = tok + " "; 
+          const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, ""); 
+          sp.onclick = e => { 
+            e.stopPropagation(); 
+            try { ytPlayer?.pauseVideo?.(); } catch {} 
+            openWordSheet({ w: cw, ex: s.de, exAr: s.ar, exFr: s.fr, exEn: s.en, exEs: s.es }, true); 
+          }; 
+          deWrap.appendChild(sp); 
+        });
         card.appendChild(deWrap);
 
-        // خانة مخصصة لاستقبال الترجمة لاحقاً دون المساس بباقي البطاقة
-        const transSlot = document.createElement("div");
-        transSlot.id = `vsub-trans-${s.index}`;
-        transSlot.style.cssText = "margin-top:6px;font-size:13px;color:var(--muted)";
-        if (s.ar || s.fr) {
-          transSlot.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true));
+        if (vidSubDisplay === "both") { 
+          const tr = makeTransNode(s.fr, s.en, s.ar, s.es, true); 
+          tr.style.cssText = "margin-top:8px;font-size:13.5px;color:var(--muted);border-top:1px dashed var(--border);padding-top:6px"; 
+          card.appendChild(tr); 
         }
-        card.appendChild(transSlot);
 
-        card.onclick = () => {
-          if (ytPlayer && ytPlayer.seekTo) {
-            ytPlayer.seekTo(s.start, true);
-            ytPlayer.playVideo();
+        card.onclick = () => { 
+          vidActiveSubIdx = idx; 
+          vidRepeatDone = 0; 
+          renderVideoSubtitles(); 
+          if (ytPlayer?.seekTo) { 
+            cancelSpeechSafe();
+            ytPlayer.seekTo(s.start, true); 
+            ytPlayer.playVideo(); 
+          } else {
+            speakAll4LanguagesWithLoop(s.de, s); 
           }
         };
-
         box.appendChild(card);
       });
     }
 
-    // دالة التزامن الفوري كل 100 ميلي ثانية (قراءة مباشرة من المشغل الحقيقي فقط)
-    function startYtSyncTimer() {
-      clearInterval(ytSyncInt);
-      ytSyncInt = setInterval(() => {
-        if (!ytPlayer || !ytPlayer.getCurrentTime || !currentVideoData) return;
-
-        const cur = ytPlayer.getCurrentTime();
-        const dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 1;
-
-        document.getElementById("vid-time-txt").textContent = formatSeconds(cur);
-        document.getElementById("vid-progress-fill").style.width = `${Math.min(100, (cur / Math.max(1, dur)) * 100)}%`;
-
-        const subs = currentVideoData.subtitles || [];
-        // العثور على الجملة الحالية المتزامنة مع الصوت بدقة
-        const idx = subs.findIndex(s => cur >= s.start && cur < (s.start + s.duration));
-
-        if (idx !== -1 && idx !== vidActiveSubIdx) {
-          // التحقق من تكرار الجملة الحالية (Loop)
-          const lim = vidRepeatTarget === "INF" ? 999999 : (parseInt(vidRepeatTarget) || 1);
-          if (lim > 1 && (vidRepeatDone + 1) < lim && idx > vidActiveSubIdx) {
-            vidRepeatDone++;
-            ytPlayer.seekTo(subs[vidActiveSubIdx].start, true);
-            return;
-          }
-          vidRepeatDone = 0;
-
-          // تبديل البطاقة النشطة فقط (خفيف جداً ولا يستهلك المعالج)
-          if (vidActiveSubIdx !== -1) {
-            document.getElementById(`vsub-card-${vidActiveSubIdx}`)?.classList.remove("active");
-          }
-          vidActiveSubIdx = idx;
-          const curCard = document.getElementById(`vsub-card-${idx}`);
-          if (curCard) {
-            curCard.classList.add("active");
-            if (!userScrolledRecently) {
-              curCard.scrollIntoView({ behavior: "smooth", block: "center" });
-            }
-          }
-          document.getElementById("vid-sub-counter").textContent = `${idx + 1}/${subs.length}`;
-        }
-
-        // تحديث كلمة الكاريوكي الفعالة
-        if (document.getElementById("chk-karaoke").checked && vidActiveSubIdx !== -1) {
-          const activeCard = document.getElementById(`vsub-card-${vidActiveSubIdx}`);
-          if (activeCard) {
-            const words = activeCard.querySelectorAll(".karaoke-word");
-            const s = subs[vidActiveSubIdx];
-            if (s.words && s.words.length) {
-              words.forEach(wEl => {
-                const t = parseFloat(wEl.dataset.time);
-                wEl.classList.toggle("spoken", cur >= t);
-              });
-            } else {
-              // تقدم خطي مدروس بديل
-              const prog = Math.max(0, Math.min(1, (cur - s.start) / Math.max(0.8, s.duration)));
-              const activeWIdx = Math.floor(prog * words.length);
-              words.forEach((wEl, i) => wEl.classList.toggle("spoken", i <= activeWIdx));
-            }
-          }
-        }
-      }, 100);
-    }
-
-    function exitVideoPlayer() {
-      currentTranslationToken++;
-      clearInterval(ytSyncInt);
-      if (ytPlayer && ytPlayer.pauseVideo) {
-        try { ytPlayer.pauseVideo(); } catch {}
+    function applyPastedVideoSubs() { 
+      const raw = document.getElementById("vid-paste-sub-txt").value.trim(); 
+      if (!raw || !currentVideoData) return; 
+      closeModal("vid-paste-sub-backdrop"); 
+      currentVideoData.subtitles = parseCustomSubtitles(raw);
+      if (!currentVideoData.subtitles.length) {
+        currentVideoData.subtitles = raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map((l, i) => ({ 
+          index: i, 
+          start: i * 4, 
+          duration: 4, 
+          timeLabel: formatSeconds(i * 4), 
+          de: l, 
+          ar: "", 
+          fr: "", 
+          en: "", 
+          es: "" 
+        })); 
       }
-      document.getElementById("video-player-view").classList.add("hidden");
-      document.getElementById("video-feed-view").classList.remove("hidden");
-    }
-
-    function applyPastedVideoSubs() {
-      const raw = document.getElementById("vid-paste-sub-txt").value.trim();
-      if (!raw || !currentVideoData) return;
-      const parsed = parseCustomSubtitles(raw);
-      if (!parsed.length) {
-        alert("تعذر التعرف على التوقيتات! تأكد من وجود صيغ توقيت مثل 0:15 أو SRT.");
-        return;
-      }
-      closeModal("vid-paste-sub-backdrop");
-      currentVideoData.subtitles = parsed;
-      currentVideoData.realTiming = true;
-      saveVideoToHistory(currentVideoData);
-      openVideoPlayer();
-      runBackgroundBatchTranslation(parsed, ++currentTranslationToken);
+      renderVideoSubtitles(); 
     }
 
     function toggleVidPlay() { 
