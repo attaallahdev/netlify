@@ -1885,7 +1885,7 @@ JSON STRICT:
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
             /* ==================== 5. VIDÉO YOUTUBE (مزامنة دقيقة واستخراج الصوت) ==================== */
-    function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
+  /*  function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
       const sec = document.getElementById("vid-history-section"), box = document.getElementById("vid-history-list"); box.innerHTML = ""; sec.classList.toggle("hidden", !videoHistory.length);
@@ -2287,7 +2287,319 @@ FORMAT JSON STRICT OBLIGATOIRE:
     }
 
 
+*/
 
+
+/* ==================== 5. VIDÉO YOUTUBE (محدث ومُسرّع مثل MIRAA) ==================== */
+    function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
+    function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
+    function renderVideoHistory() {
+      const sec = document.getElementById("vid-history-section"), box = document.getElementById("vid-history-list"); box.innerHTML = ""; sec.classList.toggle("hidden", !videoHistory.length);
+      videoHistory.forEach((v, idx) => {
+        const d = document.createElement("div"); d.className = "doc-card";
+        const thUrl = v.thumbnailUrl || `https://img.youtube.com/vi/${v.videoId}/mqdefault.jpg`;
+        d.innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex:1;overflow:hidden"><img src="${escapeHtml(thUrl)}" style="width:86px;height:52px;border-radius:10px;object-fit:cover;flex-shrink:0" /><div style="overflow:hidden"><strong style="font-size:13px">${escapeHtml(v.title)}</strong><div style="font-size:11px;color:var(--muted)">${v.subtitles?.length || 0} phrases</div></div></div>`;
+        const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
+        del.onclick = e => { e.stopPropagation(); videoHistory.splice(idx, 1); localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); };
+        d.appendChild(del); d.onclick = () => { currentVideoData = { ...v }; openVideoPlayer(); }; box.appendChild(d);
+      });
+    }
+    function renderVideoFeed() {
+      renderVideoHistory();
+      const strip = document.getElementById("channel-strip-box"); strip.innerHTML = "";
+      CHANNELS.forEach(ch => { const el = document.createElement("div"); el.className = "ch-chip"; el.innerHTML = `<div class="ch-circle">${ch.name[0]}</div><span>${escapeHtml(ch.name.split(" ")[0])}</span>`; el.onclick = () => { document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${ch.sampleVid}`; importYouTubeVideo(); }; strip.appendChild(el); });
+      
+      const vb = document.getElementById("video-list-box"); vb.innerHTML = "";
+      recommendedVideos.forEach((v, idx) => {
+        const d = document.createElement("div"); d.className = "doc-card";
+        d.innerHTML = `<div style="display:flex;align-items:center;gap:12px;flex:1"><img src="https://img.youtube.com/vi/${v.id}/mqdefault.jpg" style="width:98px;height:58px;border-radius:10px;object-fit:cover;flex-shrink:0" /><div><strong style="font-size:13.5px">${escapeHtml(v.title)}</strong><div style="font-size:11.5px;color:var(--muted)">${v.channel}</div></div></div>`;
+        const del = document.createElement("button"); del.className = "icon-btn"; del.textContent = "🗑️";
+        del.onclick = e => { e.stopPropagation(); recommendedVideos.splice(idx, 1); localStorage.setItem("dm_recom_vids_v1", JSON.stringify(recommendedVideos)); renderVideoFeed(); };
+        d.appendChild(del);
+        d.onclick = () => { document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${v.id}`; importYouTubeVideo(); };
+        vb.appendChild(d);
+      });
+    }
+    function openAllChannelsModal() { const box = document.getElementById("all-channels-box"); box.innerHTML = ""; CHANNELS.forEach(ch => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<strong>${ch.name}</strong>`; r.onclick = () => { closeModal("channels-backdrop"); document.getElementById("yt-url-input").value = `https://www.youtube.com/watch?v=${ch.sampleVid}`; importYouTubeVideo(); }; box.appendChild(r); }); document.getElementById("channels-backdrop").classList.add("open"); }
+    function extractYtId(url) { const m = (url || "").match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/|.+[?&]v=))([\w-]{11})/); return m ? m[1] : null; }
+
+    async function gtxTranslate(text, targetLang) {
+      if (!text) return "";
+      try { 
+        const res = await fetch(`https://translate.googleapis.com/translate_a/single?client=gtx&sl=de&tl=${targetLang}&dt=t&q=${encodeURIComponent(text)}`); 
+        const data = await res.json(); 
+        return (data[0] || []).map(x => x[0]).join("") || ""; 
+      } catch { return ""; }
+    }
+
+    // ترجمة سريعة في الخلفية للجمل بدون تعطيل فتح المشغل
+    async function translateSubtitlesInBackground(subs) {
+      for (let i = 0; i < subs.length; i += 5) {
+        const batch = subs.slice(i, i + 5);
+        await Promise.all(batch.map(async s => {
+          if (!s.ar) s.ar = await gtxTranslate(s.de, "ar");
+          if (!s.fr) s.fr = await gtxTranslate(s.de, "fr");
+          if (!s.en) s.en = await gtxTranslate(s.de, "en");
+          if (!s.es) s.es = await gtxTranslate(s.de, "es");
+        }));
+        // تحديث الواجهة كل دفعة بهدوء
+        if (i % 15 === 0) renderVideoSubtitles();
+      }
+      renderVideoSubtitles();
+      if (currentVideoData) saveVideoToHistory(currentVideoData);
+    }
+
+    async function importYouTubeVideo() {
+      showError(""); 
+      const url = document.getElementById("yt-url-input").value.trim();
+      const vidId = extractYtId(url);
+      if (!vidId) { showError("Lien YouTube invalide."); return; }
+      
+      showStatus("⏳ [Miraa Engine] جاري استخراج الكلام الحقيقي المنطوق وتوقيته...");
+
+      try {
+        let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
+        try { 
+          const oe = await fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${vidId}&format=json`); 
+          if (oe.ok) { 
+            const d = await oe.json(); 
+            title = d.title || title; 
+            thumb = d.thumbnail_url || thumb; 
+          } 
+        } catch {}
+
+        const groqKey = getApiKeys().find(k => k.startsWith("gsk_")) || "";
+        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}`);
+        
+        if (!subApiRes.ok) {
+          const errData = await subApiRes.json().catch(() => ({}));
+          throw new Error(errData.error || "⚠️ تعذر استخراج النص من هذا الفيديو.");
+        }
+        
+        const subData = await subApiRes.json();
+        const subs = subData.subtitles || [];
+
+        if (!subs.length) {
+          throw new Error("⚠️ لم نتمكن من استخراج جمل من هذا الفيديو.");
+        }
+
+        // فتح المشغل فوراً مثل تطبيق Miraa تماماً دون انتظار
+        currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, summaryAi: "", keyPoints: [], subtitles: subs };
+        saveVideoToHistory(currentVideoData);
+        openVideoPlayer();
+        showStatus("");
+
+        // تشغيل الترجمة للغات الأربع في الخلفية
+        translateSubtitlesInBackground(subs);
+      } catch (e) { 
+        showError(e.message); 
+        showStatus("");
+      }
+    }
+
+    function openVideoPlayer() {
+      document.getElementById("video-feed-view").classList.add("hidden"); 
+      document.getElementById("video-player-view").classList.remove("hidden");
+      document.getElementById("vid-title-bar").textContent = currentVideoData.title; 
+      vidActiveSubIdx = 0; 
+      vidRepeatDone = 0;
+      
+      const mount = document.getElementById("yt-player-mount"); 
+      mount.innerHTML = `<div id="yt-iframe-target"></div>`;
+      if (window.YT?.Player) {
+        ytPlayer = new YT.Player("yt-iframe-target", {
+          videoId: currentVideoData.videoId,
+          playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+          events: {
+            onReady: e => { try { e.target.playVideo(); } catch {} },
+            onStateChange: e => { document.getElementById("vid-play-btn").textContent = e.data === 1 ? "⏸" : "▶"; }
+          }
+        });
+      } else {
+        mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${currentVideoData.videoId}?autoplay=1&enablejsapi=1" allow="autoplay" allowfullscreen></iframe>`;
+      }
+      renderVideoSubtitles(); 
+      startYtSyncTimer();
+    }
+
+    function exitVideoPlayer() { 
+      clearInterval(ytSyncInt); 
+      try { ytPlayer?.stopVideo?.(); } catch {} 
+      document.getElementById("video-player-view").classList.add("hidden"); 
+      document.getElementById("video-feed-view").classList.remove("hidden"); 
+      renderVideoHistory(); 
+    }
+
+    function toggleVidPlay() { if (!ytPlayer?.getPlayerState) return; ytPlayer.getPlayerState() === 1 ? ytPlayer.pauseVideo() : ytPlayer.playVideo(); }
+    function vidSeekDelta(d) { if (ytPlayer?.getCurrentTime) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + d), true); }
+
+    function startYtSyncTimer() {
+      clearInterval(ytSyncInt);
+      ytSyncInt = setInterval(() => {
+        if (!ytPlayer?.getCurrentTime || !currentVideoData) return;
+        const cur = ytPlayer.getCurrentTime(), dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 100;
+        document.getElementById("vid-time-txt").textContent = `${Math.floor(cur / 60)}:${String(Math.floor(cur % 60)).padStart(2, "0")}`;
+        document.getElementById("vid-progress-fill").style.width = dur ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
+        const subs = currentVideoData.subtitles || [];
+        
+        let idx = -1;
+        for (let i = 0; i < subs.length; i++) {
+          const s = subs[i];
+          const nextStart = subs[i + 1] ? subs[i + 1].start : (s.start + (s.duration || 5));
+          if (cur >= s.start && cur < nextStart) {
+            idx = i;
+            break;
+          }
+        }
+        if (idx === -1 && cur >= (subs[subs.length - 1]?.start || 0)) {
+          idx = subs.length - 1;
+        }
+
+        if (idx !== -1 && idx !== vidActiveSubIdx) {
+          const isInf = vidRepeatTarget === "INF", lim = isInf ? 999999 : (parseInt(vidRepeatTarget) || 1);
+          if (lim > 1 && vidRepeatDone + 1 < lim && idx > vidActiveSubIdx) { 
+            vidRepeatDone++; 
+            ytPlayer.seekTo(subs[vidActiveSubIdx].start, true); 
+            return; 
+          }
+          vidRepeatDone = 0; 
+          vidActiveSubIdx = idx; 
+          renderVideoSubtitles();
+          document.getElementById("vsub-" + idx)?.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+
+        if (document.getElementById("chk-karaoke")?.checked && subs[vidActiveSubIdx]) {
+          const s = subs[vidActiveSubIdx], prog = Math.max(0, Math.min(1, (cur - s.start) / Math.max(1, s.duration || 4)));
+          const words = document.querySelectorAll(`#vsub-${vidActiveSubIdx} .karaoke-word`);
+          words.forEach((w, wi) => w.classList.toggle("spoken", wi === Math.floor(prog * words.length)));
+        }
+      }, 120);
+    }
+
+    // دالة إنشاء صندوق الترجمات المخصص حسب اللغة المختارة
+    function renderSubLanguageDisplay(s) {
+      if (vidSubDisplay === "hide" || vidSubDisplay === "orig") return null;
+      const wrap = document.createElement("div");
+      wrap.style.cssText = "margin-top:6px;font-size:13.5px;color:var(--muted)";
+
+      const makeRow = (txt, langCode, flag, isRtl = false) => {
+        if (!txt) return;
+        const row = document.createElement("div");
+        row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;${isRtl ? 'direction:rtl;' : ''}`;
+        row.innerHTML = `<span style="flex:1">${flag} ${escapeHtml(txt)}</span>`;
+        const btn = document.createElement("button");
+        btn.className = "icon-btn";
+        btn.textContent = "🔊";
+        btn.style.cssText = "padding:2px 6px;font-size:11.5px";
+        btn.onclick = (e) => { e.stopPropagation(); cancelSpeechSafe(); speakLang(txt, langCode); };
+        row.appendChild(btn);
+        wrap.appendChild(row);
+      };
+
+      if (vidSubDisplay === "both" || vidSubDisplay === "ar") makeRow(s.ar, "ar", "🇸🇦", true);
+      if (vidSubDisplay === "both" || vidSubDisplay === "fr") makeRow(s.fr, "fr", "🇫🇷");
+      if (vidSubDisplay === "both" || vidSubDisplay === "en") makeRow(s.en, "en", "🇬🇧");
+      if (vidSubDisplay === "both" || vidSubDisplay === "es") makeRow(s.es, "es", "🇪🇸");
+
+      return wrap.children.length ? wrap : null;
+    }
+
+    function renderVideoSubtitles() {
+      if (!currentVideoData) return; 
+      const box = document.getElementById("video-subs-container"); 
+      box.innerHTML = "";
+      const subs = currentVideoData.subtitles || []; 
+      document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
+      
+      if (!subs.length) { 
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل نصية لهذا الفيديو.</div>`; 
+        return; 
+      }
+      
+      if (blindMode && subs[vidActiveSubIdx]) renderBlindCard(subs[vidActiveSubIdx]);
+      if (vidSubDisplay === "hide") return;
+
+      subs.forEach((s, idx) => {
+        const card = document.createElement("div"); 
+        card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); 
+        card.id = "vsub-" + idx;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span>🔊</span></div>`;
+        
+        const deWrap = document.createElement("div"); 
+        deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
+        (s.de || "").split(/\s+/).forEach(tok => { 
+          const sp = document.createElement("span"); 
+          sp.className = "karaoke-word"; 
+          sp.textContent = tok + " "; 
+          const cw = tok.replace(/^[«"'(„]+|[.,!?;:»"')“]+$/g, ""); 
+          sp.onclick = e => { 
+            e.stopPropagation(); 
+            try { ytPlayer?.pauseVideo?.(); } catch {} 
+            openWordSheet({ w: cw, ex: s.de, exAr: s.ar, exFr: s.fr, exEn: s.en, exEs: s.es }, true); 
+          }; 
+          deWrap.appendChild(sp); 
+        });
+        card.appendChild(deWrap);
+
+        const transBox = renderSubLanguageDisplay(s);
+        if (transBox) card.appendChild(transBox);
+
+        card.onclick = () => { 
+          vidActiveSubIdx = idx; 
+          vidRepeatDone = 0; 
+          renderVideoSubtitles(); 
+          if (ytPlayer?.seekTo) { 
+            cancelSpeechSafe();
+            ytPlayer.seekTo(s.start, true); 
+            ytPlayer.playVideo(); 
+          } else {
+            speakAll4LanguagesWithLoop(s.de, s); 
+          }
+        };
+        box.appendChild(card);
+      });
+    }
+
+    function openSubModeSheet() { document.getElementById("submode-backdrop").classList.add("open"); }
+    
+    function setVidSubDisplay(m) { 
+      vidSubDisplay = m; 
+      const labels = {
+        hide: "🚫 Masqué",
+        orig: "🇩🇪 Original",
+        both: "🌐 Orig + 4L",
+        ar: "🇸🇦 Orig + Arabe",
+        fr: "🇫🇷 Orig + Français",
+        en: "🇬🇧 Orig + English",
+        es: "🇪🇸 Orig + Español"
+      };
+      const btn = document.getElementById("btn-sub-display");
+      if (btn) btn.textContent = labels[m] || "👁️ Affichage";
+      closeModal("submode-backdrop"); 
+      renderVideoSubtitles(); 
+    }
+
+    function exportTranscriptPdf() { 
+      if (!currentVideoData) return; 
+      const a = document.getElementById("pdf-export-area"); 
+      a.classList.remove("hidden"); 
+
+      // الالتزام التام باللغات المختارة في وضع العرض الحالي
+      let contentHtml = `<h2>${escapeHtml(currentVideoData.title)}</h2>`;
+      currentVideoData.subtitles.forEach(s => {
+        contentHtml += `<p style="margin-bottom:10px"><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}`;
+        if (vidSubDisplay === "both" || vidSubDisplay === "ar") { if (s.ar) contentHtml += `<br><span style="direction:rtl;display:block">🇸🇦 ${escapeHtml(s.ar)}</span>`; }
+        if (vidSubDisplay === "both" || vidSubDisplay === "fr") { if (s.fr) contentHtml += `<br><span>🇫🇷 ${escapeHtml(s.fr)}</span>`; }
+        if (vidSubDisplay === "both" || vidSubDisplay === "en") { if (s.en) contentHtml += `<br><span>🇬🇧 ${escapeHtml(s.en)}</span>`; }
+        if (vidSubDisplay === "both" || vidSubDisplay === "es") { if (s.es) contentHtml += `<br><span>🇪🇸 ${escapeHtml(s.es)}</span>`; }
+        contentHtml += `</p>`;
+      });
+
+      a.innerHTML = contentHtml;
+      window.print(); 
+      a.classList.add("hidden"); 
+    }
+    
     
     /* ==================== 4. LECTEUR ==================== */
     async function toggleWakeLock(forceState = null) { 
