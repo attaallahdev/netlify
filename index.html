@@ -1943,10 +1943,12 @@ JSON STRICT:
         } catch {}
 
         // جلب الترجمة الحقيقية من الـ API الداخلي
-        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}`);
+        const groqKey = getApiKeys().find(k => k.startsWith("gsk_")) || "";
+        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}`);
         if (!subApiRes.ok) {
-          throw new Error("⚠️ لم نتمكن من العثور على كلام منطوق مدمج في هذا الفيديو. يمكنك لصقه يدوياً من زر 🎛️.");
-        }
+  const errData = await subApiRes.json().catch(() => ({}));
+  throw new Error(errData.error || "⚠️ تعذر استخراج النص من هذا الفيديو.");
+}
         
         const subData = await subApiRes.json();
         const subs = subData.subtitles || [];
