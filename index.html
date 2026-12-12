@@ -2161,19 +2161,94 @@ function openVideoPlayer() {
       if (currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); 
     }
 
-    function openVideoSummary() { 
+    async function openVideoSummary() { 
       if (!currentVideoData) return; 
       const b = document.getElementById("summary-body"); 
-      b.innerHTML = `<div style="line-height:1.7;margin-bottom:14px" dir="auto">${escapeHtml(currentVideoData.summaryAi || "Aucun résumé.")}</div>`; 
-      (currentVideoData.keyPoints || []).forEach(kp => { 
-        const r = document.createElement("div"); r.className = "lc-item"; 
-        r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800">${kp.time}</span><span>${escapeHtml(kp.summary)}</span>`; 
-        r.onclick = () => { closeModal("summary-backdrop"); if (ytPlayer?.seekTo) { ytPlayer.seekTo(kp.seconds, true); ytPlayer.playVideo(); } }; 
-        b.appendChild(r); 
-      }); 
-      document.getElementById("summary-backdrop").classList.add("open"); 
+      document.getElementById("summary-backdrop").classList.add("open");
+
+      // إذا كان التلخيص موجوداً مسبقاً، نعرضه مباشرة
+      if (currentVideoData.summaryAi && currentVideoData.summaryAi.length > 20) {
+        renderSummaryContent(currentVideoData.summaryAi, currentVideoData.keyPoints || []);
+        return;
+      }
+
+      // إذا لم يكن موجوداً، نولّده الآن بالذكاء الاصطناعي
+      b.innerHTML = `
+        <div style="text-align:center;padding:24px;color:var(--purple);font-weight:700">
+          <div style="font-size:32px;margin-bottom:8px;animation:pulse 1s infinite">✨</div>
+          جاري تلخيص الفيديو واستخراج أهم النقاط بالذكاء الاصطناعي...
+        </div>
+      `;
+
+      try {
+        if (!getApiKey()) {
+          b.innerHTML = `<div class="error-msg" style="display:block">يرجى إضافة مفتاح Groq أو Gemini في ⚙️ Config لتفعيل ميزة التلخيص الذكي.</div>`;
+          return;
+        }
+
+        // جمع عينة من كلام الفيديو الفعلي المنطوق لإرسالها للتحليل
+        const sampleText = (currentVideoData.subtitles || [])
+          .slice(0, 35)
+          .map(s => `[${s.timeLabel}] ${s.de}`)
+          .join("\n");
+
+        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".
+Contenu parlé:
+${sampleText}
+
+TÂCHE:
+1. Rédige un résumé pédagogique clair et captivant (en Français et en Arabe).
+2. Extrais 3 à 5 points clés essentiels avec leur timing approximatif ("time" et "seconds").
+
+FORMAT JSON STRICT OBLIGATOIRE:
+{
+  "summary": "Résumé en français et en arabe...",
+  "keyPoints": [
+    {"time": "0:09", "seconds": 9, "summary": "Titre du point clé en arabe/français"}
+  ]
+}`;
+
+        const res = await callSmartEngine(prompt);
+
+        if (res && res.summary) {
+          currentVideoData.summaryAi = res.summary;
+          currentVideoData.keyPoints = res.keyPoints || [];
+          saveVideoToHistory(currentVideoData);
+          renderSummaryContent(res.summary, res.keyPoints || []);
+        } else {
+          throw new Error("تعذر إنشاء التلخيص.");
+        }
+      } catch (err) {
+        b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message)}</div>`;
+      }
     }
 
+    // دالة رسم التلخيص والنقاط الزمنية في النافذة المنبثقة
+    function renderSummaryContent(summaryText, keyPoints) {
+      const b = document.getElementById("summary-body");
+      let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);" dir="auto">${escapeHtml(summaryText)}</div>`;
+      
+      if (keyPoints && keyPoints.length > 0) {
+        html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم المحطات في الفيديو:</div>`;
+      }
+      
+      b.innerHTML = html;
+
+      (keyPoints || []).forEach(kp => { 
+        const r = document.createElement("div"); 
+        r.className = "lc-item"; 
+        r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
+        r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px">${escapeHtml(kp.time || "0:00")}</span><span style="font-size:13.5px;font-weight:600">${escapeHtml(kp.summary)}</span>`; 
+        r.onclick = () => { 
+          closeModal("summary-backdrop"); 
+          if (ytPlayer?.seekTo) { 
+            ytPlayer.seekTo(kp.seconds || 0, true); 
+            ytPlayer.playVideo(); 
+          } 
+        }; 
+        b.appendChild(r); 
+      }); 
+    }
     function openPronunciationEval() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || "Hallo!"; 
       document.getElementById("pron-target-sent").textContent = s; 
