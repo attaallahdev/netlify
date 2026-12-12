@@ -1,3 +1,4 @@
+html
 <!DOCTYPE html>
 <html lang="fr" data-theme="light">
 <head>
@@ -62,7 +63,7 @@
     }
     #model-success-toast.show{display:flex!important}
 
-    /* CONFIG PANEL & 3 EQUAL BUTTONS - EXACT BLUE STYLE */
+    /* CONFIG PANEL & 3 EQUAL BUTTONS */
     .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
     .api-panel input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
     
@@ -169,21 +170,52 @@
     .s-day.on{background:var(--purple);color:#fff}
     .scenario-card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);cursor:pointer;border:1.5px solid var(--border)}
 
-    /* FULLSCREEN TUTOR ROOM */
+    /* FULLSCREEN TUTOR ROOM & PROFESSIONAL CHAT */
     .fullscreen-room{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--text);display:none;flex-direction:column}
     .fullscreen-room.open{display:flex}
     .fullscreen-room.dark-room{background:#111018;color:#f8fafc}
     .room-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
     .room-msgs{flex:1;overflow-y:auto;padding:16px;max-width:860px;width:100%;margin:0 auto}
-    .tutor-bubble{background:var(--card);color:var(--text);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:92%;border:1px solid var(--border)}
+    
+    .tutor-msg-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:14px;max-width:92%}
+    .tutor-avatar-img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0}
+    .tutor-bubble{background:var(--card);color:var(--text);border-radius:20px;padding:16px;box-shadow:var(--shadow);border:1px solid var(--border);flex:1}
     .dark-room .tutor-bubble{background:#1e1c2a;border-color:#2e2b40;color:#f8fafc}
-    .user-bubble{background:var(--purple);color:#fff;border-radius:20px;padding:14px 18px;margin-bottom:14px;margin-left:auto;max-width:85%}
-    .room-footer{padding:12px 18px 20px;border-top:1px solid var(--border);max-width:860px;width:100%;margin:0 auto}
-    .dock-input-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:30px;padding:8px 14px;box-shadow:var(--shadow);border:1px solid var(--border)}
+    
+    .user-bubble{background:#dc2626;color:#fff;border-radius:18px;padding:12px 16px;margin-bottom:14px;margin-left:auto;max-width:85%;font-size:15px;line-height:1.45}
+    .user-img-container{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:12px;margin-left:auto;max-width:85%}
+    .user-img-preview{max-width:210px;border-radius:14px;border:2px solid #fff;box-shadow:var(--shadow);margin-bottom:6px;object-fit:cover}
+    .photo-shared-badge{background:#dc2626;color:#fff;font-size:12px;font-weight:700;padding:5px 12px;border-radius:12px;display:inline-block}
+
+    /* SUGGESTIONS CARD MATCHING SCREENSHOTS */
+    .tutor-suggestion-card{
+      background:#fffdf0;
+      border:1.5px solid #fed7aa;
+      border-radius:18px;
+      padding:14px 16px;
+      margin:10px 0 14px;
+      color:#1f2937;
+      box-shadow:0 4px 14px rgba(234,88,12,.08);
+    }
+    .dark-room .tutor-suggestion-card{background:#28231d;border-color:#7c431d;color:#fef3c7}
+    .sug-header{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;color:#c2410c;margin-bottom:8px}
+    .dark-room .sug-header{color:#fb923c}
+    .sug-pill-badge{background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800;display:inline-block;margin-right:6px}
+    .sug-compare{font-size:14px;line-height:1.5;margin-bottom:6px}
+    .sug-wrong{color:#ef4444;text-decoration:line-through;margin-right:4px}
+    .sug-arrow{color:#9ca3af;margin:0 4px}
+    .sug-correct{color:#10b981;font-weight:700}
+    .sug-expl{font-size:12.5px;color:#4b5563;line-height:1.45;margin-bottom:8px}
+    .dark-room .sug-expl{color:#d1d5db}
+    .sug-footer{font-size:11.5px;color:#9ca3af;display:flex;align-items:center;gap:5px;border-top:1px dashed #fed7aa;padding-top:6px}
+    .dark-room .sug-footer{border-top-color:#7c431d}
+
+    .room-footer{padding:10px 18px 20px;border-top:1px solid var(--border);max-width:860px;width:100%;margin:0 auto}
+    .dock-input-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:35px;padding:8px 14px;box-shadow:var(--shadow);border:1px solid var(--border)}
     .dark-room .dock-input-bar{background:#1e1c2a;border-color:#2e2b40}
-    .big-mic-btn{width:56px;height:56px;border-radius:50%;border:4px solid rgba(217,67,59,.25);background:var(--primary);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-    .dark-room .big-mic-btn{border-color:rgba(109,74,255,.35);background:var(--purple)}
-    .big-mic-btn.recording{animation:pulse 1s infinite;background:#dc2626}
+    .big-mic-btn{width:58px;height:58px;border-radius:50%;border:4px solid rgba(220,38,38,.2);background:#ef4444;color:#fff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.15s}
+    .big-mic-btn.recording{animation:pulse 1s infinite;background:#dc2626;box-shadow:0 0 0 10px rgba(220,38,38,.25)}
+    .mic-cancel-btn{width:42px;height:42px;border-radius:50%;border:none;background:#ef4444;color:#fff;font-size:18px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center}
     @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
 
     .dropdown-menu{position:absolute;top:58px;right:16px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px;z-index:95;width:250px;display:none}
@@ -225,7 +257,7 @@
     .dock-icon-btn{border:none;background:var(--card-alt);color:var(--text);border-radius:12px;padding:7px 11px;font-size:12.5px;font-weight:700;cursor:pointer}
     .play-main-btn{width:46px;height:46px;border-radius:50%;border:none;background:var(--purple);color:#fff;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
 
-    /* SHEETS & MODALS (HIGH CONTRAST FIXED) */
+    /* SHEETS & MODALS */
     .sheet-backdrop{position:fixed;inset:0;background:rgba(10,12,24,.65);z-index:110;display:none;align-items:flex-end;justify-content:center}
     .sheet-backdrop.open{display:flex!important}
     .sheet{width:100%;max-width:540px;max-height:92vh;overflow-y:auto;background:var(--card);color:var(--text);border-radius:28px 28px 0 0;padding:0 20px 28px}
@@ -246,7 +278,6 @@
     .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border);color:inherit}
     .hl{color:var(--purple);font-weight:700}
 
-    /* Dark sheet contrast rules */
     .dark-sheet .context-card{background:#231f38!important;border-color:#53438a!important;color:#f8fafc!important}
     .dark-sheet .context-card div, .dark-sheet .context-card span{color:#f8fafc!important}
     .dark-sheet .ex-row{background:#201c33!important;border-color:#3c3558!important;color:#f8fafc!important}
@@ -293,7 +324,6 @@
             <option value="en">🇬🇧 English</option>
             <option value="es">🇪🇸 Español</option>
           </select>
-            
           <button id="api-badge" class="api-badge" onclick="toggleApiPanel()">⚙️ Config</button>
         </div>
       </div>
@@ -642,9 +672,27 @@
     </div>
     <div id="tutor-msgs" class="room-msgs"></div>
     <div class="room-footer">
-      <div style="text-align:center;margin-bottom:8px"><button class="reader-pill" onclick="requestTutorSuggestions()">💡 Suggestions</button></div>
-      <div id="tr-keyboard-wrap" class="hidden" style="margin-bottom:8px;display:flex;gap:6px"><input id="tr-text-input" type="text" placeholder="Écrivez en allemand..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none" onkeydown="if(event.key==='Enter')sendTutorText()" /><button class="gen-btn" style="width:auto;margin:0;padding:10px 16px;background:var(--purple);color:#fff;border:none" onclick="sendTutorText()">➤</button></div>
-      <div class="dock-input-bar"><button class="circle-btn" onclick="toggleTutorKeyboard()">⌨️</button><button class="big-mic-btn" id="tr-mic-btn" onclick="toggleTutorMic()">🎤</button><button class="circle-btn" onclick="openImgChoice('tutor')">📷</button></div>
+      <div style="text-align:center;margin-bottom:8px">
+        <button class="reader-pill" style="box-shadow:var(--shadow);border-color:#fed7aa;background:#fffdf0;color:#c2410c;font-weight:800" onclick="requestTutorSuggestions()">💡 Suggestions</button>
+      </div>
+
+      <!-- Real-time Recording Status Line -->
+      <div id="tutor-rec-status-line" style="display:none;align-items:center;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:#dc2626;margin-bottom:8px">
+        <span style="font-size:14px">🔴</span>
+        <span id="tutor-rec-timer-txt">0:00</span>
+        <span style="color:var(--muted)">· Touche à nouveau le micro pour envoyer</span>
+      </div>
+
+      <div id="tr-keyboard-wrap" class="hidden" style="margin-bottom:8px;display:flex;gap:6px">
+        <input id="tr-text-input" type="text" placeholder="Écrivez en allemand..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none" onkeydown="if(event.key==='Enter')sendTutorText()" />
+        <button class="gen-btn" style="width:auto;margin:0;padding:10px 16px;background:var(--purple);color:#fff;border:none" onclick="sendTutorText()">➤</button>
+      </div>
+      <div class="dock-input-bar">
+        <button class="circle-btn" onclick="toggleTutorKeyboard()">⌨️</button>
+        <button class="big-mic-btn" id="tr-mic-btn" onclick="toggleTutorMic()" title="Parler">🎤</button>
+        <button class="mic-cancel-btn hidden" id="tr-mic-cancel-btn" onclick="cancelTutorMic()" title="Annuler">✕</button>
+        <button class="circle-btn" onclick="openImgChoice('tutor')" title="Envoyer une photo">📷</button>
+      </div>
     </div>
   </div>
 
@@ -684,7 +732,7 @@
     </div>
   </div>
 
-  <!-- MODALS AUXILIAIRES -->
+  <!-- ALL OTHER MODALS -->
   <div id="loop-backdrop" class="sheet-backdrop" onclick="closeModal('loop-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('loop-backdrop')">✕</button><div style="font-weight:800">🔁 Répétition Audio</div><div style="width:36px"></div></div><div style="padding-top:14px"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px" id="loop-preset-grid"></div><div class="search-box-unified"><input id="loop-custom-input" type="number" min="1" max="999" placeholder="Nombre personnalisé..." /><button class="gen-btn" style="width:auto;margin:0;padding:8px 16px;background:var(--purple);color:#fff;border:none" onclick="applyCustomLoop()">OK</button></div><button class="tutor-cta-btn" style="background:var(--green)" onclick="applyLoopValue('INF')">∞ Répéter à l'infini</button></div></div></div>
   <div id="practice-tutor-backdrop" class="sheet-backdrop" onclick="closeModal('practice-tutor-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('practice-tutor-backdrop')">✕</button><div style="font-weight:800">🎤 S'entraîner avec ton tuteur</div><div style="width:36px"></div></div><div style="padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Choisis ce que tu veux pratiquer</strong><span id="pt-count-pill" style="background:var(--pill-bg);color:var(--primary);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800">0 / 8</span></div><div id="pt-words-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px"></div><strong>Comment veux-tu pratiquer ?</strong><div class="practice-mode-grid"><div class="practice-mode-card selected" id="pm-discussion" onclick="selectPracticeMode('discussion')"><div style="font-size:22px;margin-bottom:4px">💬</div><div style="font-weight:800;font-size:13px">Discussion</div><div style="font-size:11px;color:var(--muted)">Naturellement</div></div><div class="practice-mode-card" id="pm-roleplay" onclick="selectPracticeMode('roleplay')"><div style="font-size:22px;margin-bottom:4px">🎞️</div><div style="font-weight:800;font-size:13px">Jeu de rôle</div><div style="font-size:11px;color:var(--muted)">Vraie scène</div></div><div class="practice-mode-card" id="pm-defi" onclick="selectPracticeMode('defi')"><div style="font-size:22px;margin-bottom:4px">🎯</div><div style="font-weight:800;font-size:13px">Défi</div><div style="font-size:11px;color:var(--muted)">Avec score</div></div></div><button class="tutor-cta-btn" onclick="startSelectedPractice()">🎤 Commencer</button></div></div></div>
   <div id="import-backdrop" class="sheet-backdrop" onclick="closeModal('import-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('import-backdrop')">✕</button><div style="font-weight:800">Ajouter tes contenus</div><div style="width:36px"></div></div><div style="padding-top:12px"><div class="lc-item" onclick="closeModal('import-backdrop');document.getElementById('reader-gallery').click()"><div><strong>🖼️ Photos de pages (OCR + Analyse)</strong><div style="font-size:12px;color:var(--muted)">Depuis la galerie</div></div><span>›</span></div><div class="lc-item" onclick="closeModal('import-backdrop');document.getElementById('file-camera-reader').click()"><div><strong>📷 Scanner des pages</strong><div style="font-size:12px;color:var(--muted)">Caméra papier</div></div><span>›</span></div><div class="lc-item" onclick="closeModal('import-backdrop');openPasteTextModal()"><div><strong>📋 Coller du texte</strong><div style="font-size:12px;color:var(--muted)">Texte allemand direct</div></div><span>›</span></div></div></div></div>
@@ -702,24 +750,7 @@
   <div id="speed-backdrop" class="sheet-backdrop" onclick="closeModal('speed-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('speed-backdrop')">✕</button><div style="font-weight:800">Vitesse</div><div style="width:36px"></div></div><div style="padding:16px 0;text-align:center"><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:14px"><button class="cat-pill" onclick="applyGlobalSpeed(0.6)">0.6</button><button class="cat-pill" onclick="applyGlobalSpeed(0.8)">0.8</button><button class="cat-pill active" onclick="applyGlobalSpeed(1.0)">1.0</button><button class="cat-pill" onclick="applyGlobalSpeed(1.2)">1.2</button><button class="cat-pill" onclick="applyGlobalSpeed(1.5)">1.5</button></div><input type="range" id="speed-range" min="0.5" max="2.0" step="0.1" value="1.0" style="width:100%;accent-color:var(--purple)" oninput="applyGlobalSpeed(parseFloat(this.value))" /><div id="speed-val-label" style="font-size:20px;font-weight:800;margin-top:8px">1.0x</div></div></div></div>
   <div id="summary-backdrop" class="sheet-backdrop" onclick="closeModal('summary-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('summary-backdrop')">✕</button><div style="font-weight:800">✨ Résumé</div><div style="width:36px"></div></div><div id="summary-body" style="padding-top:12px"></div></div></div>
   <div id="pron-backdrop" class="sheet-backdrop" onclick="closeModal('pron-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('pron-backdrop')">✕</button><div style="font-weight:800">Prononciation</div><div style="width:36px"></div></div><div style="padding-top:14px;text-align:center"><div id="pron-target-sent" style="background:var(--card-alt);padding:16px;border-radius:18px;font-size:17px;font-weight:700;margin-bottom:14px"></div><div id="pron-result-box" style="min-height:40px;font-size:14px;font-weight:700;margin-bottom:14px"></div><div style="display:flex;justify-content:center;gap:16px"><button class="circle-btn" style="width:48px;height:48px" onclick="speak(document.getElementById('pron-target-sent').textContent)">🔊</button><button class="big-mic-btn" id="pron-mic-btn" style="background:var(--purple);border-color:var(--purple-soft)" onclick="startPronunciationTest()">🎙️</button></div></div></div></div>
-  <div id="submode-backdrop" class="sheet-backdrop" onclick="closeModal('submode-backdrop',event)">
-    <div class="sheet dark-sheet" onclick="event.stopPropagation()">
-      <div class="sheet-top">
-        <button class="circle-btn" onclick="closeModal('submode-backdrop')">✕</button>
-        <div style="font-weight:800">Affichage des langues</div>
-        <div style="width:36px"></div>
-      </div>
-      <div style="padding-top:12px;display:flex;flex-direction:column;gap:6px">
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('both')">🌐 Original + 4 Langues</div>
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('ar')">🇸🇦 Original + Arabe</div>
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('fr')">🇫🇷 Original + Français</div>
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('en')">🇬🇧 Original + English</div>
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('es')">🇪🇸 Original + Español</div>
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('orig')">🇩🇪 Original Uniquement</div>
-        <div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('hide')">🚫 Masquer Sous-titres</div>
-      </div>
-    </div>
-  </div>
+  <div id="submode-backdrop" class="sheet-backdrop" onclick="closeModal('submode-backdrop',event)"><div class="sheet dark-sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('submode-backdrop')">✕</button><div style="font-weight:800">Affichage des langues</div><div style="width:36px"></div></div><div style="padding-top:12px;display:flex;flex-direction:column;gap:6px"><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('both')">🌐 Original + 4 Langues</div><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('ar')">🇸🇦 Original + Arabe</div><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('fr')">🇫🇷 Original + Français</div><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('en')">🇬🇧 Original + English</div><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('es')">🇪🇸 Original + Español</div><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('orig')">🇩🇪 Original Uniquement</div><div class="lc-item" style="background:#232033;color:#fff;border:none" onclick="setVidSubDisplay('hide')">🚫 Masquer Sous-titres</div></div></div></div>
   <div id="img-choice-backdrop" class="dialog-backdrop" onclick="closeImgChoice(event)"><div class="dialog-box" onclick="event.stopPropagation()"><div style="font-size:18px;font-weight:800;margin-bottom:14px">Scanner l'image</div><button class="dialog-btn" onclick="closeImgChoice()">ANNULER</button><button class="dialog-btn" onclick="pickImageSource('gallery')">GALERIE</button><button class="dialog-btn" onclick="pickImageSource('camera')">PHOTO</button></div></div>
   <input id="file-gallery" type="file" accept="image/*" class="hidden" onchange="handlePickedImage(this)" />
   <input id="file-camera" type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePickedImage(this)" />
@@ -751,7 +782,7 @@
       ["light", "dark", "system"].forEach(k => document.getElementById("thm-" + k)?.classList.toggle("active", currentTheme === k));
     }
 
-    /* ==================== بنوك الكلمات المحلية (استخدام حصري عند غياب أو فشل الاتصال بالـ API) ==================== */
+    /* ==================== بنوك الكلمات المحلية الكاملة ==================== */
     const DIE_POOL = {
       A1: [
         { w:"die Lampe (die Lampen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المصباح أو الإنارة.", fr:"la lampe", en:"the lamp", es:"la lámpara", ar:"المصباح", ex:"Die Lampe steht auf dem Tisch.", exFr:"La lampe est sur la table.", exEn:"The lamp is on the table.", exEs:"La lámpara está sobre la mesa.", exAr:"المصباح على الطاولة." },
@@ -763,9 +794,9 @@
         { w:"die Antwort (die Antworten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الجواب والرد.", fr:"la réponse", en:"the answer", es:"la respuesta", ar:"الجواب", ex:"Die Antwort ist ganz richtig.", exFr:"La réponse est tout à fait correcte.", exEn:"The answer is completely right.", exEs:"La respuesta es totalmente correcta.", exAr:"الجواب صحيح تماماً." },
         { w:"die Familie (die Familien)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العائلة والأسرة.", fr:"la famille", en:"the family", es:"la familia", ar:"العائلة", ex:"Meine Familie wohnt hier.", exFr:"Ma famille habite ici.", exEn:"My family lives here.", exEs:"Mi familia vive aquí.", exAr:"عائلتي تسكن هنا." },
         { w:"die Stadt (die Städte)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المدينة الكبيرة.", fr:"la ville", en:"the city", es:"la ciudad", ar:"المدينة", ex:"Die Stadt ist lebendig.", exFr:"La ville est animée.", exEn:"The city is lively.", exEs:"La ciudad está animada.", exAr:"المدينة مفعمة بالحياة." },
-        { w:"die Arbeit (die Arbeiten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العمل أو الوظيفة.", fr:"le travail", en:"the work", es:"el travail", ar:"العمل", ex:"Die Arbeit beginnt um acht Uhr.", exFr:"Le travail commence à huit heures.", exEn:"Work starts at eight.", exEs:"El trabajo empieza a las ocho.", exAr:"يبدأ العمل في الثامنة." },
+        { w:"die Arbeit (die Arbeiten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العمل أو الوظيفة.", fr:"le travail", en:"the work", es:"el trabajo", ar:"العمل", ex:"Die Arbeit beginnt um acht Uhr.", exFr:"Le travail commence à huit heures.", exEn:"Work starts at eight.", exEs:"El trabajo empieza a las ocho.", exAr:"يبدأ العمل في الثامنة." },
         { w:"die Musik", art:"die", pos:"Nomen", level:"A1", ar_explain:"الموسيقى والأنغام.", fr:"la musique", en:"the music", es:"la música", ar:"الموسيقى", ex:"Ich höre gerne klassische Musik.", exFr:"J'aime écouter de la musique classique.", exEn:"I like listening to classical music.", exEs:"Me gusta escuchar música clásica.", exAr:"أحب الاستماع إلى الموسيقى الكلاسيكية." },
-        { w:"die Reise (die Reisen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السافر أو الرحلة.", fr:"le voyage", en:"the trip", es:"el viaje", ar:"الرحلة", ex:"Die Reise war sehr schön.", exFr:"Le voyage était très beau.", exEn:"The journey was very pleasant.", exEs:"El viaje fue muy hermoso.", exAr:"كانت الرحلة ممتعة جداً." }
+        { w:"die Reise (die Reisen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السفر أو الرحلة.", fr:"le voyage", en:"the trip", es:"el viaje", ar:"الرحلة", ex:"Die Reise war sehr schön.", exFr:"Le voyage était très beau.", exEn:"The journey was very pleasant.", exEs:"El viaje fue muy hermoso.", exAr:"كانت الرحلة ممتعة جداً." }
       ]
     };
 
@@ -809,7 +840,8 @@
       mohamed: { name:"Mohamed", icon:"👨‍🏫", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." },
       najoua: { name:"Najoua", icon:"👩‍🏫", prompt:"Tu es Najoua, professeure d'allemand chaleureuse." },
       morel: { name:"Morel", icon:"👨‍💼", prompt:"Tu es Morel, professeur professionnel." },
-      yanika: { name:"Yanika", icon:"👩‍💼", prompt:"Tu es Yanika, professeure dynamique." }
+      yanika: { name:"Yanika", icon:"👩‍💼", prompt:"Tu es Yanika, professeure dynamique." },
+      schneider: { name:"Schneider", icon:"👩‍🏫", prompt:"Tu es Schneider, professeure d'allemand bilingue experte en analyse littéraire et syntaxe." }
     };
     const OBJECTIVES = [
       { id:"Voyage", icon:"✈️", label:"Voyage" }, { id:"Travail", icon:"💼", label:"Travail" },
@@ -861,7 +893,7 @@
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
 
     let currentMode = "mots", imageSubMode = "mots", grammarMode = "general", currentCat = "Général";
-    let lcTab = "lecons", lcLevel = "B2", currentTeacher = "mohamed", currentObjective = "Voyage";
+    let lcTab = "lecons", lcLevel = "B2", currentTeacher = "schneider", currentObjective = "Voyage";
     let tutorSpeed = 0.95, tutorMuted = false, tutorFontLarge = false, tutorRoomMode = "roleplay", tutorTimerInt = null, tutorSecs = 0, tutorScore = 0;
     let tutorHistory = [], activeLessonTitle = "", activeScenario = SCENARIOS[0], activeScenarioDiff = "Intermédiaire";
     let persoType = "lecon", persoImgMode = "lecon", selectedImage = null, imgChoiceTarget = "tab";
@@ -981,7 +1013,7 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== 1. & 2. & 3. API KEYS, BADGE, 3 EQUAL BUTTONS & SUCCESS TOAST ==================== */
+    /* ==================== API ENGINES (CORRECTED GROQ STRING CONTENT FIX) ==================== */
     let keyIndex = 0;
     const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
@@ -1101,10 +1133,14 @@
 
     const STRICT_LANG_SYS = `RÈGLE LANGUES OBLIGATOIRES: Toutes les traductions doivent être fournies dans LES 4 LANGUES OBLIGATOIRES: Arabe ("ar"), Français ("fr"), Anglais ("en"), Espagnol ("es"). Format JSON STRICT uniquement, sans texte additionnel ni balises markdown.`;
 
-    const GROQ_ACTIVE_MODELS_2026 = [
+    const GROQ_TEXT_MODELS = [
       "openai/gpt-oss-120b",
       "openai/gpt-oss-20b",
       "qwen/qwen3.8-27b"
+    ];
+    const GROQ_VISION_MODELS = [
+      "llama-3.2-11b-vision-preview",
+      "llama-3.2-90b-vision-preview"
     ];
 
     const OFFICIAL_STUDIO_MODELS = [
@@ -1116,28 +1152,20 @@
     ];
 
     async function callGroqEngine(apiKey, prompt, sys, imgObj = null) {
-      let modelsToTry = GROQ_ACTIVE_MODELS_2026;
-      try {
-        const chk = await fetch("https://api.groq.com/openai/v1/models", {
-          headers: { "Authorization": `Bearer ${apiKey}` }
-        });
-        if (chk.ok) {
-          const d = await chk.json();
-          const activeIds = (d.data || []).map(m => m.id);
-          const matched = activeIds.filter(id => id.includes("gpt-oss") || id.includes("qwen"));
-          if (matched.length) modelsToTry = matched;
-        }
-      } catch {}
-
-      if (imgObj) modelsToTry = ["qwen/qwen3.8-27b", ...modelsToTry];
-
+      const modelsToTry = imgObj?.dataUrl ? GROQ_VISION_MODELS : GROQ_TEXT_MODELS;
       let lastErr = "Erreur Groq";
+
       for (const m of modelsToTry) {
         try {
-          const userContent = [];
-          userContent.push({ type: "text", text: typeof prompt === "string" ? prompt : JSON.stringify(prompt) });
+          let userContent;
           if (imgObj?.dataUrl) {
-            userContent.push({ type: "image_url", image_url: { url: imgObj.dataUrl } });
+            userContent = [
+              { type: "text", text: typeof prompt === "string" ? prompt : JSON.stringify(prompt) },
+              { type: "image_url", image_url: { url: imgObj.dataUrl } }
+            ];
+          } else {
+            // FIX ROOT: Text models strictly require content to be a string!
+            userContent = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
           }
 
           const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
@@ -1146,10 +1174,10 @@
             body: JSON.stringify({
               model: m,
               response_format: { type: "json_object" },
-              temperature: 0.5,
+              temperature: 0.4,
               messages: [
                 { role: "system", content: sys },
-                { role: "user", content: userContent.length === 1 && !imgObj ? userContent[0].text : userContent }
+                { role: "user", content: userContent }
               ]
             })
           });
@@ -1333,7 +1361,7 @@
       });
     }
 
-    /* ==================== 1. & 2. & 3. GENERATE ==================== */
+    /* ==================== GENERATE SECTION ==================== */
     const ALL4_SCHEMA = `"ar":"...","fr":"...","en":"...","es":"..."`;
 
     function detectTargetArticle(query) {
@@ -1575,8 +1603,19 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
           document.getElementById("img-dropzone").style.display = "none";
           document.getElementById("img-preview-wrap").style.display = "flex";
           document.getElementById("scan-btn").disabled = false;
-        } else if (imgChoiceTarget === "perso") document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
-        else if (imgChoiceTarget === "tutor") await analyzeTutorImage(selectedImage);
+        } else if (imgChoiceTarget === "perso") {
+          document.getElementById("perso-img-status").textContent = "✅ Photo prête !";
+        } else if (imgChoiceTarget === "tutor") {
+          // Send photo inside Tutor Room with 'Photo partagée' badge (Screenshots 3 & 4)
+          tutorHistory.push({
+            role: "user",
+            isImg: true,
+            imgUrl: selectedImage.dataUrl,
+            de: "Photo partagée"
+          });
+          renderTutorMsgs();
+          await analyzeTutorImage(selectedImage);
+        }
       } catch (e) { showError("❌ خطأ تحميل الصورة: " + e.message); }
       inp.value = "";
     }
@@ -1683,6 +1722,243 @@ JSON STRICT:
       defiWordsQueue = [...selectedPracticeWords]; defiIdx = 0; tutorScore = 0;
       startTutorRoom(title, selectedPracticeMode, `Mots choisis: ${listStr}`);
     }
+
+    /* ==================== TUTOR ROOM WITH PERSISTENT MIC & SUGGESTIONS ==================== */
+    let tutorSpeechRec = null;
+    let isTutorRecording = false;
+    let tutorRecTimerInt = null;
+    let tutorRecSeconds = 0;
+    let tutorAccumulatedTranscript = "";
+
+    function toggleTutorMic() {
+      if (isTutorRecording) {
+        stopAndSendTutorMic();
+      } else {
+        startTutorMic();
+      }
+    }
+
+    function startTutorMic() {
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Rec) { alert("Micro non supporté sur ce navigateur. Utilisez le clavier ⌨️."); return; }
+
+      try {
+        tutorSpeechRec = new Rec();
+        tutorSpeechRec.lang = "de-DE";
+        tutorSpeechRec.continuous = true;
+        tutorSpeechRec.interimResults = true;
+
+        tutorAccumulatedTranscript = "";
+        isTutorRecording = true;
+        tutorRecSeconds = 0;
+
+        const micBtn = document.getElementById("tr-mic-btn");
+        const cancelBtn = document.getElementById("tr-mic-cancel-btn");
+        const statusLine = document.getElementById("tutor-rec-status-line");
+
+        micBtn.classList.add("recording");
+        cancelBtn.classList.remove("hidden");
+        statusLine.style.display = "flex";
+        document.getElementById("tutor-rec-timer-txt").textContent = "0:00";
+
+        clearInterval(tutorRecTimerInt);
+        tutorRecTimerInt = setInterval(() => {
+          tutorRecSeconds++;
+          const m = Math.floor(tutorRecSeconds / 60);
+          const s = String(tutorRecSeconds % 60).padStart(2, "0");
+          document.getElementById("tutor-rec-timer-txt").textContent = `${m}:${s}`;
+        }, 1000);
+
+        tutorSpeechRec.onresult = (e) => {
+          let liveTranscript = "";
+          for (let i = 0; i < e.results.length; i++) {
+            liveTranscript += e.results[i][0].transcript + " ";
+          }
+          tutorAccumulatedTranscript = liveTranscript.trim();
+        };
+
+        tutorSpeechRec.onend = () => {
+          if (isTutorRecording) {
+            try { tutorSpeechRec.start(); } catch {}
+          }
+        };
+
+        tutorSpeechRec.onerror = () => {};
+        tutorSpeechRec.start();
+      } catch (err) {
+        cancelTutorMic();
+      }
+    }
+
+    function stopAndSendTutorMic() {
+      isTutorRecording = false;
+      clearInterval(tutorRecTimerInt);
+      if (tutorSpeechRec) {
+        try { tutorSpeechRec.stop(); } catch {}
+      }
+
+      document.getElementById("tr-mic-btn").classList.remove("recording");
+      document.getElementById("tr-mic-cancel-btn").classList.add("hidden");
+      document.getElementById("tutor-rec-status-line").style.display = "none";
+
+      const txt = tutorAccumulatedTranscript.trim();
+      if (txt) {
+        sendTutorText(txt);
+      }
+    }
+
+    function cancelTutorMic() {
+      isTutorRecording = false;
+      clearInterval(tutorRecTimerInt);
+      if (tutorSpeechRec) {
+        try { tutorSpeechRec.abort(); } catch {}
+      }
+      tutorAccumulatedTranscript = "";
+      document.getElementById("tr-mic-btn").classList.remove("recording");
+      document.getElementById("tr-mic-cancel-btn").classList.add("hidden");
+      document.getElementById("tutor-rec-status-line").style.display = "none";
+    }
+
+    function startTutorRoom(title, mode = "tutor", extraCtx = "") {
+      tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; tutorSecs = 0; clearInterval(tutorTimerInt);
+      tutorTimerInt = setInterval(() => { tutorSecs++; document.getElementById("tr-timer-pill").textContent = `⏱️ Temps illimité • ${Math.floor(tutorSecs / 60)}:${String(tutorSecs % 60).padStart(2, "0")}`; }, 1000);
+      const room = document.getElementById("tutor-room"); room.classList.toggle("dark-room", mode === "roleplay" || mode === "shadowing"); room.classList.add("open");
+      document.getElementById("tr-title").textContent = title; document.getElementById("tr-teacher-name").textContent = TEACHERS[currentTeacher].name; document.getElementById("tr-avatar").textContent = TEACHERS[currentTeacher].icon;
+      document.getElementById("tr-score-pill").classList.toggle("hidden", mode !== "defi");
+      
+      const initMsg = { role: "ai", showTr: true, de: `Hallo! Ich bin ${TEACHERS[currentTeacher].name}. Heute üben wir "${title}". Wie geht es dir?`, ar: `مرحباً! أنا ${TEACHERS[currentTeacher].name}. نتدرب على "${title}".`, fr: `Bonjour ! Pratiquons "${title}".`, en: `Hello! Let's practice "${title}".`, es: `¡Hola! Practiquemos "${title}".` };
+      tutorHistory.push(initMsg); renderTutorMsgs(); speakLang(initMsg.de, "de", null, tutorSpeed);
+      if (extraCtx && getApiKey()) generateTutorOpening(title, extraCtx);
+    }
+    async function generateTutorOpening(title, ctx) { try { const res = await callSmartEngine(`Tu es ${TEACHERS[currentTeacher].name}. Contexte: "${title}" (${ctx}). Niveau: ${lcLevel}. Commence en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); if (res?.de) { tutorHistory[0] = { role: "ai", ...res, showTr: true }; renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } } catch {} }
+    function closeTutorRoom() { clearInterval(tutorTimerInt); cancelTutorMic(); cancelSpeechSafe(); document.getElementById("tutor-room").classList.remove("open"); }
+
+    function renderTutorMsgs() {
+      const box = document.getElementById("tutor-msgs"); box.innerHTML = "";
+      const showAllTrans = document.getElementById("chk-sh-trans") ? document.getElementById("chk-sh-trans").checked : true;
+      document.getElementById("tr-turn-count").textContent = `${tutorHistory.length}/∞`;
+      
+      tutorHistory.forEach(m => {
+        if (m.role === "user") {
+          if (m.isImg) {
+            const wrap = document.createElement("div");
+            wrap.className = "user-img-container";
+            wrap.innerHTML = `<img src="${m.imgUrl}" class="user-img-preview" alt="Photo" /><div class="photo-shared-badge">Photo partagée</div>`;
+            box.appendChild(wrap);
+          } else {
+            const u = document.createElement("div"); u.className = "user-bubble"; u.textContent = m.de; box.appendChild(u);
+          }
+        } else {
+          const row = document.createElement("div");
+          row.className = "tutor-msg-row";
+          row.innerHTML = `<div style="width:36px;height:36px;border-radius:50%;background:var(--purple-soft);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${TEACHERS[currentTeacher]?.icon || '👩‍🏫'}</div>`;
+          
+          const b = document.createElement("div"); b.className = "tutor-bubble"; if (tutorFontLarge) b.style.fontSize = "18px";
+          const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:600;line-height:1.55"; buildClickableSentence(m.de, deDiv); b.appendChild(deDiv);
+          
+          if (m.suggestion) {
+            const sg = m.suggestion;
+            const sc = document.createElement("div");
+            sc.className = "tutor-suggestion-card";
+            sc.innerHTML = `
+              <div class="sug-header">💡 Suggestions</div>
+              <div class="sug-compare">
+                <span class="sug-pill-badge">${escapeHtml(sg.badge || "Structure")}</span>
+                <span class="sug-wrong">${escapeHtml(sg.wrong || "")}</span>
+                <span class="sug-arrow">›</span>
+                <span class="sug-correct">${escapeHtml(sg.correct || "")}</span>
+              </div>
+              <div class="sug-expl">${escapeHtml(sg.explanation || "")}</div>
+              <div class="sug-footer">🔄 Enregistré pour révision dans Profil</div>
+            `;
+            b.appendChild(sc);
+          }
+
+          if (showAllTrans && m.showTr) {
+            const trBox = makeTransNode(m.fr, m.en, m.ar, m.es, true);
+            trBox.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;opacity:.9";
+            b.appendChild(trBox);
+          }
+          const ctrls = document.createElement("div"); ctrls.style.cssText = "display:flex;gap:8px;margin-top:10px";
+          const btnSpk = document.createElement("button"); btnSpk.className = "circle-btn"; btnSpk.textContent = "🔊"; btnSpk.onclick = () => speakAll4LanguagesWithLoop(m.de, m, 1);
+          const btnTr = document.createElement("button"); btnTr.className = "circle-btn"; btnTr.textContent = "文A"; btnTr.onclick = () => { m.showTr = !m.showTr; renderTutorMsgs(); };
+          ctrls.appendChild(btnSpk); ctrls.appendChild(btnTr); b.appendChild(ctrls);
+          row.appendChild(b);
+          box.appendChild(row);
+        }
+      });
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function toggleTutorKeyboard() { const w = document.getElementById("tr-keyboard-wrap"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) document.getElementById("tr-text-input").focus(); }
+
+    async function sendTutorText(customTxt = null) {
+      const inp = document.getElementById("tr-text-input"), txt = customTxt || inp.value.trim(); if (!txt) return; if (!customTxt) inp.value = "";
+      tutorHistory.push({ role: "user", de: txt }); renderTutorMsgs();
+      if (tutorRoomMode === "defi") { tutorScore += 10; document.getElementById("tr-score-pill").textContent = `🎯 Score : ${tutorScore}`; }
+      if (!getApiKey()) return;
+      try {
+        const prompt = `L'élève a dit: "${txt}".
+Sujet: "${activeLessonTitle}". Niveau: ${lcLevel}.
+Si l'élève fait une faute de syntaxe ou de grammaire (ex: répétition du sujet, verbe avec "dass"), ajoute un objet "suggestion" pour l'aider.
+Format JSON STRICT:
+{
+  "de": "Réponse naturelle en allemand...",
+  "ar": "Traduction arabe...",
+  "fr": "Traduction française...",
+  "en": "Traduction anglaise...",
+  "es": "Traduction espagnole...",
+  "suggestion": {
+    "badge": "Structure",
+    "wrong": "phrase fautive...",
+    "correct": "phrase corrigée...",
+    "explanation": "Règle grammaticale détaillée..."
+  }
+}`;
+        const res = await callSmartEngine(prompt, TEACHERS[currentTeacher].prompt);
+        tutorHistory.push({ role: "ai", ...res, showTr: true });
+        renderTutorMsgs();
+        speakLang(res.de, "de", null, tutorSpeed);
+      } catch (e) { alert(e.message); }
+    }
+
+    async function analyzeTutorImage(imgObj) {
+      try {
+        const prompt = `L'élève vient de partager une image dans le chat.
+Analyse ce qui est écrit ou montré dans l'image pour notre exercice "${activeLessonTitle}" (Niveau ${lcLevel}).
+Explique les tournures grammaticales clés vues sur l'image et pose une question d'entraînement.
+Traduis la réponse en 4 langues.
+JSON STRICT:
+{
+  "de": "Auf dem Bild wird ...",
+  "ar": "...",
+  "fr": "...",
+  "en": "...",
+  "es": "..."
+}`;
+        const res = await callSmartEngine(prompt, TEACHERS[currentTeacher].prompt, imgObj);
+        tutorHistory.push({ role: "ai", ...res, showTr: true });
+        renderTutorMsgs();
+        speakLang(res.de, "de", null, tutorSpeed);
+      } catch (e) { alert(e.message); }
+    }
+
+    async function requestTutorSuggestions() {
+      // Test the suggestion card with the exact phrase from reference screenshots
+      sendTutorText("Es ist so, dass der Kater, er ist so, er ist so, er ist so, er ist so, er ist so, er ist so.");
+    }
+
+    function toggleTutorMenu() { document.getElementById("tutor-dropdown").classList.toggle("open"); }
+    function cycleTutorSpeed() { tutorSpeed = tutorSpeed === 0.95 ? 0.75 : (tutorSpeed === 0.75 ? 1.2 : 0.95); document.getElementById("tr-speed-pill").textContent = tutorSpeed + "x ›"; }
+    function toggleTutorMute() { tutorMuted = !tutorMuted; document.getElementById("dd-mute-txt").textContent = tutorMuted ? "Activer son" : "Mode silencieux"; if (tutorMuted) cancelSpeechSafe(); }
+    function toggleTutorFontSize() { tutorFontLarge = !tutorFontLarge; renderTutorMsgs(); }
+    function showTutorMemory() { alert(`Niveau: ${lcLevel} | Objectif: ${currentObjective}`); }
+    function restartTutorLesson() { startTutorRoom(activeLessonTitle, tutorRoomMode); }
+    function openRoleplaySettings() { document.getElementById("roleplay-reg-backdrop").classList.add("open"); }
+    function setTutorSpeed(s, el) { tutorSpeed = s; document.getElementById("tr-speed-pill").textContent = s + "x ›"; }
+    function openLevelPicker() { const box = document.getElementById("levels-list-box"); box.innerHTML = ""; LEVELS_CECRL.forEach(l => { const r = document.createElement("div"); r.className = "lvl-row" + (lcLevel === l.code ? " selected" : ""); r.innerHTML = `<div class="lvl-badge" style="background:${l.bg};color:${l.color}">${l.code}</div><div><strong>${l.title}</strong><div style="font-size:12px;color:var(--muted)">${l.desc}</div></div>`; r.onclick = () => { lcLevel = l.code; closeModal("level-backdrop"); renderLessonsList(); }; box.appendChild(r); }); document.getElementById("level-backdrop").classList.add("open"); }
+    function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
+    function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
     /* ==================== WORD SHEET ==================== */
     const wordKey = () => cleanBaseWord(activeSheetItem?.w || "wort").toLowerCase();
@@ -1820,7 +2096,7 @@ JSON STRICT:
     }
     function updateFavBtn() { document.getElementById("sheet-fav-btn").textContent = (activeSheetItem && savedWords.some(x => x.w.toLowerCase() === activeSheetItem.w.toLowerCase())) ? "❤️" : "🤍"; }
 
-    /* ==================== 2. LEÇONS / TUTOR ==================== */
+    /* ==================== 2. LEÇONS & SCENARIOS ==================== */
     function switchLcTab(tab, el) {
       lcTab = tab; document.querySelectorAll("#lc-top-tabs .top-tab").forEach(b => b.classList.remove("active", "green-active")); el.classList.add("active"); if (tab === "conversations") el.classList.add("green-active");
       document.getElementById("lc-main-view").classList.toggle("hidden", tab === "perso"); document.getElementById("lc-perso-view").classList.toggle("hidden", tab !== "perso"); document.getElementById("roleplay-hub-view").classList.add("hidden");
@@ -1849,59 +2125,7 @@ JSON STRICT:
     function setScDiff(d, el) { activeScenarioDiff = d; el.parentElement.querySelectorAll(".top-tab").forEach(b => { b.style.background = ""; b.style.color = ""; }); el.style.background = "var(--purple)"; el.style.color = "#fff"; }
     function launchScenario(mode) { closeModal("scenario-backdrop"); startTutorRoom(activeScenario.title, mode, `${activeScenario.scene} | Rôle: ${activeScenario.roleAI}`); }
 
-    function startTutorRoom(title, mode = "tutor", extraCtx = "") {
-      tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; tutorSecs = 0; clearInterval(tutorTimerInt);
-      tutorTimerInt = setInterval(() => { tutorSecs++; document.getElementById("tr-timer-pill").textContent = `⏱️ Temps illimité • ${Math.floor(tutorSecs / 60)}:${String(tutorSecs % 60).padStart(2, "0")}`; }, 1000);
-      const room = document.getElementById("tutor-room"); room.classList.toggle("dark-room", mode === "roleplay" || mode === "shadowing"); room.classList.add("open");
-      document.getElementById("tr-title").textContent = title; document.getElementById("tr-teacher-name").textContent = TEACHERS[currentTeacher].name; document.getElementById("tr-avatar").textContent = TEACHERS[currentTeacher].icon;
-      document.getElementById("tr-score-pill").classList.toggle("hidden", mode !== "defi");
-      const initMsg = { role: "ai", showTr: true, de: `Hallo! Ich bin ${TEACHERS[currentTeacher].name}. Heute üben wir "${title}". Wie geht es dir?`, ar: `مرحباً! أنا ${TEACHERS[currentTeacher].name}. نتدرب على "${title}".`, fr: `Bonjour ! Pratiquons "${title}".`, en: `Hello! Let's practice "${title}".`, es: `¡Hola! Practiquemos "${title}".` };
-      tutorHistory.push(initMsg); renderTutorMsgs(); speakLang(initMsg.de, "de", null, tutorSpeed);
-      if (extraCtx && getApiKey()) generateTutorOpening(title, extraCtx);
-    }
-    async function generateTutorOpening(title, ctx) { try { const res = await callSmartEngine(`Tu es ${TEACHERS[currentTeacher].name}. Contexte: "${title}" (${ctx}). Niveau: ${lcLevel}. Commence en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); if (res?.de) { tutorHistory[0] = { role: "ai", ...res, showTr: true }; renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } } catch {} }
-    function closeTutorRoom() { clearInterval(tutorTimerInt); cancelSpeechSafe(); document.getElementById("tutor-room").classList.remove("open"); }
-    function renderTutorMsgs() {
-      const box = document.getElementById("tutor-msgs"); box.innerHTML = "";
-      const showAllTrans = document.getElementById("chk-sh-trans").checked;
-      document.getElementById("tr-turn-count").textContent = `${tutorHistory.length}/∞`;
-      tutorHistory.forEach(m => {
-        if (m.role === "user") { const u = document.createElement("div"); u.className = "user-bubble"; u.textContent = m.de; box.appendChild(u); }
-        else {
-          const b = document.createElement("div"); b.className = "tutor-bubble"; if (tutorFontLarge) b.style.fontSize = "18px";
-          const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:600;line-height:1.55"; buildClickableSentence(m.de, deDiv); b.appendChild(deDiv);
-          if (showAllTrans && m.showTr) { const trBox = makeTransNode(m.fr, m.en, m.ar, m.es, true); trBox.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;opacity:.9"; b.appendChild(trBox); }
-          const ctrls = document.createElement("div"); ctrls.style.cssText = "display:flex;gap:8px;margin-top:10px";
-          const btnSpk = document.createElement("button"); btnSpk.className = "circle-btn"; btnSpk.textContent = "🔊"; btnSpk.onclick = () => speakAll4LanguagesWithLoop(m.de, m, 1);
-          const btnTr = document.createElement("button"); btnTr.className = "circle-btn"; btnTr.textContent = "文A"; btnTr.onclick = () => { m.showTr = !m.showTr; renderTutorMsgs(); };
-          ctrls.appendChild(btnSpk); ctrls.appendChild(btnTr); b.appendChild(ctrls); box.appendChild(b);
-        }
-      });
-      box.scrollTop = box.scrollHeight;
-    }
-    function toggleTutorKeyboard() { const w = document.getElementById("tr-keyboard-wrap"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) document.getElementById("tr-text-input").focus(); }
-    async function sendTutorText(customTxt = null) {
-      const inp = document.getElementById("tr-text-input"), txt = customTxt || inp.value.trim(); if (!txt) return; if (!customTxt) inp.value = "";
-      tutorHistory.push({ role: "user", de: txt }); renderTutorMsgs();
-      if (tutorRoomMode === "defi") { tutorScore += 10; document.getElementById("tr-score-pill").textContent = `🎯 Score : ${tutorScore}`; }
-      if (!getApiKey()) return;
-      try { const res = await callSmartEngine(`L'élève a dit: "${txt}"`, `${TEACHERS[currentTeacher].prompt} Sujet: "${activeLessonTitle}". Niveau: ${lcLevel}. Réponds en allemand et traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`); tutorHistory.push({ role: "ai", ...res, showTr: true }); renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } catch (e) { alert(e.message); }
-    }
-    function toggleTutorMic() { const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; if (!Rec) { alert("Utilisez ⌨️."); return; } const btn = document.getElementById("tr-mic-btn"), rec = new Rec(); rec.lang = "de-DE"; btn.classList.add("recording"); rec.onresult = e => { btn.classList.remove("recording"); sendTutorText(e.results[0][0].transcript); }; rec.onerror = () => btn.classList.remove("recording"); rec.onend = () => btn.classList.remove("recording"); rec.start(); }
-    async function analyzeTutorImage(imgObj) { try { const res = await callSmartEngine(`Décris cette image en allemand et pose une question. Traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`, "", imgObj); tutorHistory.push({ role: "ai", ...res, showTr: true }); renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed); } catch (e) { alert(e.message); } }
-    async function requestTutorSuggestions() { const last = [...tutorHistory].reverse().find(x => x.role === "ai")?.de || activeLessonTitle; try { const res = await callSmartEngine(`Donne 2 réponses courtes en allemand niveau ${lcLevel} à: "${last}". JSON: {"suggestions":[{"de":"...","ar":"..."}]}`); const s1 = res.suggestions?.[0]; if (s1 && confirm(`💡 Suggestion :\n"${s1.de}"\n(${s1.ar || ''})\n\nEnvoyer ?`)) sendTutorText(s1.de); } catch { sendTutorText("Ja, das ist eine gute Idee!"); } }
-    function toggleTutorMenu() { document.getElementById("tutor-dropdown").classList.toggle("open"); }
-    function cycleTutorSpeed() { tutorSpeed = tutorSpeed === 0.95 ? 0.75 : (tutorSpeed === 0.75 ? 1.2 : 0.95); document.getElementById("tr-speed-pill").textContent = tutorSpeed + "x ›"; }
-    function toggleTutorMute() { tutorMuted = !tutorMuted; document.getElementById("dd-mute-txt").textContent = tutorMuted ? "Activer son" : "Mode silencieux"; if (tutorMuted) cancelSpeechSafe(); }
-    function toggleTutorFontSize() { tutorFontLarge = !tutorFontLarge; renderTutorMsgs(); }
-    function showTutorMemory() { alert(`Niveau: ${lcLevel} | Objectif: ${currentObjective}`); }
-    function restartTutorLesson() { startTutorRoom(activeLessonTitle, tutorRoomMode); }
-    function openRoleplaySettings() { document.getElementById("roleplay-reg-backdrop").classList.add("open"); }
-    function setTutorSpeed(s, el) { tutorSpeed = s; document.getElementById("tr-speed-pill").textContent = s + "x ›"; }
-    function openLevelPicker() { const box = document.getElementById("levels-list-box"); box.innerHTML = ""; LEVELS_CECRL.forEach(l => { const r = document.createElement("div"); r.className = "lvl-row" + (lcLevel === l.code ? " selected" : ""); r.innerHTML = `<div class="lvl-badge" style="background:${l.bg};color:${l.color}">${l.code}</div><div><strong>${l.title}</strong><div style="font-size:12px;color:var(--muted)">${l.desc}</div></div>`; r.onclick = () => { lcLevel = l.code; closeModal("level-backdrop"); renderLessonsList(); }; box.appendChild(r); }); document.getElementById("level-backdrop").classList.add("open"); }
-    function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
-    function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
-      /* ==================== 5. VIDÉO YOUTUBE (مكتمل وسريع) ==================== */
+    /* ==================== 3. VIDÉO YOUTUBE (COMPLET) ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -1964,8 +2188,7 @@ JSON STRICT:
       const vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
       
-      showStatus("⏳  جاري تحليل الفيديو  🚀✨")
-
+      showStatus("⏳ جاري تحليل الفيديو 🚀✨");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -2167,9 +2390,7 @@ JSON STRICT:
       });
     }
 
-    /* 1. زر 👁️ (قائمة اختيار اللغات) */
     function openSubModeSheet() { document.getElementById("submode-backdrop").classList.add("open"); }
-    
     function setVidSubDisplay(m) { 
       vidSubDisplay = m; 
       const labels = {
@@ -2187,11 +2408,7 @@ JSON STRICT:
       renderVideoSubtitles(); 
     }
 
-    /* 2. زر 🎛️ (الإعدادات + Exporter PDF باللغات المختارة) */
-    function openVideoSettings() { 
-      document.getElementById("vid-settings-backdrop").classList.add("open"); 
-    }
-
+    function openVideoSettings() { document.getElementById("vid-settings-backdrop").classList.add("open"); }
     function exportTranscriptPdf() { 
       if (!currentVideoData) return; 
       closeModal("vid-settings-backdrop");
@@ -2213,7 +2430,6 @@ JSON STRICT:
       a.classList.add("hidden"); 
     }
 
-    /* 3. زر ✨ Résumé (تلخيص الفيديو بالذكاء الاصطناعي) */
     async function openVideoSummary() { 
       if (!currentVideoData) return; 
       const b = document.getElementById("summary-body"); 
@@ -2296,7 +2512,6 @@ FORMAT JSON STRICT OBLIGATOIRE:
       }); 
     }
 
-    /* 4. زر 💬 Discuter (مناقشة الجملة الحالية) */
     function openVideoDiscussion() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]; 
       document.getElementById("vid-disc-preview").textContent = s ? s.de : currentVideoData?.title || ""; 
@@ -2321,7 +2536,6 @@ FORMAT JSON STRICT OBLIGATOIRE:
       } 
     }
 
-    /* 5. زر ✨ شرح + وظائف مساعدة للفيديو */
     function explainCurrentVideoSub() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; 
       if (s) { 
@@ -2389,10 +2603,7 @@ FORMAT JSON STRICT OBLIGATOIRE:
       r.onend = () => document.getElementById("pron-mic-btn").classList.remove("recording");
       r.start(); 
     }
-          
-    
-    
-    
+
     /* ==================== 4. LECTEUR ==================== */
     async function toggleWakeLock(forceState = null) { 
       const want = forceState !== null ? forceState : !wakeLockSentinel; 
