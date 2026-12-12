@@ -1,238 +1,104 @@
-// api/yt-subs.js — Vercel Serverless Function
-export default async function handler(req, res) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Access-Control-Allow-Methods", "GET, OPTIONS");
-  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
-  res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=43200");
+export default async function handler(request) {
+  const headers = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Access-Control-Allow-Methods": "GET, OPTIONS"
+  };
 
-  if (req.method === "OPTIONS") return res.status(200).end();
+  if (request.method === "OPTIONS") return new Response(null, { status: 204, headers });
 
-  const videoId = (req.query.v || "").trim();
-  const langReq = (req.query.lang || "de").toLowerCase();
+  const url = new URL(request.url);
+  const videoId = url.searchParams.get("v");
+  if (!videoId) return new Response(JSON.stringify({ error: "Missing video ID" }), { status: 400, headers });
 
-  if (!videoId || !/^[\w-]{11}$/.test(videoId)) {
-    return res.status(400).json({ error: "invalid_video_id", message: "معرف الفيديو غير صالح." });
-  }
+  const fetchTracksWithClient = async (clientPayload) => {
+    try {
+      const playerRes = await fetch("https://www.youtube.com/youtubei/v1/player", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "Accept-Language": "de-DE,de;q=0.9" },
+        body: JSON.stringify({ videoId, context: { client: clientPayload } })
+      });
+      if (!playerRes.ok) return [];
+      const data = await playerRes.json();
+      return data?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
+    } catch { return []; }
+  };
+
+  const fetchTracksFromHtml = async () => {
+    try {
+      const res = await fetch(`https://www.youtube.com/watch?v=${videoId}&hl=de&bpctr=9999999999&has_verified=1`, {
+
+                              headers: { "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36", "Accept-Language": "de-DE,de;q=0.9" }
+      });
+      const html = await res.text();
+      const m = html.match(/"captionTracks":(\[.*?\])/);
+      return m ? JSON.parse(m[1]) : [];
+    } catch { return []; }
+  };
 
   try {
-    let captionTracks = [];
-
-    // 1. بروتوكول المشغل المضمن (WEB_EMBEDDED_PLAYER) - يتجاوز حظر الـ IP السحابي لـ Vercel
-    try {
-      const embedRes = await fetch("https://www.youtube.com/youtubei/v1/player", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36"
-        },
-        body: JSON.stringify({
-          videoId: videoId,
-          context: {
-            client: {
-              clientName: "WEB_EMBEDDED_PLAYER",
-              clientVersion: "1.20240614.00.00",
-              hl: langReq,
-              gl: "DE"
-            },
-            thirdParty: {
-              embedUrl: "https://www.youtube.com"
-            }
-          }
-        })
-      });
-
-      if (embedRes.ok) {
-        const d = await embedRes.json();
-        captionTracks = d?.captions?.playerCaptionsTracklistRenderer?.captionTracks || [];
-      }
-    } catch (e) {
-      console.warn("Embedded player fetch failed:", e.message);
+    let tracks = await fetchTracksWithClient({ clientName: "ANDROID", clientVersion: "19.09.37", hl: "de", gl: "DE" });
+    if (!tracks.length) tracks = await fetchTracksWithClient({ clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", clientVersion: "2.0", hl: "de", gl: "DE" });
+    if (!tracks.length) tracks = await fetchTracksWithClient({ clientName: "IOS", clientVersion: "19.09.3", hl: "de", gl: "DE" });
+    if (!tracks.length) tracks = await fetchTracksFromHtml();
+    if (!tracks.length) {
+      return new Response(JSON.stringify({ subtitles: [] }), { status: 200, headers });
     }
 
-    // 2. البديل عبر خوادم Invidious الآمنة لتفادي حظر Vercel
-    if (!captionTracks.length) {
-      const instances = [
-        `https://inv.nadeko.net/api/v1/captions/${videoId}`,
-        `https://yewtu.be/api/v1/captions/${videoId}`,
-        `https://invidious.jing.rocks/api/v1/captions/${videoId}`
-      ];
+    const pickTrack = (lang) =>
+      tracks.find(t => t.languageCode?.startsWith(lang) && t.kind !== "asr") ||
+      tracks.find(t => t.languageCode?.startsWith(lang));
 
-      for (const instUrl of instances) {
-        try {
-          const invRes = await fetch(instUrl, { headers: { "Accept": "application/json" }, signal: AbortSignal.timeout(3000) });
-          if (invRes.ok) {
-            const invData = await invRes.json();
-            const list = invData.captions || [];
-            if (list.length) {
-              const matched = list.find(c => c.languageCode === langReq) || list.find(c => c.languageCode === "de") || list[0];
-              if (matched && matched.url) {
-                // جلب الـ VTT وتحويله إلى صيغة التطبيق الموحدة
-                const vttUrl = matched.url.startsWith("http") ? matched.url : new URL(matched.url, instUrl).href;
-                const vttRes = await fetch(vttUrl);
-                if (vttRes.ok) {
-                  const vttText = await vttRes.text();
-                  const subs = parseVttSubtitles(vttText);
-                  if (subs.length) {
-                    return res.status(200).json({
-                      videoId,
-                      lang: matched.languageCode || langReq,
-                      kind: "manual",
-                      realTiming: true,
-                      subtitles: subs
-                    });
-                  }
-                }
-              }
-            }
-          }
-        } catch {}
-      }
-    }
+    const deTrack = pickTrack("de") || tracks[0];
+    if (!deTrack?.baseUrl) return new Response(JSON.stringify({ subtitles: [] }), { status: 200, headers });
 
-    if (!captionTracks.length) {
-      return res.status(404).json({ error: "no_captions", message: "لم يتم العثور على ترجمة مسجلة عبر خوادم يوتيوب." });
-    }
-
-    // تحديد أنسب مسار لغوي متاح
-    let selectedTrack = captionTracks.find(t => (t.languageCode === langReq || t.languageCode === "de-DE") && t.kind !== "asr")
-      || captionTracks.find(t => t.languageCode === langReq || t.languageCode === "de-DE")
-      || captionTracks.find(t => (t.languageCode || "").startsWith(langReq))
-      || captionTracks.find(t => t.languageCode === "ar" || (t.languageCode || "").startsWith("ar"))
-      || captionTracks[0];
-
-    const targetUrl = selectedTrack.baseUrl;
-    const isAsr = selectedTrack.kind === "asr";
-    let subs = [];
-
-    // قراءة توقيتات JSON3 لدعم الكاريوكي
-    try {
-      const json3Url = targetUrl.includes("fmt=") ? targetUrl : `${targetUrl}&fmt=json3`;
-      const jRes = await fetch(json3Url);
-      if (jRes.ok) {
-        const jData = await jRes.json();
-        if (Array.isArray(jData.events)) {
-          let runningIdx = 0;
-          for (const ev of jData.events) {
-            if (!ev.segs || !ev.segs.length) continue;
-            const segText = ev.segs.map(s => s.utf8 || "").join("").replace(/[\n\r]+/g, " ").trim();
-            if (!segText) continue;
-
-            const startSec = (ev.tStartMs || 0) / 1000;
-            const durSec = (ev.dDurationMs || 3000) / 1000;
-            const words = [];
-
-            for (const s of ev.segs) {
-              const wText = (s.utf8 || "").replace(/[\n\r]+/g, " ").trim();
-              if (wText) {
-                words.push({ w: wText, t: startSec + ((s.tOffsetMs || 0) / 1000) });
-              }
-            }
-
-            subs.push({
-              index: runningIdx++,
-              start: Math.round(startSec * 100) / 100,
-              duration: Math.round(durSec * 100) / 100,
-              de: segText,
-              timeLabel: formatSeconds(startSec),
-              words: words.length ? words : null
-            });
-          }
-        }
-      }
-    } catch {}
-
-    // بديل قراءة XML
-    if (!subs.length) {
+    const fetchJson3 = async (track) => {
+      if (!track?.baseUrl) return [];
       try {
-        const xmlRes = await fetch(targetUrl);
-        const xmlText = await xmlRes.text();
-        const regex = /<text\s+start="([\d.]+)"(?:\s+dur="([\d.]+)")?[^>]*>([\s\S]*?)<\/text>/gi;
-        let m, rIdx = 0;
-        while ((m = regex.exec(xmlText)) !== null) {
-          const startSec = parseFloat(m[1]) || 0;
-          const durSec = parseFloat(m[2]) || 3;
-          const rawTxt = decodeXmlEntities(m[3].replace(/<[^>]+>/g, "").trim());
-          if (rawTxt) {
-            subs.push({
-              index: rIdx++,
-              start: Math.round(startSec * 100) / 100,
-              duration: Math.round(durSec * 100) / 100,
-              de: rawTxt,
-              timeLabel: formatSeconds(startSec),
-              words: null
-            });
-          }
-        }
-      } catch {}
-    }
+        const cleanUrl = track.baseUrl.replace(/\\u0026/g, "&");
+        const r = await fetch(cleanUrl + "&fmt=json3");
+        const j = await r.json();
+        return (j.events || [])
+          .filter(e => e.segs)
+          .map(e => ({
+            start: (e.tStartMs || 0) / 1000,
+            dur: Math.max(1.2, (e.dDurationMs || 2800) / 1000),
+            txt: e.segs.map(s => s.utf8 || "").join("").replace(/\n/g, " ").replace(/\s+/g, " ").trim()
+          }))
+          .filter(x => x.txt);
+      } catch { return []; }
+    };
 
-    if (!subs.length) {
-      return res.status(404).json({ error: "no_subtitles_found", message: "تعذر تفكيك نصوص الترجمة." });
-    }
+    const deLines = await fetchJson3(deTrack);
+    const [arLines, frLines, enLines, esLines] = await Promise.all([
+      fetchJson3(pickTrack("ar")),
+      fetchJson3(pickTrack("fr")),
+      fetchJson3(pickTrack("en")),
+      fetchJson3(pickTrack("es"))
+    ]);
 
-    return res.status(200).json({
-      videoId,
-      lang: selectedTrack.languageCode || langReq,
-      kind: isAsr ? "asr" : "manual",
-      realTiming: true,
-      subtitles: subs
-    });
 
-  } catch (err) {
-    return res.status(500).json({ error: "server_error", message: err.message });
+
+const matchNearest = (arr, t) => arr.find(x => Math.abs(x.start - t) < 2.2)?.txt || "";
+
+    const subtitles = deLines.map((d, i) => ({
+      index: i,
+      start: d.start,
+      duration: d.dur,
+      timeLabel: `${Math.floor(d.start / 60)}:${String(Math.floor(d.start % 60)).padStart(2, "0")}`,
+      de: d.txt,
+      ar: matchNearest(arLines, d.start),
+      fr: matchNearest(frLines, d.start),
+      en: matchNearest(enLines, d.start),
+      es: matchNearest(esLines, d.start)
+    }));
+
+    return new Response(JSON.stringify({ subtitles }), { status: 200, headers });
+  } catch (e) {
+    return new Response(JSON.stringify({ error: e.message }), { status: 500, headers });
   }
 }
 
-function parseVttSubtitles(vttText) {
-  const lines = vttText.split(/\r?\n/).map(l => l.trim());
-  const res = [];
-  let rIdx = 0;
-  for (let i = 0; i < lines.length; i++) {
-    if (lines[i].includes("-->")) {
-      const parts = lines[i].split("-->").map(s => s.trim());
-      const start = parseVttTime(parts[0]);
-      const end = parseVttTime(parts[1]);
-      let txt = "";
-      while (i + 1 < lines.length && lines[i + 1] && !lines[i + 1].includes("-->")) {
-        txt += (txt ? " " : "") + lines[++i].replace(/<[^>]+>/g, "");
-      }
-      if (start !== null && txt) {
-        res.push({
-          index: rIdx++,
-          start: Math.round(start * 100) / 100,
-          duration: end ? Math.round((end - start) * 100) / 100 : 3.5,
-          de: txt.trim(),
-          timeLabel: formatSeconds(start),
-          words: null
-        });
-      }
-    }
-  }
-  return res;
-}
 
-function parseVttTime(str) {
-  const m = str.match(/(?:(\d{1,2}):)?(\d{2}):(\d{2})(?:\.(\d{3}))?/);
-  if (!m) return null;
-  const h = m[1] ? parseInt(m[1]) : 0;
-  const min = parseInt(m[2]);
-  const s = parseInt(m[3]);
-  const ms = m[4] ? parseInt(m[4]) : 0;
-  return h * 3600 + min * 60 + s + (ms / 1000);
-}
-
-function formatSeconds(sec) {
-  const s = Math.floor(sec || 0);
-  const m = Math.floor(s / 60);
-  const remSec = s % 60;
-  return `${m}:${String(remSec).padStart(2, "0")}`;
-}
-
-function decodeXmlEntities(str) {
-  return (str || "")
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
-    .replace(/&lt;/g, "<")
-    .replace(/&gt;/g, ">")
-    .replace(/&amp;/g, "&");
-}
+    
+    
