@@ -1901,7 +1901,7 @@ JSON STRICT:
     function openLevelPicker() { const box = document.getElementById("levels-list-box"); box.innerHTML = ""; LEVELS_CECRL.forEach(l => { const r = document.createElement("div"); r.className = "lvl-row" + (lcLevel === l.code ? " selected" : ""); r.innerHTML = `<div class="lvl-badge" style="background:${l.bg};color:${l.color}">${l.code}</div><div><strong>${l.title}</strong><div style="font-size:12px;color:var(--muted)">${l.desc}</div></div>`; r.onclick = () => { lcLevel = l.code; closeModal("level-backdrop"); renderLessonsList(); }; box.appendChild(r); }); document.getElementById("level-backdrop").classList.add("open"); }
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
     function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
-            /* ==================== 5. VIDÉO YOUTUBE (مزامنة دقيقة واستخراج الصوت) ==================== */
+      /* ==================== 5. VIDÉO YOUTUBE (مكتمل وسريع) ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
     function clearVideoHistory() { videoHistory = []; localStorage.setItem("dm_vid_history_v1", "[]"); renderVideoHistory(); }
     function renderVideoHistory() {
@@ -1943,7 +1943,6 @@ JSON STRICT:
       } catch { return ""; }
     }
 
-    // ترجمة سريعة في الخلفية للجمل بدون تعطيل فتح المشغل
     async function translateSubtitlesInBackground(subs) {
       for (let i = 0; i < subs.length; i += 5) {
         const batch = subs.slice(i, i + 5);
@@ -1953,7 +1952,6 @@ JSON STRICT:
           if (!s.en) s.en = await gtxTranslate(s.de, "en");
           if (!s.es) s.es = await gtxTranslate(s.de, "es");
         }));
-        // تحديث الواجهة كل دفعة بهدوء
         if (i % 15 === 0) renderVideoSubtitles();
       }
       renderVideoSubtitles();
@@ -1966,7 +1964,7 @@ JSON STRICT:
       const vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
       
-      showStatus("⏳ [Miraa Engine] جاري استخراج الكلام الحقيقي المنطوق وتوقيته...");
+      showStatus("⏳ جاري استخراج الكلام الحقيقي المنطوق وتوقيته...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -1994,13 +1992,11 @@ JSON STRICT:
           throw new Error("⚠️ لم نتمكن من استخراج جمل من هذا الفيديو.");
         }
 
-        // فتح المشغل فوراً مثل تطبيق Miraa تماماً دون انتظار
         currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, summaryAi: "", keyPoints: [], subtitles: subs };
         saveVideoToHistory(currentVideoData);
         openVideoPlayer();
         showStatus("");
 
-        // تشغيل الترجمة للغات الأربع في الخلفية
         translateSubtitlesInBackground(subs);
       } catch (e) { 
         showError(e.message); 
@@ -2087,7 +2083,6 @@ JSON STRICT:
       }, 120);
     }
 
-    // دالة إنشاء صندوق الترجمات المخصص حسب اللغة المختارة
     function renderSubLanguageDisplay(s) {
       if (vidSubDisplay === "hide" || vidSubDisplay === "orig") return null;
       const wrap = document.createElement("div");
@@ -2123,7 +2118,7 @@ JSON STRICT:
       document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
       
       if (!subs.length) { 
-        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل نصية لهذا الفيديو.</div>`; 
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل نصية لهذا الفيديو.<br><button class="dock-icon-btn" style="margin-top:10px" onclick="document.getElementById('vid-paste-sub-backdrop').classList.add('open')">📋 لصق النص يدوياً</button></div>`; 
         return; 
       }
       
@@ -2171,6 +2166,7 @@ JSON STRICT:
       });
     }
 
+    /* 1. زر 👁️ (قائمة اختيار اللغات) */
     function openSubModeSheet() { document.getElementById("submode-backdrop").classList.add("open"); }
     
     function setVidSubDisplay(m) { 
@@ -2190,19 +2186,24 @@ JSON STRICT:
       renderVideoSubtitles(); 
     }
 
+    /* 2. زر 🎛️ (الإعدادات + Exporter PDF باللغات المختارة) */
+    function openVideoSettings() { 
+      document.getElementById("vid-settings-backdrop").classList.add("open"); 
+    }
+
     function exportTranscriptPdf() { 
       if (!currentVideoData) return; 
+      closeModal("vid-settings-backdrop");
       const a = document.getElementById("pdf-export-area"); 
       a.classList.remove("hidden"); 
 
-      // الالتزام التام باللغات المختارة في وضع العرض الحالي
-      let contentHtml = `<h2>${escapeHtml(currentVideoData.title)}</h2>`;
+      let contentHtml = `<h2 style="margin-bottom:14px">${escapeHtml(currentVideoData.title)}</h2>`;
       currentVideoData.subtitles.forEach(s => {
-        contentHtml += `<p style="margin-bottom:10px"><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}`;
-        if (vidSubDisplay === "both" || vidSubDisplay === "ar") { if (s.ar) contentHtml += `<br><span style="direction:rtl;display:block">🇸🇦 ${escapeHtml(s.ar)}</span>`; }
-        if (vidSubDisplay === "both" || vidSubDisplay === "fr") { if (s.fr) contentHtml += `<br><span>🇫🇷 ${escapeHtml(s.fr)}</span>`; }
-        if (vidSubDisplay === "both" || vidSubDisplay === "en") { if (s.en) contentHtml += `<br><span>🇬🇧 ${escapeHtml(s.en)}</span>`; }
-        if (vidSubDisplay === "both" || vidSubDisplay === "es") { if (s.es) contentHtml += `<br><span>🇪🇸 ${escapeHtml(s.es)}</span>`; }
+        contentHtml += `<p style="margin-bottom:12px;border-bottom:1px solid #eee;padding-bottom:8px;"><strong>[${s.timeLabel}]</strong> ${escapeHtml(s.de)}`;
+        if (vidSubDisplay === "both" || vidSubDisplay === "ar") { if (s.ar) contentHtml += `<br><span style="direction:rtl;display:block;color:#333;">🇸🇦 ${escapeHtml(s.ar)}</span>`; }
+        if (vidSubDisplay === "both" || vidSubDisplay === "fr") { if (s.fr) contentHtml += `<br><span style="color:#444;">🇫🇷 ${escapeHtml(s.fr)}</span>`; }
+        if (vidSubDisplay === "both" || vidSubDisplay === "en") { if (s.en) contentHtml += `<br><span style="color:#444;">🇬🇧 ${escapeHtml(s.en)}</span>`; }
+        if (vidSubDisplay === "both" || vidSubDisplay === "es") { if (s.es) contentHtml += `<br><span style="color:#444;">🇪🇸 ${escapeHtml(s.es)}</span>`; }
         contentHtml += `</p>`;
       });
 
@@ -2210,6 +2211,185 @@ JSON STRICT:
       window.print(); 
       a.classList.add("hidden"); 
     }
+
+    /* 3. زر ✨ Résumé (تلخيص الفيديو بالذكاء الاصطناعي) */
+    async function openVideoSummary() { 
+      if (!currentVideoData) return; 
+      const b = document.getElementById("summary-body"); 
+      document.getElementById("summary-backdrop").classList.add("open");
+
+      if (currentVideoData.summaryAi && currentVideoData.summaryAi.length > 20) {
+        renderSummaryContent(currentVideoData.summaryAi, currentVideoData.keyPoints || []);
+        return;
+      }
+
+      b.innerHTML = `
+        <div style="text-align:center;padding:24px;color:var(--purple);font-weight:700">
+          <div style="font-size:32px;margin-bottom:8px;animation:pulse 1s infinite">✨</div>
+          جاري تلخيص الفيديو واستخراج أهم المحطات بالذكاء الاصطناعي...
+        </div>
+      `;
+
+      try {
+        if (!getApiKey()) {
+          b.innerHTML = `<div class="error-msg" style="display:block">يرجى إضافة مفتاح Groq أو Gemini في ⚙️ Config لتفعيل التلخيص.</div>`;
+          return;
+        }
+
+        const sampleText = (currentVideoData.subtitles || [])
+          .slice(0, 35)
+          .map(s => `[${s.timeLabel}] ${s.de}`)
+          .join("\n");
+
+        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".
+Contenu parlé:
+${sampleText}
+
+TÂCHE:
+1. Rédige un résumé pédagogique clair et captivant (en Français et en Arabe).
+2. Extrais 3 à 5 points clés essentiels avec leur timing approximatif ("time" et "seconds").
+
+FORMAT JSON STRICT OBLIGATOIRE:
+{
+  "summary": "Résumé en français et en arabe...",
+  "keyPoints": [
+    {"time": "0:09", "seconds": 9, "summary": "Titre du point clé"}
+  ]
+}`;
+
+        const res = await callSmartEngine(prompt);
+        if (res && res.summary) {
+          currentVideoData.summaryAi = res.summary;
+          currentVideoData.keyPoints = res.keyPoints || [];
+          saveVideoToHistory(currentVideoData);
+          renderSummaryContent(res.summary, res.keyPoints || []);
+        } else {
+          throw new Error("تعذر إنشاء التلخيص.");
+        }
+      } catch (err) {
+        b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message)}</div>`;
+      }
+    }
+
+    function renderSummaryContent(summaryText, keyPoints) {
+      const b = document.getElementById("summary-body");
+      let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);" dir="auto">${escapeHtml(summaryText)}</div>`;
+      if (keyPoints && keyPoints.length > 0) {
+        html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم المحطات في الفيديو:</div>`;
+      }
+      b.innerHTML = html;
+
+      (keyPoints || []).forEach(kp => { 
+        const r = document.createElement("div"); 
+        r.className = "lc-item"; 
+        r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
+        r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px">${escapeHtml(kp.time || "0:00")}</span><span style="font-size:13.5px;font-weight:600">${escapeHtml(kp.summary)}</span>`; 
+        r.onclick = () => { 
+          closeModal("summary-backdrop"); 
+          if (ytPlayer?.seekTo) { 
+            ytPlayer.seekTo(kp.seconds || 0, true); 
+            ytPlayer.playVideo(); 
+          } 
+        }; 
+        b.appendChild(r); 
+      }); 
+    }
+
+    /* 4. زر 💬 Discuter (مناقشة الجملة الحالية) */
+    function openVideoDiscussion() { 
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]; 
+      document.getElementById("vid-disc-preview").textContent = s ? s.de : currentVideoData?.title || ""; 
+      document.getElementById("vid-disc-backdrop").classList.add("open"); 
+    }
+
+    async function sendVidDisc(quick = null) { 
+      const inp = document.getElementById("vid-disc-input"), q = quick || inp.value.trim(); 
+      if (!q) return; 
+      if (!quick) inp.value = ""; 
+      const box = document.getElementById("vid-disc-msgs"), s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || ""; 
+      box.innerHTML += `<div class="user-bubble">${escapeHtml(q)}</div>`; 
+      try { 
+        const res = await callSmartEngine(`Action: "${q}" sur "${s}". 4 langues. JSON: {${ALL4_SCHEMA}}`); 
+        const b = document.createElement("div"); 
+        b.className = "tutor-bubble"; 
+        b.appendChild(makeTransNode(res.fr, res.en, res.ar, res.es, true)); 
+        box.appendChild(b); 
+        box.scrollTop = box.scrollHeight; 
+      } catch (e) { 
+        box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message)}</div>`; 
+      } 
+    }
+
+    /* 5. زر ✨ شرح + وظائف مساعدة للفيديو */
+    function explainCurrentVideoSub() { 
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; 
+      if (s) { 
+        openWordSheet({ w: s, ex: s }, true); 
+        switchSheetMode("gram"); 
+        sendWordTabQuery("gram", `اشرح هذه الجملة وقواعدها النحوية بالتفصيل: "${s}"`); 
+      } else {
+        alert("يرجى تشغيل الفيديو أولاً لتحديد جملة لشرحها.");
+      }
+    }
+
+    function applyPastedVideoSubs() { 
+      const raw = document.getElementById("vid-paste-sub-txt").value.trim(); 
+      if (!raw || !currentVideoData) return; 
+      closeModal("vid-paste-sub-backdrop"); 
+      currentVideoData.subtitles = raw.split(/\n+/).map(l => l.trim()).filter(Boolean).map((l, i) => ({ 
+        index: i, start: i * 5, duration: 5, timeLabel: `0:${String(i * 5).padStart(2, "0")}`, de: l, ar: "", fr: "", en: "", es: "" 
+      })); 
+      renderVideoSubtitles(); 
+    }
+
+    function toggleBlindMode() { 
+      blindMode = !blindMode; blindStage = 1; 
+      document.getElementById("blind-mode-card").classList.toggle("hidden", !blindMode); 
+      if (blindMode && currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); 
+    }
+
+    function renderBlindCard(s) { 
+      document.getElementById("blind-time").textContent = "⏱️ " + s.timeLabel; 
+      document.getElementById("blind-badge").textContent = `À l'aveugle ${blindStage}/3`; 
+      const c = document.getElementById("blind-content"); c.innerHTML = ""; 
+      if (blindStage === 1) {
+        s.de.split(/\s+/).forEach(w => { const sk = document.createElement("span"); sk.className = "blind-skeleton"; sk.style.width = Math.max(24, w.length * 9) + "px"; c.appendChild(sk); }); 
+      } else if (blindStage === 2) { 
+        const d = document.createElement("div"); d.style.cssText = "font-size:17px;font-weight:800;color:var(--purple)"; buildClickableSentence(s.de, d); c.appendChild(d); 
+      } else { 
+        const d = document.createElement("div"); d.style.cssText = "font-size:17px;font-weight:800"; buildClickableSentence(s.de, d); c.appendChild(d); c.appendChild(makeTransNode(s.fr, s.en, s.ar, s.es, true)); 
+      } 
+    }
+
+    function revealBlindSentence() { 
+      blindStage = (blindStage % 3) + 1; 
+      if (currentVideoData?.subtitles[vidActiveSubIdx]) renderBlindCard(currentVideoData.subtitles[vidActiveSubIdx]); 
+    }
+
+    function openPronunciationEval() { 
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || "Hallo!"; 
+      document.getElementById("pron-target-sent").textContent = s; 
+      document.getElementById("pron-result-box").textContent = "Appuyez sur le micro"; 
+      document.getElementById("pron-backdrop").classList.add("open"); 
+    }
+
+    function startPronunciationTest() { 
+      const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; 
+      if (!Rec) { alert("Micro non supporté."); return; } 
+      const target = document.getElementById("pron-target-sent").textContent.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); 
+      const r = new Rec(); r.lang = "de-DE"; document.getElementById("pron-mic-btn").classList.add("recording"); 
+      r.onresult = e => { 
+        document.getElementById("pron-mic-btn").classList.remove("recording"); 
+        const said = e.results[0][0].transcript, sw = said.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); 
+        const score = Math.round((target.filter(w => sw.includes(w)).length / Math.max(1, target.length)) * 100); 
+        document.getElementById("pron-result-box").innerHTML = `Score : <strong>${score}%</strong><br><small>"${escapeHtml(said)}"</small>`; 
+      }; 
+      r.onerror = () => document.getElementById("pron-mic-btn").classList.remove("recording");
+      r.onend = () => document.getElementById("pron-mic-btn").classList.remove("recording");
+      r.start(); 
+    }
+          
+    
     
     
     /* ==================== 4. LECTEUR ==================== */
