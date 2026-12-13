@@ -2768,7 +2768,7 @@ JSON STRICT:
       document.getElementById("summary-backdrop").classList.add("open");
 
       // إذا كان التلخيص موجوداً ومخزناً بالفعل نعرضه فوراً
-      if (currentVideoData.summaryAi) {
+      if (currentVideoData.summaryAi && typeof currentVideoData.summaryAi === "string" && currentVideoData.summaryAi.length > 20) {
         renderSummaryContent(currentVideoData.summaryAi, currentVideoData.keyPoints || []);
         return;
       }
@@ -2782,77 +2782,71 @@ JSON STRICT:
         }
 
         const sampleText = (currentVideoData.subtitles || []).slice(0, 45).map(s => `[${s.timeLabel}] ${s.de}`).join("\n");
-        const prompt = `Voici des extraits d'une vidéo allemande intitulée: "${currentVideoData.title}".
+        const prompt = `Résume cette vidéo allemande: "${currentVideoData.title}".
 Transcription:
 ${sampleText}
 
 TÂCHE OBLIGATOIRE:
-1. Fournis un résumé pédagogique complet en français et en arabe.
-2. Donne 3 à 5 moments clés avec "timeLabel" (format MM:SS) et "seconds" (nombre entier en secondes) et leur explication ("summary").
+1. Fournis un résumé clair et pédagogique en français et en arabe.
+2. Donne 3 à 5 moments clés avec "timeLabel" (format MM:SS) et "seconds" (en secondes) et leur explication ("summary").
 Retourne STRICTEMENT du JSON sous ce format:
 {
   "summary": "Résumé en français... \\n\\n العربية: ملخص باللغة العربية...",
   "keyPoints": [
-    { "timeLabel": "0:00", "seconds": 0, "summary": "Explication en français / بالعربية" }
+    { "timeLabel": "0:00", "seconds": 0, "summary": "Point clé / نقطة مهمة" }
   ]
 }`;
 
-        const res = await callSmartEngine(prompt);
-        if (res) {
-          // استخراج التلخيص بمرونة سواء كان نصاً أو كائناً أو مصفوفة
-          let finalSummary = "";
-          const rawSum = res.summary || res.resume || res.description || "";
-          if (typeof rawSum === "string") {
-            finalSummary = rawSum;
-          } else if (typeof rawSum === "object" && rawSum !== null) {
-            if (Array.isArray(rawSum)) {
-              finalSummary = rawSum.map(x => typeof x === "string" ? x : JSON.stringify(x)).join("\n• ");
-            } else {
-              const parts = [];
-              if (rawSum.fr) parts.push(`Français:\n${rawSum.fr}`);
-              if (rawSum.ar) parts.push(`العربية:\n${rawSum.ar}`);
-              if (!parts.length) {
-                Object.entries(rawSum).forEach(([k, v]) => parts.push(`${k}: ${v}`));
-              }
-              finalSummary = parts.join("\n\n");
+        const res = await callSmartEngine(prompt, "Tu es un expert en résumé vidéo multilingue.");
+        
+        let finalSummary = "";
+        const rawSum = res?.summary || res?.resume || res?.description || "";
+        if (typeof rawSum === "string") {
+          finalSummary = rawSum;
+        } else if (typeof rawSum === "object" && rawSum !== null) {
+          if (Array.isArray(rawSum)) {
+            finalSummary = rawSum.map(x => typeof x === "string" ? x : JSON.stringify(x)).join("\n• ");
+          } else {
+            const parts = [];
+            if (rawSum.fr) parts.push(`Français:\n${rawSum.fr}`);
+            if (rawSum.ar) parts.push(`العربية:\n${rawSum.ar}`);
+            if (!parts.length) {
+              Object.entries(rawSum).forEach(([k, v]) => parts.push(`${k}: ${v}`));
             }
+            finalSummary = parts.join("\n\n");
           }
-
-          if (!finalSummary) {
-            finalSummary = "تم استخراج محتوى الفيديو بنجاح، اطلع على النقاط الرئيسية أدناه.";
-          }
-
-          // ضبط الـ KeyPoints بدقة وتحويل الثواني الزائدة إلى توقيت حقيقي
-          const rawKp = res.keyPoints || res.points || res.moments || [];
-          const finalKp = Array.isArray(rawKp) ? rawKp.map(kp => {
-            let secs = parseInt(kp.seconds) || 0;
-            // إذا كان التوقيت ضخماً مثل 1104 نجعله ضمن حدود مدة الفيديو
-            if (secs > 7200) secs = Math.floor(secs / 100);
-            const m = Math.floor(secs / 60);
-            const s = String(secs % 60).padStart(2, "0");
-            return {
-              seconds: secs,
-              timeLabel: kp.timeLabel && !kp.timeLabel.includes(":") ? `${m}:${s}` : (kp.timeLabel || `${m}:${s}`),
-              summary: typeof kp.summary === "string" ? kp.summary : (kp.title || kp.desc || JSON.stringify(kp))
-            };
-          }) : [];
-
-          currentVideoData.summaryAi = finalSummary;
-          currentVideoData.keyPoints = finalKp;
-          saveVideoToHistory(currentVideoData);
-          renderSummaryContent(finalSummary, finalKp);
-        } else {
-          throw new Error("تعذر قراءة بيانات التلخيص من النموذج.");
         }
+
+        if (!finalSummary) {
+          finalSummary = "تم استخراج محتوى الفيديو بنجاح، اطلع على النقاط الرئيسية أدناه.";
+        }
+
+        const rawKp = res?.keyPoints || res?.points || res?.moments || [];
+        const finalKp = Array.isArray(rawKp) ? rawKp.map(kp => {
+          let secs = parseInt(kp.seconds) || 0;
+          if (secs > 7200) secs = Math.floor(secs / 60);
+          const m = Math.floor(secs / 60);
+          const s = String(secs % 60).padStart(2, "0");
+          return {
+            seconds: secs,
+            timeLabel: kp.timeLabel && String(kp.timeLabel).includes(":") ? kp.timeLabel : `${m}:${s}`,
+            summary: typeof kp.summary === "string" ? kp.summary : (kp.title || kp.desc || String(kp.summary || "Point clé"))
+          };
+        }) : [];
+
+        currentVideoData.summaryAi = finalSummary;
+        currentVideoData.keyPoints = finalKp;
+        saveVideoToHistory(currentVideoData);
+        renderSummaryContent(finalSummary, finalKp);
       } catch (err) {
-        b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message || String(err))}</div>`;
+        const errMsg = err && err.message ? err.message : String(err);
+        b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(errMsg)}</div>`;
       }
     }
 
     function renderSummaryContent(summaryText, keyPoints) {
       const b = document.getElementById("summary-body");
-      // تحويل آمن 100% يضمن أن المدخل نص دائماً لمنع خطأ replace is not a function
-      const safeText = typeof summaryText === "string" ? summaryText : JSON.stringify(summaryText);
+      const safeText = String(summaryText || "");
       
       let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);white-space:pre-line;" dir="auto">${escapeHtml(safeText)}</div>`;
       
@@ -2882,21 +2876,46 @@ Retourne STRICTEMENT du JSON sous ce format:
 
     function openVideoDiscussion() { 
       const s = currentVideoData?.subtitles[vidActiveSubIdx]; 
-      document.getElementById("vid-disc-preview").textContent = s ? s.de : currentVideoData?.title || ""; 
+      document.getElementById("vid-disc-preview").textContent = s ? s.de : (currentVideoData?.title || ""); 
       document.getElementById("vid-disc-backdrop").classList.add("open"); 
     }
 
+    // الدالة المصححة 100% لإرسال الأسئلة عبر زر ➤ في مناقشة الفيديو
     async function sendVidDisc(quick = null) { 
-      const inp = document.getElementById("vid-disc-input"), q = quick || inp.value.trim(); 
-      if (!q) return; if (!quick) inp.value = ""; 
-      const box = document.getElementById("vid-disc-msgs"), s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || ""; 
+      const inp = document.getElementById("vid-disc-input");
+      const q = quick || (inp ? inp.value.trim() : ""); 
+      if (!q) return; 
+      if (inp && !quick) inp.value = ""; 
+
+      const box = document.getElementById("vid-disc-msgs");
+      const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de || currentVideoData?.title || ""; 
+
       box.innerHTML += `<div class="user-bubble">${escapeHtml(q)}</div>`; 
+      box.scrollTop = box.scrollHeight;
+
       try { 
-        const res = await callSmartEngine(`Action: "${q}" sur "${s}". 4 langues. JSON: {${ALL4_SCHEMA}}`); 
-        const b = document.createElement("div"); b.className = "tutor-bubble"; 
-        b.appendChild(makeTransNode(res.fr, res.en, res.ar, res.es, true)); 
-        box.appendChild(b); box.scrollTop = box.scrollHeight; 
-      } catch (e) { box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message)}</div>`; } 
+        const prompt = `Tu es un professeur d'allemand interactif.
+Contexte (phrase ou titre de la vidéo): "${s}".
+Question ou consigne de l'étudiant: "${q}".
+
+Réponds de façon claire et pédagogique. Traduis obligatoirement la réponse dans les 4 langues demandées.
+JSON STRICT:
+{
+  "ar": "الجواب التوضيحي بالعربية",
+  "fr": "Réponse explicative en français",
+  "en": "Explanatory answer in English",
+  "es": "Respuesta explicativa en español"
+}`;
+        const res = await callSmartEngine(prompt, "Réponds toujours au format JSON strict."); 
+        const b = document.createElement("div"); 
+        b.className = "tutor-bubble"; 
+        b.appendChild(makeTransNode(res.fr || "", res.en || "", res.ar || "", res.es || "", true)); 
+        box.appendChild(b); 
+        box.scrollTop = box.scrollHeight; 
+      } catch (e) { 
+        box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message || "Erreur de réponse")}</div>`; 
+        box.scrollTop = box.scrollHeight;
+      } 
     }
 
     function explainCurrentVideoSub() { 
