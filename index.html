@@ -2675,14 +2675,23 @@ const TEACHERS = {
     function activateBackgroundMediaSession(titleText = "DeutschMaster", artistText = "محمد عطاءالله • نطق وتعلم") {
       try {
         if (!bgKeepAliveAudio) {
-          bgKeepAliveAudio = new Audio(SILENT_WAV_DATA);
+          // إنشاء تيار صامت حقيقي عبر Blob لضمان قبول متصفح الجوال في الخلفية
+          const silentBlob = new Blob([
+            new Uint8Array([
+              82,73,70,70,38,0,0,0,87,65,86,69,102,109,116,32,16,0,0,0,1,0,1,0,
+              64,83,0,0,128,16,0,0,2,0,16,0,100,97,116,97,2,0,0,0,0,0
+            ])
+          ], { type: "audio/wav" });
+          bgKeepAliveAudio = new Audio(URL.createObjectURL(silentBlob));
           bgKeepAliveAudio.loop = true;
-          bgKeepAliveAudio.volume = 0.05;
+          bgKeepAliveAudio.volume = 0.02;
         }
+
+        // تشغيل الصوت الصامت لإبقاء قنوات الأندرويد مفتوحة
         if (bgKeepAliveAudio.paused) {
           bgKeepAliveAudio.play().catch(() => {});
         }
-        
+
         if ("mediaSession" in navigator) {
           const displayTitle = currentVideoData?.title || titleText || "DeutschMaster Audio";
           const displayArtist = currentVideoData ? "YouTube • DeutschMaster" : artistText;
@@ -2697,39 +2706,43 @@ const TEACHERS = {
             ]
           });
 
-          // ضبط حالة التشغيل الفعلي لتضيء أزرار الإشعار
           const isVideoPlaying = ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1;
           navigator.mediaSession.playbackState = (isPlaying || isVideoPlaying || isRecording) ? "playing" : "paused";
 
-          // ربط زر التشغيل (Play)
-          navigator.mediaSession.setActionHandler("play", () => {
-            if (activeDoc) {
-              if (!isPlaying) togglePlay();
-            } else if (ytPlayer?.playVideo) {
-              ytPlayer.playVideo();
-            } else {
+          // ربط زر التشغيل من شاشة القفل والإشعارات
+          navigator.mediaSession.setActionHandler("play", async () => {
+            try {
               bgKeepAliveAudio?.play().catch(() => {});
-            }
+              if (activeDoc && !isPlaying) {
+                togglePlay();
+              } else if (ytPlayer?.playVideo) {
+                ytPlayer.playVideo();
+              } else if (fallbackAudioEl && fallbackAudioEl.paused) {
+                await fallbackAudioEl.play();
+              }
+            } catch {}
           });
 
-          // ربط زر الإيقاف المؤقت (Pause)
+          // ربط زر الإيقاف المؤقت من شاشة القفل والإشعارات
           navigator.mediaSession.setActionHandler("pause", () => {
-            if (activeDoc && isPlaying) {
-              stopPlayback();
-            } else if (ytPlayer?.pauseVideo && ytPlayer.getPlayerState?.() === 1) {
-              ytPlayer.pauseVideo();
-            } else {
-              cancelSpeechSafe();
-            }
+            try {
+              if (activeDoc && isPlaying) {
+                stopPlayback();
+              } else if (ytPlayer?.pauseVideo && ytPlayer.getPlayerState?.() === 1) {
+                ytPlayer.pauseVideo();
+              } else {
+                cancelSpeechSafe();
+              }
+            } catch {}
           });
 
-          // زر التقديم (5 ثوانٍ للأمام)
+          // ربط زر التقدم (5 ثوانٍ للأمام)
           navigator.mediaSession.setActionHandler("nexttrack", () => {
             if (activeDoc) nextSentence();
             else if (ytPlayer) vidSeekDelta(5);
           });
 
-          // زر الترجيع (5 ثوانٍ للوراء)
+          // ربط زر الترجيع (5 ثوانٍ للوراء)
           navigator.mediaSession.setActionHandler("previoustrack", () => {
             if (activeDoc) prevSentence();
             else if (ytPlayer) vidSeekDelta(-5);
