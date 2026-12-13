@@ -2659,7 +2659,7 @@ const TEACHERS = {
     let recognition = null, isRecording = false, finalTranscript = "", recTimerInt = null, recSeconds = 0;
     let pendingChatImg = null;
     let lastTutorImageObj = null;
-    /* ==================== SAFE AUDIO ENGINE ==================== */
+    /* ==================== SAFE AUDIO ENGINE + BACKGROUND MEDIA SESSION ==================== */
     const ttsSupported = () => typeof window !== "undefined" && "speechSynthesis" in window && !!window.speechSynthesis;
     let cachedVoices = [];
     if (ttsSupported()) {
@@ -2668,10 +2668,86 @@ const TEACHERS = {
     }
     let fallbackAudioEl = null, loopPlayToken = 0;
 
+    // مشغل صوت خفي صامت (Keep-Alive) لإبقاء التطبيق نشطاً في خلفية الهاتف/الحاسوب وعرضه في شريط الإشعارات
+    let bgKeepAliveAudio = null;
+    const SILENT_WAV_DATA = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
+
+    function activateBackgroundMediaSession(titleText = "DeutschMaster", artistText = "محمد عطاءالله • نطق وتعلم") {
+      try {
+        if (!bgKeepAliveAudio) {
+          bgKeepAliveAudio = new Audio(SILENT_WAV_DATA);
+          bgKeepAliveAudio.loop = true;
+          bgKeepAliveAudio.volume = 0.01;
+        }
+        if (bgKeepAliveAudio.paused) {
+          bgKeepAliveAudio.play().catch(() => {});
+        }
+        if ("mediaSession" in navigator) {
+          navigator.mediaSession.metadata = new MediaMetadata({
+            title: (titleText || "DeutschMaster Audio").slice(0, 60),
+            artist: artistText,
+            album: "DeutschMaster Pro",
+            artwork: [
+              { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
+              { src: "/icon-512.png", sizes: "512x512", type: "image/png" }
+            ]
+          });
+          navigator.mediaSession.playbackState = "playing";
+          navigator.mediaSession.setActionHandler("play", () => {
+            if (activeDoc) togglePlay();
+            else if (ytPlayer?.playVideo) ytPlayer.playVideo();
+            else bgKeepAliveAudio?.play().catch(() => {});
+          });
+          navigator.mediaSession.setActionHandler("pause", () => {
+            if (activeDoc && isPlaying) stopPlayback();
+            else if (ytPlayer?.pauseVideo && ytPlayer.getPlayerState?.() === 1) ytPlayer.pauseVideo();
+            else cancelSpeechSafe();
+          });
+          navigator.mediaSession.setActionHandler("previoustrack", () => {
+            if (activeDoc) prevSentence();
+            else if (ytPlayer) vidSeekDelta(-5);
+          });
+          navigator.mediaSession.setActionHandler("nexttrack", () => {
+            if (activeDoc) nextSentence();
+            else if (ytPlayer) vidSeekDelta(5);
+          });
+          navigator.mediaSession.setActionHandler("stop", () => {
+            if (activeDoc) stopPlayback();
+            cancelSpeechSafe();
+          });
+        }
+      } catch {}
+    }
+
+    function deactivateBackgroundMediaSession() {
+      try {
+        if (bgKeepAliveAudio && !bgKeepAliveAudio.paused) bgKeepAliveAudio.pause();
+        if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
+      } catch {}
+    }
+
+    // منع متصفح الجوال من إيقاف الفيديو أو الصوت عند إخفاء الصفحة أو الانتقال للخلفية
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "hidden") {
+        // الحفاظ على تشغيل فيديو اليوتيوب إن كان يعمل قبل إخفاء الصفحة
+        try {
+          if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1) {
+            activateBackgroundMediaSession(currentVideoData?.title || "Vidéo YouTube", "DeutschMaster Vidéo");
+            setTimeout(() => { try { ytPlayer.playVideo(); } catch {} }, 120);
+          } else if (isPlaying || isRecording) {
+            activateBackgroundMediaSession(isRecording ? "🎙️ Microphone actif" : "📖 Lecture en cours");
+          }
+        } catch {}
+      }
+    });
+
     function cancelSpeechSafe() {
       loopPlayToken++;
       if (ttsSupported()) { try { window.speechSynthesis.cancel(); } catch {} }
       if (fallbackAudioEl) { try { fallbackAudioEl.pause(); fallbackAudioEl = null; } catch {} }
+      if (!isPlaying && !isRecording && (!ytPlayer || ytPlayer.getPlayerState?.() !== 1)) {
+        deactivateBackgroundMediaSession();
+      }
     }
 
     function speakLang(text, shortLang = "de", onEnd = null, customRate = null) {
@@ -2679,7 +2755,12 @@ const TEACHERS = {
       if (!text) { if (onEnd) onEnd(); return; }
       const clean = shortLang === "de" ? text.replace(/\s*\([^)]*\)/g, "").trim() : text.trim();
       if (!clean) { if (onEnd) onEnd(); return; }
-      if (ttsSupported()) {
+
+      // تفعيل جلسة الخلفية وإشعار القفل ليبقى الصوت شغالاً حتى عند إخفاء الصفحة
+      activateBackgroundMediaSession(clean, `DeutschMaster (${shortLang.toUpperCase()})`);
+
+      // إذا كانت الصفحة في الخلفية: نستخدم ملف صوتي حقيقي MP3 stream لأن متصفحات الجوال قد تعلّق speechSynthesis في الخلفية
+      if (document.visibilityState !== "hidden" && ttsSupported()) {
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
@@ -2703,7 +2784,6 @@ const TEACHERS = {
       } catch { if (onEnd) onEnd(); }
     }
     const speak = t => { cancelSpeechSafe(); speakLang(t, "de"); };
-
     function speakAll4LanguagesWithLoop(deText, obj, repeatCount = null, onAllDone = null) {
       if (!deText) { if (onAllDone) onAllDone(); return; }
       cancelSpeechSafe();
