@@ -2769,13 +2769,16 @@ const TEACHERS = {
     let groqModelIndex = 0;
     let geminiModelIndex = 0;
 
-    const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "")
-      .split(/[,;\n]+/)
-      .map(k => k.trim())
-      .filter(Boolean);
+    function getApiKeys() {
+      return (localStorage.getItem("dm_api_keys") || "")
+        .split(/[,;\n]+/)
+        .map(k => k.trim())
+        .filter(Boolean);
+    }
 
-    const getApiKey = () => getApiKeys()[0] || "";
-
+    function getApiKey() {
+      return getApiKeys()[0] || "";
+    }
     let toastTimerId = null;
     function triggerModelSuccessToast(modelName) {
       const toast = document.getElementById("model-success-toast");
