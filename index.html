@@ -4445,43 +4445,7 @@ JSON STRICT:
     }
     function vidSeekDelta(d) { if (ytPlayer?.getCurrentTime) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + d), true); }
 
-    function startYtSyncTimer() {
-      clearInterval(ytSyncInt);
-      ytSyncInt = setInterval(() => {
-        if (!ytPlayer?.getCurrentTime || !currentVideoData) return;
-        const cur = ytPlayer.getCurrentTime(), dur = ytPlayer.getDuration ? ytPlayer.getDuration() : 100;
-        document.getElementById("vid-time-txt").textContent = `${Math.floor(cur / 60)}:${String(Math.floor(cur % 60)).padStart(2, "0")}`;
-        document.getElementById("vid-progress-fill").style.width = dur ? `${Math.min(100, (cur / dur) * 100)}%` : "0%";
-        const subs = currentVideoData.subtitles || [];
-        
-        let idx = -1;
-        for (let i = 0; i < subs.length; i++) {
-          const s = subs[i];
-          const nextStart = subs[i + 1] ? subs[i + 1].start : (s.start + (s.duration || 5));
-          if (cur >= s.start && cur < nextStart) { idx = i; break; }
-        }
-        if (idx === -1 && cur >= (subs[subs.length - 1]?.start || 0)) idx = subs.length - 1;
-
-        if (idx !== -1 && idx !== vidActiveSubIdx) {
-          const isInf = vidRepeatTarget === "INF", lim = isInf ? 999999 : (parseInt(vidRepeatTarget) || 1);
-          if (lim > 1 && vidRepeatDone + 1 < lim && idx > vidActiveSubIdx) { 
-            vidRepeatDone++; 
-            ytPlayer.seekTo(subs[vidActiveSubIdx].start, true); 
-            return; 
-          }
-          vidRepeatDone = 0; 
-          vidActiveSubIdx = idx; 
-          renderVideoSubtitles();
-          document.getElementById("vsub-" + idx)?.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-
-        if (document.getElementById("chk-karaoke")?.checked && subs[vidActiveSubIdx]) {
-          const s = subs[vidActiveSubIdx], prog = Math.max(0, Math.min(1, (cur - s.start) / Math.max(1, s.duration || 4)));
-          const words = document.querySelectorAll(`#vsub-${vidActiveSubIdx} .karaoke-word`);
-          words.forEach((w, wi) => w.classList.toggle("spoken", wi === Math.floor(prog * words.length)));
-        }
-      }, 120);
-    }
+    function
 
     function speakSingleLangWithLoop(txt, langCode, repeatVal) {
       if (!txt) return;
