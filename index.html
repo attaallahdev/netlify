@@ -1221,29 +1221,44 @@
       "gemini-2.0-flash-exp"
     ];
 
+    // مؤشر تدوير النماذج التلقائي لمنع الضغط على نموذج واحد
+    let groqModelIndex = 0;
+
     async function callGroqEngine(apiKey, prompt, sys, imgObj = null) {
-      // 1. مصفوفة النماذج النصية المطابقة تماماً للصورة الظاهرة في حسابك
-      let modelsToTry = [
+      // 1. مصفوفة نماذج الرؤية والصور (OCR & Vision) المخصصة الظاهرة في خانة VISION
+      const visionModels = [
+        "qwen/qwen3.8-27b",
         "qwen-3.8-27b",
-        "gpt-oss-120b",
-        "gpt-oss-20b",
-        "llama-3.3-70b-versatile",
-        "qwen-2.5-32b"
+        "qwen-2.5-coder-32b"
       ];
 
-      // 2. مصفوفة نماذج الرؤية والصور (VISION) كما في لوحة حسابك
-      if (imgObj) {
-        modelsToTry = [
-          "qwen-3.8-27b",
-          "llama-3.2-11b-vision-preview",
-          "llama-3.2-90b-vision-preview"
-        ];
-      }
+      // 2. مصفوفة النماذج النصية الظاهرة في صورتك (REASONING / TEXT TO TEXT / MULTILINGUAL)
+      const textModels = [
+        "gpt-oss-120b",
+        "gpt-oss-20b",
+        "qwen-3.8-27b",
+        "qwen-2.5-coder-32b",
+        "openai/gpt-oss-120b",
+        "openai/gpt-oss-20b"
+      ];
+
+      // اختيار القائمة حسب طبيعة الطلب (صور أم نصوص)
+      const baseList = imgObj ? visionModels : textModels;
+
+      // تطبيق التدوير (Round-Robin) حتى يتوزع الاستهلاك ولا يقع ضغط على نموذج محدد
+      const startIndex = groqModelIndex % baseList.length;
+      groqModelIndex++;
+
+      const rotatedModels = [
+        ...baseList.slice(startIndex),
+        ...baseList.slice(0, startIndex)
+      ];
 
       let lastErr = "Erreur Groq";
-      for (const m of modelsToTry) {
+      for (const m of rotatedModels) {
         try {
           let userContent;
+          // إذا كان الطلب يتضمن صورة (OCR أو صورة شات)
           if (imgObj && (imgObj.dataUrl || imgObj.base64)) {
             const url = imgObj.dataUrl || `data:${imgObj.mimeType || 'image/jpeg'};base64,${imgObj.base64}`;
             userContent = [
@@ -1251,6 +1266,7 @@
               { type: "image_url", image_url: { url: url } }
             ];
           } else {
+            // النصوص العادية تبقى كـ String نقي لمنع أي خلل
             userContent = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
           }
 
@@ -1276,12 +1292,11 @@
             triggerModelSuccessToast(m);
             return parseSmartJSON(data.choices[0].message.content);
           }
-          
+
           lastErr = data?.error?.message || `HTTP ${res.status}`;
-          // الانتقال التلقائي للنموذج التالي في حال كان النموذج متوقفاً أو عليه ضغط
-          if (/decommissioned|does not exist|not found|access|rate_limit/i.test(lastErr)) {
-            continue;
-          }
+          
+          // إذا كان النموذج تحت الضغط (429) أو غير مدعوم، يستمر فوراً بتجربة النموذج التالي في القائمة
+          continue;
         } catch (e) {
           lastErr = e.message;
         }
