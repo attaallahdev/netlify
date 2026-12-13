@@ -62,7 +62,7 @@
     }
     #model-success-toast.show{display:flex!important}
 
-    /* CONFIG PANEL & 3 EQUAL BUTTONS */
+    /* CONFIG PANEL */
     .api-panel{background:var(--card);border-radius:22px;padding:16px;margin-bottom:16px;border:1.5px solid var(--border);display:none;box-shadow:var(--shadow)}
     .api-panel input{width:100%;padding:11px 14px;border-radius:14px;border:1px solid var(--border);background:var(--card-alt);color:var(--text);font-size:14px;margin:6px 0 12px;outline:none}
     
@@ -82,7 +82,7 @@
     .btn-test{background:var(--purple-soft);color:var(--purple)}
     .btn-close{background:var(--card-alt);color:var(--text)}
 
-    /* TABS & MODE BARS */
+    /* TABS & MODES */
     .top-tabs{display:grid;grid-template-columns:repeat(4,1fr);background:var(--card-alt);border:1px solid var(--border);border-radius:18px;padding:4px;margin-bottom:14px}
     .top-tabs.two{grid-template-columns:repeat(2,1fr)}
     .top-tabs.three{grid-template-columns:repeat(3,1fr);max-width:420px;margin:0 auto 14px}
@@ -115,7 +115,7 @@
     .gen-btn{width:100%;background:var(--card);border:1.5px solid var(--pill-border);color:var(--primary);font-weight:800;font-size:16px;padding:14px;border-radius:16px;cursor:pointer;margin-bottom:14px;box-shadow:var(--shadow)}
     .gen-btn:disabled{opacity:.6;cursor:wait}
 
-    /* CARDS & WORDS */
+    /* CARDS & ITEMS */
     .card{background:var(--card);border-radius:24px;padding:16px;box-shadow:var(--shadow);margin-bottom:16px;border:1px solid var(--border);max-width:100%;min-width:0}
     .word-pill-item{width:100%;min-width:0;word-break:break-word;background:var(--pill-bg);border:1.5px solid var(--pill-border);padding:11px 12px;border-radius:22px;font-size:14.5px;font-weight:700;color:var(--text);text-align:center;cursor:pointer;transition:.12s;display:block}
     .word-pill-item:active{transform:scale(0.98)}
@@ -132,12 +132,22 @@
     .clickable-word{cursor:pointer;border-radius:5px;padding:1px 3px}
     .clickable-word:hover,.clickable-word:active{background:var(--purple-soft);color:var(--purple)}
     .ar-line{direction:rtl;text-align:right;font-weight:500}
+    
+    /* SPEAKER ROUND BUTTON MATCHING IMAGE 2 */
+    .round-speaker-btn{
+      width:32px;height:32px;border-radius:50%;background:#f1f3f9;border:1px solid #e2e8f0;
+      color:#475569;display:inline-flex;align-items:center;justify-content:center;
+      cursor:pointer;font-size:13px;flex-shrink:0;transition:.15s;
+    }
+    .round-speaker-btn:hover{background:#e2e8f0;color:#1e293b}
+    .round-speaker-btn:active{transform:scale(0.92)}
+    
     .icon-btn{border:none;background:var(--card);color:var(--text);padding:6px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;flex-shrink:0;border:1px solid var(--border)}
     .hint-tip{font-size:13px;color:var(--muted);text-align:center;margin-bottom:12px;direction:rtl}
     .error-msg{color:#ef4444;background:rgba(239,68,68,.12);padding:11px 14px;border-radius:12px;font-size:13.5px;margin-bottom:12px;display:none;direction:auto}
     .status-msg{color:var(--purple);background:var(--purple-soft);padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:700;margin-bottom:12px;display:none;text-align:center}
 
-    /* DEEP OCR SECTION CARDS */
+    /* OCR SECTION CARDS */
     .ocr-block{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
     .ocr-item{background:var(--card-alt);border:1px solid var(--border);border-radius:14px;padding:12px;margin-top:8px;cursor:pointer}
     .ocr-item:hover{border-color:var(--purple)}
@@ -151,7 +161,7 @@
     .scan-btn{flex:1;background:var(--primary-grad);color:#fff;border:none;border-radius:16px;padding:14px 16px;font-weight:700;font-size:15.5px;cursor:pointer}
     .scan-btn:disabled{background:#9ca3af;cursor:not-allowed}
 
-    /* LEÇONS & ROLEPLAY */
+    /* LEÇONS & HERO */
     .lc-hero{background:var(--primary-grad);color:#fff;border-radius:24px;padding:20px;margin-bottom:16px;box-shadow:0 8px 22px rgba(217,67,59,.24)}
     .lc-timeline{position:relative;padding-left:24px;margin-top:14px}
     .lc-timeline::before{content:'';position:absolute;left:7px;top:10px;bottom:10px;width:3px;background:var(--border)}
@@ -169,62 +179,135 @@
     .s-day.on{background:var(--purple);color:#fff}
     .scenario-card{background:var(--card);border-radius:18px;padding:16px;box-shadow:var(--shadow);cursor:pointer;border:1.5px solid var(--border)}
 
-    /* FULLSCREEN TUTOR ROOM & PROFESSIONAL CHAT */
+    /* FULLSCREEN TUTOR ROOM */
     .fullscreen-room{position:fixed;inset:0;z-index:80;background:var(--bg);color:var(--text);display:none;flex-direction:column}
     .fullscreen-room.open{display:flex}
     .fullscreen-room.dark-room{background:#111018;color:#f8fafc}
-    .room-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border)}
-    .room-msgs{flex:1;overflow-y:auto;padding:16px;max-width:860px;width:100%;margin:0 auto}
-    
-    .tutor-bubble{background:var(--card);color:var(--text);border-radius:20px;padding:16px;margin-bottom:14px;box-shadow:var(--shadow);max-width:92%;border:1px solid var(--border)}
+    .room-header{padding:14px 16px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);background:var(--card)}
+    .room-msgs{flex:1;overflow-y:auto;padding:16px;max-width:680px;width:100%;margin:0 auto}
+
+    /* TUTOR MESSAGE WRAPPER & AVATAR */
+    .tutor-msg-row{display:flex;align-items:flex-start;gap:10px;margin-bottom:16px}
+    .tutor-avatar-img{width:36px;height:36px;border-radius:50%;object-fit:cover;flex-shrink:0;border:1.5px solid #e2e8f0}
+    .tutor-bubble{
+      background:#ffffff;color:#1e293b;border-radius:22px;padding:16px 18px;
+      box-shadow:0 3px 14px rgba(0,0,0,.05);max-width:92%;border:1px solid #e2e8f0;
+      position:relative;
+    }
     .dark-room .tutor-bubble{background:#1e1c2a;border-color:#2e2b40;color:#f8fafc}
-    .user-bubble{background:#dc2626;color:#fff;border-radius:20px;padding:14px 18px;margin-bottom:14px;margin-left:auto;max-width:85%;font-size:15px;line-height:1.5}
 
-    /* USER PHOTO BUBBLE LIKE REFERENCE */
-    .user-photo-wrap{display:flex;flex-direction:column;align-items:flex-end;margin-bottom:14px;margin-left:auto;max-width:75%}
-    .user-photo-img-box{position:relative;border-radius:18px;overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--card)}
-    .user-photo-img-box img{display:block;max-width:100%;max-height:260px;object-fit:contain;background:#000}
-    .photo-tag-badge{background:#dc2626;color:#fff;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:700;margin-top:4px}
+    /* USER MESSAGE BUBBLE */
+    .user-bubble{
+      background:#d82e2e;color:#ffffff;border-radius:20px;padding:12px 18px;
+      margin-bottom:14px;margin-left:auto;max-width:85%;font-size:15px;line-height:1.5;
+      font-weight:500;box-shadow:0 4px 14px rgba(216,46,46,.25);
+    }
 
-    /* SUGGESTION CORRECTION CARD (REFERENCE 2) */
+    /* USER PHOTO BUBBLE */
+    .user-photo-wrap{
+      display:flex;flex-direction:column;align-items:flex-end;margin-bottom:14px;
+      margin-left:auto;max-width:76%;
+    }
+    .user-photo-img-box{
+      border-radius:18px;overflow:hidden;box-shadow:0 4px 16px rgba(0,0,0,.1);
+      border:2px solid #ffffff;background:#fff;
+    }
+    .user-photo-img-box img{display:block;max-width:100%;max-height:240px;object-fit:cover}
+    .photo-tag-badge{
+      background:#d82e2e;color:#ffffff;padding:5px 14px;border-radius:16px;
+      font-size:12px;font-weight:700;margin-top:6px;box-shadow:0 2px 8px rgba(216,46,46,.25);
+    }
+
+    /* SUGGESTION / CORRECTION CARD */
     .suggestion-card{
-      background:#fffdfa;border:1.5px solid #fde68a;border-radius:18px;padding:14px;
-      margin:10px 0 14px;box-shadow:0 4px 14px rgba(245,158,11,.08);
+      background:#fffdfa;border:1.5px solid #fde68a;border-radius:18px;padding:14px 16px;
+      margin:10px 0 16px;box-shadow:0 4px 14px rgba(245,158,11,.08);position:relative;
     }
-    .sugg-head{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#d97706;margin-bottom:8px}
-    .sugg-badge{background:#fef3c7;color:#b45309;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:800}
-    .sugg-strike{color:#ef4444;text-decoration:line-through;font-weight:600}
-    .sugg-correct{color:#059669;font-weight:700}
-    .sugg-desc{font-size:12.5px;color:var(--muted);margin-top:6px;line-height:1.45}
-    .sugg-footer{display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);margin-top:8px;padding-top:6px;border-top:1px dashed #fde68a}
+    .sugg-head-bar{display:flex;align-items:center;gap:6px;font-weight:800;font-size:14px;color:#d97706;margin-bottom:10px}
+    .sugg-structure-pill{background:#fef3c7;color:#b45309;padding:3px 9px;border-radius:8px;font-size:11.5px;font-weight:800;margin-right:6px}
+    .sugg-strike{color:#dc2626;text-decoration:line-through;font-weight:600}
+    .sugg-arrow{color:#94a3b8;margin:0 4px;font-weight:bold}
+    .sugg-correct{color:#15803d;font-weight:700}
+    .sugg-desc{font-size:13px;color:#475569;margin-top:8px;line-height:1.5}
+    .sugg-footer{display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;margin-top:10px;padding-top:8px;border-top:1px dashed #fde68a}
 
-    /* "ESSAIE DE DIRE" SUGGESTION POPUP (REFERENCE 4) */
+    /* "ESSAIE DE DIRE" FLOATING DOCK */
     .try-say-dock{
-      background:#ffffff;border:1.5px solid #fcd34d;border-radius:24px;padding:14px 16px;
-      margin-bottom:12px;box-shadow:0 8px 24px rgba(245,158,11,.15);position:relative;
+      background:#ffffff;border:1.5px solid #fcd34d;border-radius:24px;padding:14px 18px;
+      margin-bottom:12px;box-shadow:0 8px 24px rgba(245,158,11,.16);position:relative;
     }
-    .try-say-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
-    .try-say-badge{background:#fef3c7;color:#d97706;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:4px}
+    .try-say-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+    .try-say-badge{background:#fef3c7;color:#b45309;padding:4px 12px;border-radius:14px;font-size:12px;font-weight:800;display:flex;align-items:center;gap:6px}
     .try-say-actions{display:flex;align-items:center;gap:8px}
-    .try-say-text{font-size:15.5px;font-weight:700;line-height:1.55;color:#1e293b;margin-bottom:12px}
-    .try-say-btns{display:flex;align-items:center;justify-content:space-between;gap:8px}
-    .btn-dis-le{background:#dc2626;color:#fff;border:none;border-radius:18px;padding:8px 16px;font-weight:700;font-size:13px;display:flex;align-items:center;gap:6px;cursor:pointer}
-    .btn-send-sugg{background:#f1f5f9;color:#0f172a;border:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer}
-
-    .room-footer{padding:12px 18px 20px;border-top:1px solid var(--border);max-width:860px;width:100%;margin:0 auto}
-    .dock-input-bar{display:flex;align-items:center;justify-content:space-between;background:var(--card);border-radius:30px;padding:8px 14px;box-shadow:var(--shadow);border:1px solid var(--border);position:relative}
-    .dark-room .dock-input-bar{background:#1e1c2a;border-color:#2e2b40}
-    .big-mic-btn{width:56px;height:56px;border-radius:50%;border:4px solid rgba(217,67,59,.25);background:var(--primary);color:#fff;font-size:22px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .2s}
-    .big-mic-btn.recording{background:#ef4444;box-shadow:0 0 0 6px rgba(239,68,68,.3);animation:pulse 1s infinite}
-    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.08)}100%{transform:scale(1)}}
-
-    .rec-active-pill{
-      position:absolute;top:-46px;left:50%;transform:translateX(-50%);
-      background:#1e1c2a;color:#fff;border-radius:30px;padding:6px 16px;
-      font-size:12px;font-weight:700;display:flex;align-items:center;gap:8px;
-      box-shadow:0 6px 20px rgba(0,0,0,.3);white-space:nowrap;z-index:10;
+    .try-say-text{font-size:15px;font-weight:700;line-height:1.55;color:#1e293b;margin-bottom:14px}
+    .try-say-btns{display:flex;align-items:center;justify-content:space-between}
+    .btn-dis-le{
+      background:#dc2626;color:#ffffff;border:none;border-radius:20px;padding:8px 18px;
+      font-weight:700;font-size:13.5px;display:flex;align-items:center;gap:6px;cursor:pointer;
+      box-shadow:0 4px 12px rgba(220,38,38,.28);
+    }
+    .btn-send-sugg{
+      background:#f8fafc;color:#0f172a;border:1px solid #e2e8f0;width:38px;height:38px;
+      border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;
     }
 
+    /* TUTOR ROOM FOOTER & BOTTOM INPUT BAR */
+    .room-footer{padding:8px 16px 20px;max-width:680px;width:100%;margin:0 auto}
+    .tutor-pill-btn{
+      background:#fffdfa;border:1.5px solid #fed7aa;border-radius:20px;padding:6px 18px;
+      font-size:13px;font-weight:800;color:#c2410c;cursor:pointer;display:inline-flex;
+      align-items:center;gap:6px;box-shadow:0 2px 8px rgba(0,0,0,.04);margin-bottom:10px;
+    }
+
+    .tutor-bottom-bar-shell{
+      display:flex;align-items:center;justify-content:space-between;
+      background:#ffffff;border-radius:40px;padding:6px 14px;
+      box-shadow:0 8px 30px rgba(0,0,0,.08);border:1px solid #e2e8f0;
+      position:relative;height:68px;
+    }
+    .dark-room .tutor-bottom-bar-shell{background:#1e1c2a;border-color:#2e2b40}
+
+    .bar-circle-icon{
+      width:44px;height:44px;border-radius:50%;background:#f8fafc;border:1px solid #e2e8f0;
+      display:inline-flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer;
+      color:#475569;transition:.15s;
+    }
+    .bar-circle-icon:active{transform:scale(0.92)}
+
+    /* BIG MIC BUTTON */
+    .big-mic-action-btn{
+      width:60px;height:60px;border-radius:50%;background:#e04646;border:4px solid #fecaca;
+      color:#ffffff;font-size:24px;cursor:pointer;display:flex;align-items:center;justify-content:center;
+      transition:all .2s;box-shadow:0 4px 16px rgba(224,70,70,.35);
+    }
+    .big-mic-action-btn.recording{
+      background:#dc2626;box-shadow:0 0 0 8px rgba(239,68,68,.25);
+      animation:pulse-rec 1.2s infinite ease-in-out;
+    }
+    @keyframes pulse-rec{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+    .rec-cancel-btn{
+      width:44px;height:44px;border-radius:50%;background:#ef4444;border:none;
+      color:#ffffff;display:inline-flex;align-items:center;justify-content:center;
+      font-size:18px;font-weight:800;cursor:pointer;box-shadow:0 4px 12px rgba(239,68,68,.3);
+    }
+
+    .rec-info-label{
+      font-size:12.5px;color:#475569;font-weight:600;display:flex;align-items:center;
+      justify-content:center;gap:6px;margin-bottom:8px;
+    }
+    .pulsing-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;display:inline-block;animation:pulse-rec 1s infinite}
+
+    /* PREVIEW MODAL BEFORE SENDING IMAGE */
+    .chat-img-preview-pop{
+      position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:200;display:none;
+      align-items:center;justify-content:center;padding:16px;
+    }
+    .chat-img-preview-pop.open{display:flex}
+    .chat-img-preview-box{background:#fff;border-radius:24px;padding:18px;max-width:340px;width:100%;text-align:center}
+    .chat-img-preview-box img{max-width:100%;max-height:220px;border-radius:16px;object-fit:cover;margin-bottom:12px}
+
+    /* DROPDOWN MENU */
     .dropdown-menu{position:absolute;top:58px;right:16px;background:var(--card);color:var(--text);border:1px solid var(--border);border-radius:18px;box-shadow:0 12px 30px rgba(0,0,0,.22);padding:8px;z-index:95;width:250px;display:none}
     .dropdown-menu.open{display:block}
     .dd-item{display:flex;align-items:center;gap:10px;padding:11px 14px;border-radius:12px;font-size:13.5px;font-weight:600;cursor:pointer}
@@ -246,7 +329,7 @@
     .vid-grid-mode .doc-card{flex-direction:column;align-items:flex-start;padding:10px}
     .vid-grid-mode img{width:100%!important;height:105px!important}
 
-    /* LECTEUR */
+    /* READER */
     .import-hero-btn{width:100%;background:linear-gradient(135deg,#f37b2d,#e05c12);color:#fff;border:none;border-radius:18px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;margin-bottom:16px;box-shadow:var(--shadow)}
     .doc-card{display:flex;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;gap:12px}
     .doc-cover{width:58px;height:70px;border-radius:12px;background:#1f4d3a;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11.5px;font-weight:800;text-align:center;padding:2px;flex-shrink:0;overflow:hidden;border:1px solid var(--border)}
@@ -285,6 +368,18 @@
     .ex-row{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;background:var(--card-alt);padding:12px 14px;border-radius:14px;margin-top:8px;border:1px solid var(--border);color:inherit}
     .hl{color:var(--purple);font-weight:700}
 
+    /* MATCHING IMAGE 1 EXACT PILLS FOR "DE" & "4 LANGUES" */
+    .pill-de-speaker{
+      display:inline-flex;align-items:center;gap:6px;background:#f8fafc;
+      border:1px solid #e2e8f0;padding:6px 14px;border-radius:20px;
+      font-weight:800;font-size:13.5px;color:#1e293b;cursor:pointer;
+    }
+    .pill-4langues-speaker{
+      display:inline-flex;align-items:center;gap:7px;background:#f3f0ff;
+      border:1px solid #e9d5ff;padding:6px 16px;border-radius:20px;
+      font-weight:800;font-size:13.5px;color:#6d4aff;cursor:pointer;
+    }
+
     .obj-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:14px 0}
     .obj-card{border:1.5px solid var(--border);border-radius:18px;padding:14px;cursor:pointer;background:var(--card)}
     .obj-card.selected{border-color:#0284c7;background:rgba(2,132,199,.1)}
@@ -304,7 +399,7 @@
   </style>
 </head>
 <body>
-  <!-- TOAST MODEL SUCCESS (5 SECONDS EXACT) -->
+  <!-- TOAST MODEL SUCCESS -->
   <div id="model-success-toast">
     <span>✨</span>
     <span id="model-toast-text">متصل بنجاح!</span>
@@ -330,7 +425,7 @@
       <div class="dev-badge">👨‍💻 تطوير: <span>محمد عطاءالله</span> • مهندس معلوميات</div>
     </div>
 
-    <!-- CONFIG PANEL WITH 3 EQUAL BUTTONS -->
+    <!-- CONFIG PANEL -->
     <div id="api-panel" class="api-panel">
       <div style="font-size:13px;font-weight:800;color:var(--green)">🔑 مفاتيح Groq أو Google AI Studio (مفصولة بفاصلة)</div>
       <div style="display:flex;gap:6px;align-items:center;margin:8px 0 12px">
@@ -444,7 +539,7 @@
             <button id="lc-lvl-btn" class="level-select" style="background:#fff;border:none;cursor:pointer" onclick="openLevelPicker()">B2 • Avancé ▾</button>
             <span style="font-size:13px;font-weight:700">🔥 4 • ⏱️ Temps libre</span>
           </div>
-          <div style="font-size:34px;font-weight:800;margin:10px 0 4px">0 / 120</div>
+          <div style="font-size:34px;font-weight:800;margin-log:10px 0 4px">0 / 120</div>
           <div style="font-size:13px;opacity:0.95">Progression illimitée avec votre tuteur (Mohamed)</div>
         </div>
 
@@ -634,15 +729,15 @@
     </div>
   </div>
 
-  <!-- FULLSCREEN TUTOR ROOM (SCHNEIDER CHAT ROOM) -->
+  <!-- ==================== FULLSCREEN TUTOR ROOM ==================== -->
   <div id="tutor-room" class="fullscreen-room">
     <div class="room-header">
-      <div style="display:flex;align-items:center;gap:8px;flex:1;overflow:hidden">
+      <div style="display:flex;align-items:center;gap:10px;flex:1;overflow:hidden">
         <button class="circle-btn" onclick="closeTutorRoom()">←</button>
-        <div id="tr-avatar" style="width:38px;height:38px;border-radius:50%;background:var(--purple-soft);display:flex;align-items:center;justify-content:center;font-size:20px;cursor:pointer;flex-shrink:0" onclick="openTeacherPicker()">👩‍🏫</div>
+        <img id="tr-header-avatar" class="tutor-avatar-img" src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=faces" alt="Teacher" onclick="openTeacherPicker()" />
         <div style="overflow:hidden">
-          <div id="tr-title" style="font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Begrüßungen und Vorstellungen</div>
-          <div style="font-size:11.5px;color:var(--muted);display:flex;align-items:center;gap:6px">
+          <div id="tr-title" style="font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">Begrüßungen und Vorstellungen</div>
+          <div style="font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px">
             <span id="tr-teacher-name" onclick="openTeacherPicker()" style="cursor:pointer;font-weight:700">Schneider</span>
             <span style="background:var(--card-alt);padding:1px 7px;border-radius:10px;cursor:pointer" onclick="cycleTutorSpeed()" id="tr-speed-pill">1x ›</span>
           </div>
@@ -651,24 +746,24 @@
       <div style="position:relative">
         <button class="circle-btn" onclick="toggleTutorMenu()">⋮</button>
         <div id="tutor-dropdown" class="dropdown-menu">
-          <div class="dd-item" onclick="triggerTryToSayCard();toggleTutorMenu()"><span>🎙️</span><span>Aide</span></div>
+          <div class="dd-item" onclick="triggerTryToSayCard();toggleTutorMenu()"><span>💡</span><span>Aide & Suggestions</span></div>
           <div class="dd-item" onclick="cycleTutorSpeed();toggleTutorMenu()"><span>⏱️</span><span>Vitesse de la parole</span></div>
           <div class="dd-item" onclick="toggleTutorMute();toggleTutorMenu()"><span>🔊</span><span id="dd-mute-txt">Activer le mode silencieux</span></div>
           <div class="dd-item" onclick="toggleTutorFontSize();toggleTutorMenu()"><span>TT</span><span>Taille de la police</span></div>
           <div class="dd-item" onclick="showTutorMemory();toggleTutorMenu()"><span>👤</span><span>Ce que ton tuteur sait de toi</span></div>
           <div class="dd-item" onclick="restartTutorLesson();toggleTutorMenu()"><span>↻</span><span>Recommencer la leçon</span></div>
-          <div class="dd-item" onclick="openRoleplaySettings();toggleTutorMenu()"><span>☹️</span><span>Signaler le contenu</span></div>
+          <div class="dd-item" onclick="openRoleplaySettings();toggleTutorMenu()"><span>⚙️</span><span>Réglages</span></div>
         </div>
       </div>
     </div>
     
-    <div style="padding:8px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border)">
+    <div style="padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;border-bottom:1px solid var(--border);background:var(--card)">
       <button class="reader-pill" style="border-color:var(--pill-border);color:var(--primary)" onclick="openObjectivePicker()" id="tr-obj-pill">✈️ Voyage ›</button>
       <div style="flex:1;height:6px;background:var(--border);border-radius:6px;overflow:hidden"><div id="tr-progress-fill" style="height:100%;width:35%;background:var(--primary)"></div></div>
       <span id="tr-turn-count" style="font-size:12px;font-weight:700;color:var(--muted)">3/∞</span>
     </div>
     
-    <div style="text-align:center;padding:6px;display:flex;justify-content:center;gap:8px;align-items:center">
+    <div style="text-align:center;padding:6px;display:flex;justify-content:center;gap:8px;align-items:center;background:var(--bg)">
       <span style="background:rgba(217,67,59,.12);color:var(--primary);padding:3px 12px;border-radius:14px;font-size:11.5px;font-weight:700" id="tr-timer-pill">⏱️ Temps illimité • 0:20</span>
       <span id="tr-score-pill" class="hidden" style="background:rgba(15,123,91,.15);color:var(--green);padding:3px 12px;border-radius:14px;font-size:11.5px;font-weight:800">🎯 Score : 0</span>
     </div>
@@ -676,31 +771,56 @@
     <div id="tutor-msgs" class="room-msgs"></div>
     
     <div class="room-footer">
-      <!-- ESSAIE DE DIRE CARD CONTAINER (REFERENCE 4) -->
+      <!-- ESSAIE DE DIRE CARD (MATCHING SCREENSHOT 3 & 5) -->
       <div id="try-say-container" class="hidden"></div>
 
-      <!-- Quick Suggestion Button (REFERENCE 1 & 3) -->
-      <div style="text-align:center;margin-bottom:8px">
-        <button class="reader-pill" onclick="triggerTryToSayCard()">💡 Suggestions</button>
+      <!-- Quick Suggestion Button Pill (MATCHING SCREENSHOT 4, 6, 7, 8) -->
+      <div style="text-align:center" id="tr-sugg-pill-wrap">
+        <button class="tutor-pill-btn" onclick="triggerTryToSayCard()">
+          <span style="font-size:14px">💡</span>
+          <span>Suggestions</span>
+        </button>
       </div>
 
+      <!-- Keyboard Text Input Drawer -->
       <div id="tr-keyboard-wrap" class="hidden" style="margin-bottom:8px;display:flex;gap:6px">
-        <input id="tr-text-input" type="text" placeholder="Tapez ici..." style="flex:1;padding:10px 14px;border-radius:20px;border:1px solid var(--border);background:var(--card);color:var(--text);outline:none" onkeydown="if(event.key==='Enter')sendTutorText()" />
-        <button class="gen-btn" style="width:auto;margin:0;padding:10px 16px;background:var(--primary);color:#fff;border:none" onclick="sendTutorText()">➤</button>
+        <input id="tr-text-input" type="text" placeholder="Tapez ici..." style="flex:1;padding:12px 16px;border-radius:24px;border:1.5px solid var(--border);background:var(--card);color:var(--text);outline:none" onkeydown="if(event.key==='Enter')sendTutorText()" />
+        <button class="gen-btn" style="width:auto;margin:0;padding:10px 18px;background:var(--primary);color:#fff;border:none;border-radius:20px" onclick="sendTutorText()">➤</button>
       </div>
 
-      <!-- MAIN ACTION BAR (Continuous Mic & Camera Chat) -->
-      <div class="dock-input-bar">
-        <button class="circle-btn" onclick="toggleTutorKeyboard()">⌨️</button>
-        <div style="position:relative">
-          <div id="mic-active-pill" class="rec-active-pill hidden">
-            <span style="color:#ef4444">🔴</span> <span id="rec-timer-txt">0:00</span> • Touche à nouveau le micro pour envoyer
-            <span onclick="cancelContinuousRecording(event)" style="margin-left:6px;cursor:pointer;padding:2px 6px">✕</span>
-          </div>
-          <button class="big-mic-btn" id="tr-mic-btn" onclick="handleMicToggle()">🎤</button>
-        </div>
-        <button class="circle-btn" onclick="document.getElementById('tutor-chat-img-input').click()">📷</button>
+      <!-- RECORDING STATUS BAR (MATCHING SCREENSHOT 4) -->
+      <div id="rec-status-line" class="rec-info-label hidden">
+        <span class="pulsing-dot"></span>
+        <span id="rec-timer-txt">0:03</span>
+        <span>· Touche à nouveau le micro pour envoyer</span>
+      </div>
+
+      <!-- MAIN ACTION BAR (MATCHING SCREENSHOTS EXACTLY) -->
+      <div class="tutor-bottom-bar-shell">
+        <button class="bar-circle-icon" onclick="toggleTutorKeyboard()" title="Clavier">⌨️</button>
+        
+        <!-- Big Round Red Mic in Center -->
+        <button class="big-mic-action-btn" id="tr-mic-btn" onclick="handleMicToggle()" title="Microphone">
+          <span id="mic-icon-symbol">🎤</span>
+        </button>
+
+        <!-- Right Side: Camera Icon normally, OR Red Cancel Icon when Recording -->
+        <button class="bar-circle-icon" id="tr-cam-btn" onclick="document.getElementById('tutor-chat-img-input').click()" title="Prendre une photo">📷</button>
+        <button class="rec-cancel-btn hidden" id="tr-cancel-rec-btn" onclick="cancelContinuousRecording(event)" title="Annuler">✕</button>
+        
         <input type="file" id="tutor-chat-img-input" accept="image/*" class="hidden" onchange="handleTutorImageAttach(this)" />
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE PREVIEW BEFORE SENDING DIALOG -->
+  <div id="chat-img-preview-pop" class="chat-img-preview-pop">
+    <div class="chat-img-preview-box">
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px">Envoyer cette photo ?</div>
+      <img id="chat-img-preview-target" src="" alt="Aperçu" />
+      <div style="display:flex;gap:8px">
+        <button class="btn-sm btn-close" onclick="closeChatImgPreview()">Annuler</button>
+        <button class="btn-sm btn-save" onclick="confirmSendChatImage()">Envoyer 🚀</button>
       </div>
     </div>
   </div>
@@ -741,7 +861,7 @@
     </div>
   </div>
 
-  <!-- MODALS AUXILIAIRES -->
+  <!-- AUXILIARY MODALS -->
   <div id="loop-backdrop" class="sheet-backdrop" onclick="closeModal('loop-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('loop-backdrop')">✕</button><div style="font-weight:800">🔁 Répétition Audio</div><div style="width:36px"></div></div><div style="padding-top:14px"><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px" id="loop-preset-grid"></div><div class="search-box-unified"><input id="loop-custom-input" type="number" min="1" max="999" placeholder="Nombre personnalisé..." /><button class="gen-btn" style="width:auto;margin:0;padding:8px 16px;background:var(--purple);color:#fff;border:none" onclick="applyCustomLoop()">OK</button></div><button class="tutor-cta-btn" style="background:var(--green)" onclick="applyLoopValue('INF')">∞ Répéter à l'infini</button></div></div></div>
   <div id="practice-tutor-backdrop" class="sheet-backdrop" onclick="closeModal('practice-tutor-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('practice-tutor-backdrop')">✕</button><div style="font-weight:800">🎤 S'entraîner avec ton tuteur</div><div style="width:36px"></div></div><div style="padding-top:14px"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><strong>Choisis ce que tu veux pratiquer</strong><span id="pt-count-pill" style="background:var(--pill-bg);color:var(--primary);padding:3px 10px;border-radius:12px;font-size:12px;font-weight:800">0 / 8</span></div><div id="pt-words-chips" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px"></div><strong>Comment veux-tu pratiquer ?</strong><div class="practice-mode-grid"><div class="practice-mode-card selected" id="pm-discussion" onclick="selectPracticeMode('discussion')"><div style="font-size:22px;margin-bottom:4px">💬</div><div style="font-weight:800;font-size:13px">Discussion</div><div style="font-size:11px;color:var(--muted)">Naturellement</div></div><div class="practice-mode-card" id="pm-roleplay" onclick="selectPracticeMode('roleplay')"><div style="font-size:22px;margin-bottom:4px">🎞️</div><div style="font-weight:800;font-size:13px">Jeu de rôle</div><div style="font-size:11px;color:var(--muted)">Vraie scène</div></div><div class="practice-mode-card" id="pm-defi" onclick="selectPracticeMode('defi')"><div style="font-size:22px;margin-bottom:4px">🎯</div><div style="font-weight:800;font-size:13px">Défi</div><div style="font-size:11px;color:var(--muted)">Avec score</div></div></div><button class="tutor-cta-btn" onclick="startSelectedPractice()">🎤 Commencer</button></div></div></div>
   <div id="import-backdrop" class="sheet-backdrop" onclick="closeModal('import-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('import-backdrop')">✕</button><div style="font-weight:800">Ajouter tes contenus</div><div style="width:36px"></div></div><div style="padding-top:12px"><div class="lc-item" onclick="closeModal('import-backdrop');document.getElementById('reader-gallery').click()"><div><strong>🖼️ Photos de pages (OCR + Analyse)</strong><div style="font-size:12px;color:var(--muted)">Depuis la galerie</div></div><span>›</span></div><div class="lc-item" onclick="closeModal('import-backdrop');document.getElementById('file-camera-reader').click()"><div><strong>📷 Scanner des pages</strong><div style="font-size:12px;color:var(--muted)">Caméra papier</div></div><span>›</span></div><div class="lc-item" onclick="closeModal('import-backdrop');openPasteTextModal()"><div><strong>📋 Coller du texte</strong><div style="font-size:12px;color:var(--muted)">Texte allemand direct</div></div><span>›</span></div></div></div></div>
@@ -758,7 +878,7 @@
   <div id="vid-settings-backdrop" class="sheet-backdrop" onclick="closeModal('vid-settings-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('vid-settings-backdrop')">✕</button><div style="font-weight:800">Réglages Vidéo</div><div style="width:36px"></div></div><div style="padding-top:12px"><label class="lc-item"><span>✨ Karaoke</span><input type="checkbox" id="chk-karaoke" checked /></label><label class="lc-item"><span>🙈 Masquer vidéo</span><input type="checkbox" onchange="document.getElementById('yt-player-box').classList.toggle('hidden',this.checked)" /></label><label class="lc-item"><span>☀️ Écran allumé</span><input type="checkbox" onchange="toggleWakeLock(this.checked)" /></label><div class="lc-item" onclick="closeModal('vid-settings-backdrop');document.getElementById('vid-paste-sub-backdrop').classList.add('open')"><span>📋 Coller sous-titres</span><span>›</span></div><div class="lc-item" onclick="exportTranscriptPdf()"><span>📄 Exporter PDF</span><span>›</span></div></div></div></div>
   <div id="speed-backdrop" class="sheet-backdrop" onclick="closeModal('speed-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('speed-backdrop')">✕</button><div style="font-weight:800">Vitesse</div><div style="width:36px"></div></div><div style="padding:16px 0;text-align:center"><div style="display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:14px"><button class="cat-pill" onclick="applyGlobalSpeed(0.6)">0.6</button><button class="cat-pill" onclick="applyGlobalSpeed(0.8)">0.8</button><button class="cat-pill active" onclick="applyGlobalSpeed(1.0)">1.0</button><button class="cat-pill" onclick="applyGlobalSpeed(1.2)">1.2</button><button class="cat-pill" onclick="applyGlobalSpeed(1.5)">1.5</button></div><input type="range" id="speed-range" min="0.5" max="2.0" step="0.1" value="1.0" style="width:100%;accent-color:var(--purple)" oninput="applyGlobalSpeed(parseFloat(this.value))" /><div id="speed-val-label" style="font-size:20px;font-weight:800;margin-top:8px">1.0x</div></div></div></div>
   <div id="summary-backdrop" class="sheet-backdrop" onclick="closeModal('summary-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('summary-backdrop')">✕</button><div style="font-weight:800">✨ Résumé</div><div style="width:36px"></div></div><div id="summary-body" style="padding-top:12px"></div></div></div>
-  <div id="pron-backdrop" class="sheet-backdrop" onclick="closeModal('pron-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('pron-backdrop')">✕</button><div style="font-weight:800">Prononciation</div><div style="width:36px"></div></div><div style="padding-top:14px;text-align:center"><div id="pron-target-sent" style="background:var(--card-alt);padding:16px;border-radius:18px;font-size:17px;font-weight:700;margin-bottom:14px"></div><div id="pron-result-box" style="min-height:40px;font-size:14px;font-weight:700;margin-bottom:14px"></div><div style="display:flex;justify-content:center;gap:16px"><button class="circle-btn" style="width:48px;height:48px" onclick="speak(document.getElementById('pron-target-sent').textContent)">🔊</button><button class="big-mic-btn" id="pron-mic-btn" style="background:var(--purple);border-color:var(--purple-soft)" onclick="startPronunciationTest()">🎙️</button></div></div></div></div>
+  <div id="pron-backdrop" class="sheet-backdrop" onclick="closeModal('pron-backdrop',event)"><div class="sheet" onclick="event.stopPropagation()"><div class="sheet-top"><button class="circle-btn" onclick="closeModal('pron-backdrop')">✕</button><div style="font-weight:800">Prononciation</div><div style="width:36px"></div></div><div style="padding-top:14px;text-align:center"><div id="pron-target-sent" style="background:var(--card-alt);padding:16px;border-radius:18px;font-size:17px;font-weight:700;margin-bottom:14px"></div><div id="pron-result-box" style="min-height:40px;font-size:14px;font-weight:700;margin-bottom:14px"></div><div style="display:flex;justify-content:center;gap:16px"><button class="circle-btn" style="width:48px;height:48px" onclick="speak(document.getElementById('pron-target-sent').textContent)">🔊</button><button class="big-mic-action-btn" id="pron-mic-btn" style="background:var(--purple);border-color:var(--purple-soft)" onclick="startPronunciationTest()">🎙️</button></div></div></div></div>
   <div id="submode-backdrop" class="sheet-backdrop" onclick="closeModal('submode-backdrop',event)">
     <div class="sheet dark-sheet" onclick="event.stopPropagation()">
       <div class="sheet-top">
@@ -808,21 +928,13 @@
       ["light", "dark", "system"].forEach(k => document.getElementById("thm-" + k)?.classList.toggle("active", currentTheme === k));
     }
 
-    /* ==================== BANQUES LOCALES DE SECOURS ==================== */
+    /* ==================== LOCAL FALLBACK BANKS ==================== */
     const DIE_POOL = {
       A1: [
         { w:"die Lampe (die Lampen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المصباح أو الإنارة.", fr:"la lampe", en:"the lamp", es:"la lámpara", ar:"المصباح", ex:"Die Lampe steht auf dem Tisch.", exFr:"La lampe est sur la table.", exEn:"The lamp is on the table.", exEs:"La lámpara está sobre la mesa.", exAr:"المصباح على الطاولة." },
         { w:"die Tasche (die Taschen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الحقيبة اليدوية.", fr:"le sac", en:"the bag", es:"la bolsa", ar:"الحقيبة", ex:"Die Tasche ist sehr leicht.", exFr:"Le sac est très léger.", exEn:"The bag is very light.", exEs:"La bolsa es muy ligera.", exAr:"الحقيبة خفيفة جداً." },
         { w:"die Uhr (die Uhren)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الساعة لمعرفة الوقت.", fr:"la montre", en:"the clock", es:"el reloj", ar:"الساعة", ex:"Die Uhr zeigt genau zwölf Uhr.", exFr:"L'horloge indique midi pile.", exEn:"The clock shows exactly twelve.", exEs:"El reloj marca las doce en punto.", exAr:"الساعة تشير إلى الثانية عشرة تماماً." },
-        { w:"die Küche (die Küchen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"مطبخ إعداد الطعام.", fr:"la cuisine", en:"the kitchen", es:"la cocina", ar:"المطبخ", ex:"Die Küche ist sauber und groß.", exFr:"La cuisine est propre et grande.", exEn:"The kitchen is clean and large.", exEs:"La cocina está limpia y grande.", exAr:"المطبخ نظيف وكبير." },
-        { w:"die Blume (die Blumen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الزهرة الملونة.", fr:"la fleur", en:"the flower", es:"la flor", ar:"الزهرة", ex:"Die Blume riecht wunderbar.", exFr:"La fleur sent merveilleusement bon.", exEn:"The flower smells wonderful.", exEs:"La flor huele maravilloso.", exAr:"الزهرة رائحتها رائعة." },
-        { w:"die Frage (die Fragen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السؤال للاستفسار.", fr:"la question", en:"the question", es:"la pregunta", ar:"السؤال", ex:"Ich habe eine kurze Frage.", exFr:"J'ai une petite question.", exEn:"I have a quick question.", exEs:"Tengo una pregunta rápida.", exAr:"لدي سؤال قصير." },
-        { w:"die Antwort (die Antworten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الجواب والرد.", fr:"la réponse", en:"the answer", es:"la respuesta", ar:"الجواب", ex:"Die Antwort ist ganz richtig.", exFr:"La réponse est tout à fait correcte.", exEn:"The answer is completely right.", exEs:"La respuesta es totalmente correcta.", exAr:"الجواب صحيح تماماً." },
-        { w:"die Familie (die Familien)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العائلة والأسرة.", fr:"la famille", en:"the family", es:"la familia", ar:"العائلة", ex:"Meine Familie wohnt hier.", exFr:"Ma famille habite ici.", exEn:"My family lives here.", exEs:"Mi familia vive aquí.", exAr:"عائلتي تسكن هنا." },
-        { w:"die Stadt (die Städte)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المدينة الكبيرة.", fr:"la ville", en:"the city", es:"la ciudad", ar:"المدينة", ex:"Die Stadt ist lebendig.", exFr:"La ville est animée.", exEn:"The city is lively.", exEs:"La ciudad está animada.", exAr:"المدينة مفعمة بالحياة." },
-        { w:"die Arbeit (die Arbeiten)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العمل أو الوظيفة.", fr:"le travail", en:"the work", es:"el trabajo", ar:"العمل", ex:"Die Arbeit beginnt um acht Uhr.", exFr:"Le travail commence à huit heures.", exEn:"Work starts at eight.", exEs:"El trabajo empieza a las ocho.", exAr:"يبدأ العمل في الثامنة." },
-        { w:"die Musik", art:"die", pos:"Nomen", level:"A1", ar_explain:"الموسيقى والأنغام.", fr:"la musique", en:"the music", es:"la música", ar:"الموسيقى", ex:"Ich höre gerne klassische Musik.", exFr:"J'aime écouter de la musique classique.", exEn:"I like listening to classical music.", exEs:"Me gusta escuchar música clásica.", exAr:"أحب الاستماع إلى الموسيقى الكلاسيكية." },
-        { w:"die Reise (die Reisen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"السفر أو الرحلة.", fr:"le voyage", en:"the trip", es:"el viaje", ar:"الرحلة", ex:"Die Reise war sehr schön.", exFr:"Le voyage était très beau.", exEn:"The journey was very pleasant.", exEs:"El viaje fue muy hermoso.", exAr:"كانت الرحلة ممتعة جداً." }
+        { w:"die Küche (die Küchen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"مطبخ إعداد الطعام.", fr:"la cuisine", en:"the kitchen", es:"la cocina", ar:"المطبخ", ex:"Die Küche ist sauber und groß.", exFr:"La cuisine est propre et grande.", exEn:"The kitchen is clean and large.", exEs:"La cocina está limpia y grande.", exAr:"المطبخ نظيف وكبير." }
       ]
     };
 
@@ -830,52 +942,27 @@
       A1: [
         { w:"der Tisch (die Tische)", art:"der", pos:"Nomen", level:"A1", ar_explain:"طاولة الطعام أو المكتب.", fr:"la table", en:"the table", es:"la mesa", ar:"الطاولة", ex:"Der Tisch steht im Zimmer.", exFr:"La table est dans la chambre.", exEn:"The table is in the room.", exEs:"La mesa está en la habitación.", exAr:"الطاولة في الغرفة." },
         { w:"der Apfel (die Äpfel)", art:"der", pos:"Nomen", level:"A1", ar_explain:"تفاحة طازجة ولذيذة.", fr:"la pomme", en:"the apple", es:"la manzana", ar:"التفاحة", ex:"Ich esse gerne einen roten Apfel.", exFr:"J'aime manger une pomme rouge.", exEn:"I like to eat a red apple.", exEs:"Me gusta comer una manzana roja.", exAr:"أحب أكل تفاحة حمراء." },
-        { w:"der Stuhl (die Stühle)", art:"der", pos:"Nomen", level:"A1", ar_explain:"كرسي الجلوس المريح.", fr:"la chaise", en:"the chair", es:"la silla", ar:"الكرسي", ex:"Der Stuhl ist sehr bequem.", exFr:"La chaise est très confortable.", exEn:"The chair is very comfortable.", exEs:"La silla es muy cómoda.", exAr:"الكرسي مريح جداً." },
-        { w:"der Hund (die Hunde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الكلب الوفي.", fr:"le chien", en:"the dog", es:"el perro", ar:"الكلب", ex:"Der Hund bellt laut im Garten.", exFr:"Le chien aboie fort dans le jardin.", exEn:"The dog barks loudly in the garden.", exEs:"El perro ladra fuerte en el jardín.", exAr:"الكلب ينبح بصوت عالٍ في الحديقة." },
-        { w:"der Fisch (die Fische)", art:"der", pos:"Nomen", level:"A1", ar_explain:"السمكة في الماء.", fr:"le poisson", en:"the fish", es:"el pez", ar:"السمكة", ex:"Der Fisch schwimmt schnell.", exFr:"Le poisson nage vite.", exEn:"The fish swims fast.", exEs:"El pez nada rápido.", exAr:"السمكة تسبح بسرعة." },
-        { w:"der Ball (die Bälle)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الكرة الرياضية.", fr:"le ballon", en:"the ball", es:"la pelota", ar:"الكرة", ex:"Die Kinder kicken den Ball.", exFr:"Les enfants frappent le ballon.", exEn:"The children kick the ball.", exEs:"Los niños patean la pelota.", exAr:"الأطفال يركلون الكرة." },
-        { w:"der Park (die Parks)", art:"der", pos:"Nomen", level:"A1", ar_explain:"المنتزه العام الواسع.", fr:"le parc", en:"the park", es:"el parque", ar:"المنتزه", ex:"Wir spazieren im Park.", exFr:"Nous nous promenons dans le parc.", exEn:"We walk in the park.", exEs:"Paseamos por el parque.", exAr:"نتنزه في الحديقة العامة." },
-        { w:"der Saft (die Säfte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"عصير الفواكه الطبيعي.", fr:"le jus", en:"the juice", es:"el jugo", ar:"العصير", ex:"Möchtest du frischen Saft trinken?", exFr:"Veux-tu boire du jus frais ?", exEn:"Would you like to drink fresh juice?", exEs:"¿Te gustaría beber jugo fresco?", exAr:"هل ترغب في شرب عصير طازج؟" },
-        { w:"der Hut (die Hüte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"قبعة الرأس الأنيقة.", fr:"le chapeau", en:"the hat", es:"el sombrero", ar:"القبعة", ex:"Er trägt einen neuen Hut.", exFr:"Il porte un nouveau chapeau.", exEn:"He is wearing a new hat.", exEs:"Lleva un sombrero nuevo.", exAr:"يرتدي قبعة جديدة." },
-        { w:"der Bus (die Busse)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حافلة النقل الجماعي.", fr:"le bus", en:"the bus", es:"el autobús", ar:"الحافلة", ex:"Der Bus kommt pünktlich an.", exFr:"Le bus arrive à l'heure.", exEn:"The bus arrives on time.", exEs:"El autobús llega a tiempo.", exAr:"الحافلة تصل في موعدها." },
-        { w:"der Wein (die Weine)", art:"der", pos:"Nomen", level:"A1", ar_explain:"مشروب العنب.", fr:"le vin", en:"the wine", es:"el vino", ar:"المشروب", ex:"Er trinkt ein Glas Wein.", exFr:"Il boit un verre de vin.", exEn:"He drinks a glass of wine.", exEs:"Bebe una copa de vino.", exAr:"يشرب كأساً من الشراب." },
-        { w:"der Arzt (die Ärzte)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الطبيب المعالج.", fr:"le médecin", en:"the doctor", es:"el médico", ar:"الطبيب", ex:"Der Arzt untersucht den Patienten.", exFr:"Le médecin examine le patient.", exEn:"The doctor examines the patient.", exEs:"El médico examina al paciente.", exAr:"الطبيب يفحص المريض." }
+        { w:"der Stuhl (die Stühle)", art:"der", pos:"Nomen", level:"A1", ar_explain:"كرسي الجلوس المريح.", fr:"la chaise", en:"the chair", es:"la silla", ar:"الكرسي", ex:"Der Stuhl ist sehr bequem.", exFr:"La chaise est très confortable.", exEn:"The chair is very comfortable.", exEs:"La silla es muy cómoda.", exAr:"الكرسي مريح جداً." }
       ]
     };
 
     const DAS_POOL = {
       A1: [
         { w:"das Buch (die Bücher)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الكتاب المطبوع للقراءة.", fr:"le livre", en:"the book", es:"el libro", ar:"الكتاب", ex:"Das Buch liegt auf dem Schreibtisch.", exFr:"Le livre est sur le bureau.", exEn:"The book is on the desk.", exEs:"El libro está sobre el escritorio.", exAr:"الكتاب موضوع على المكتب." },
-        { w:"das Fenster (die Fenster)", art:"das", pos:"Nomen", level:"A1", ar_explain:"نافذة المنزل للإضاءة والتهوية.", fr:"la fenêtre", en:"the window", es:"la ventana", ar:"النافذة", ex:"Bitte öffne das Fenster ein wenig.", exFr:"Ouvre la fenêtre un peu s'il te plaît.", exEn:"Please open the window a bit.", exEs:"Por favor abre la ventana un poco.", exAr:"افتح النافذة قليلاً من فضلك." },
-        { w:"das Glas (die Gläser)", art:"das", pos:"Nomen", level:"A1", ar_explain:"كوب أو كأس الماء الزجاجي.", fr:"le verre", en:"the glass", es:"el vaso", ar:"الكأس الزجاجي", ex:"Ein Glas kaltes Wasser bitte.", exFr:"Un verre d'eau fraîche s'il vous plaît.", exEn:"A glass of cold water please.", exEs:"Un vaso de agua fría por favor.", exAr:"كأس ماء بارد من فضلك." },
-        { w:"das Haus (die Häuser)", art:"das", pos:"Nomen", level:"A1", ar_explain:"المنزل السكني.", fr:"la maison", en:"the house", es:"la casa", ar:"المنزل", ex:"Das Haus hat einen schönen Garten.", exFr:"La maison a un beau jardin.", exEn:"The house has a nice garden.", exEs:"La casa tiene un lindo jardín.", exAr:"المنزل يمتلك حديقة جميلة." },
-        { w:"das Bett (die Betten)", art:"das", pos:"Nomen", level:"A1", ar_explain:"سرير النوم والراحة.", fr:"le lit", en:"the bed", es:"la cama", ar:"السرير", ex:"Das Bett ist frisch bezogen.", exFr:"Le lit est fraîchement fait.", exEn:"The bed is freshly made.", exEs:"La cama está recién hecha.", exAr:"السرير مفروش بأغطية جديدة." },
-        { w:"das Bild (die Bilder)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الصورة أو اللوحة الجدارية.", fr:"l'image", en:"the picture", es:"la imagen", ar:"الصورة", ex:"Das Bild an der Wand ist antik.", exFr:"Le tableau au mur est ancien.", exEn:"The picture on the wall is antique.", exEs:"El cuadro en la pared es antiguo.", exAr:"الصورة على الجدار قديمة وقيمة." },
-        { w:"das Auto (die Autos)", art:"das", pos:"Nomen", level:"A1", ar_explain:"السيارة للتنقل.", fr:"la voiture", en:"the car", es:"el coche", ar:"السيارة", ex:"Das Auto fährt schnell.", exFr:"La voiture roule vite.", exEn:"The car drives fast.", exEs:"El coche va rápido.", exAr:"السيارة تسير بسرعة." },
-        { w:"das Brot (die Brote)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الخبز الطازج.", fr:"le pain", en:"the bread", es:"el pan", ar:"الخبز", ex:"Ich kaufe frisches Brot.", exFr:"J'achète du pain frais.", exEn:"I buy fresh bread.", exEs:"Compro pan fresco.", exAr:"أشتري خبزاً طازجاً." },
-        { w:"das Kind (die Kinder)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الطفل الصغير.", fr:"l'enfant", en:"the child", es:"el niño", ar:"الطفل", ex:"Das Kind lacht fröhlich.", exFr:"L'enfant rit joyeusement.", exEn:"The child laughs happily.", exEs:"El niño ríe alegremente.", exAr:"الطفل يضحك بفرح." },
-        { w:"das Zimmer (die Zimmer)", art:"das", pos:"Nomen", level:"A1", ar_explain:"غرفة الإقامة.", fr:"la pièce", en:"the room", es:"la habitación", ar:"الغرفة", ex:"Mein Zimmer ist hell.", exFr:"Ma chambre est lumineuse.", exEn:"My room is bright.", exEs:"Mi habitación es luminosa.", exAr:"غرفتي مضيئة." },
-        { w:"das Wasser", art:"das", pos:"Nomen", level:"A1", ar_explain:"الماء النقي الصالح للشرب.", fr:"l'eau", en:"the water", es:"el agua", ar:"الماء", ex:"Trinken Sie täglich genug Wasser.", exFr:"Buvez assez d'eau chaque jour.", exEn:"Drink enough water every day.", exEs:"Beba suficiente agua cada día.", exAr:"اشرب كفايتك من الماء يومياً." },
-        { w:"das Telefon (die Telefone)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الهاتف للاتصال.", fr:"le téléphone", en:"the telephone", es:"el teléfono", ar:"الهاتف", ex:"Das Telefon klingelt ununterbrochen.", exFr:"Le téléphone sonne sans arrêt.", exEn:"The phone is ringing constantly.", exEs:"El teléfono suena sin parar.", exAr:"الهاتف يرن باستمرار." }
+        { w:"das Fenster (die Fenster)", art:"das", pos:"Nomen", level:"A1", ar_explain:"نافذة المنزل للإضاءة والتهوية.", fr:"la fenêtre", en:"the window", es:"la ventana", ar:"النافذة", ex:"Bitte öffne das Fenster ein wenig.", exFr:"Ouvre la fenêtre un peu s'il te plaît.", exEn:"Please open the window a bit.", exEs:"Por favor abre la ventana un poco.", exAr:"افتح النافذة قليلاً من فضلك." }
       ]
     };
 
     const EXPANDED_FALLBACK_POOL = [ ...DER_POOL.A1, ...DIE_POOL.A1, ...DAS_POOL.A1 ];
 
     const TEACHERS = {
-      schneider: { name:"Schneider", icon:"👩‍🏫", prompt:"Tu es Schneider, professeure d'allemand méthodique et chaleureuse." },
-      mohamed: { name:"Mohamed", icon:"👨‍🏫", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." },
-      najoua: { name:"Najoua", icon:"👩‍🏫", prompt:"Tu es Najoua, professeure d'allemand bienveillante." },
-      morel: { name:"Morel", icon:"👨‍💼", prompt:"Tu es Morel, professeur professionnel et structuré." },
-      yanika: { name:"Yanika", icon:"👩‍💼", prompt:"Tu es Yanika, professeure dynamique." }
+      schneider: { name:"Schneider", icon:"👩‍🏫", avatar:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=faces", prompt:"Tu es Schneider, professeure d'allemand méthodique et chaleureuse." },
+      mohamed: { name:"Mohamed", icon:"👨‍🏫", avatar:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." }
     };
 
     const OBJECTIVES = [
       { id:"Voyage", icon:"✈️", label:"Voyage" }, { id:"Travail", icon:"💼", label:"Travail" },
-      { id:"Éducation", icon:"🎓", label:"Éducation" }, { id:"Personnel", icon:"👤", label:"Personnel" },
-      { id:"Famille", icon:"👪", label:"Famille" }, { id:"Culture", icon:"🍴", label:"Culture" },
-      { id:"Migration", icon:"🏠", label:"Migration" }, { id:"Académique", icon:"👔", label:"Académique" },
-      { id:"Vocabulaire", icon:"📝", label:"Vocabulaire" }, { id:"Grammaire", icon:"🏛️", label:"Grammaire" }
+      { id:"Éducation", icon:"🎓", label:"Éducation" }, { id:"Personnel", icon:"👤", label:"Personnel" }
     ];
 
     const LEVELS_CECRL = [
@@ -889,13 +976,11 @@
 
     const SCENARIOS = [
       { id:"pause", cat:"Travail", icon:"☕", title:"Bavardage dans la salle de pause", scene:"Deux collègues bavardent dans la salle de pause.", roleAI:"Collègue B", roleUser:"Collègue A" },
-      { id:"hotel", cat:"Voyage", icon:"🏨", title:"Ein Hotelzimmer buchen", scene:"Confirmation de réservation à Berlin.", roleAI:"Réceptionniste", roleUser:"Voyageur" },
-      { id:"restau", cat:"Quotidien", icon:"🍽️", title:"Im Restaurant bestellen", scene:"Commander au restaurant.", roleAI:"Serveur", roleUser:"Client" }
+      { id:"hotel", cat:"Voyage", icon:"🏨", title:"Ein Hotelzimmer buchen", scene:"Confirmation de réservation à Berlin.", roleAI:"Réceptionniste", roleUser:"Voyageur" }
     ];
 
     const CHANNELS = [
       { name:"Simply Deutsch", subs:"87 k abonnés", sampleVid:"7uM2bVfC6L4" },
-      { name:"Prüfung B1 Hören", subs:"68 k abonnés", sampleVid:"M7lc1UVf-VE" },
       { name:"Easy German", subs:"2.1 M abonnés", sampleVid:"7uM2bVfC6L4" }
     ];
 
@@ -908,8 +993,7 @@
     let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
       id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
       sentences:[
-        { de:"Letzte Woche ist ein neuer Nachbar in unsere Wohnung gezogen.", fr:"La semaine dernière, un nouveau voisin a emménagé.", en:"Last week a new neighbor moved in.", es:"La semana pasada se mudó un nuevo vecino.", ar:"الأسبوع الماضي انتقل جار جديد إلى شقتنا." },
-        { de:"Am Morgen haben wir einen Umzugswagen vor dem Haus gesehen.", fr:"Le matin, nous avons vu un camion de déménagement.", en:"In the morning we saw a moving truck.", es:"Por la mañana vimos un camión de mudanzas.", ar:"في الصباح رأينا شاحنة نقل أثاث أمام المنزل." }
+        { de:"Letzte Woche ist ein neuer Nachbar in unsere Wohnung gezogen.", fr:"La semaine dernière, un nouveau voisin a emménagé.", en:"Last week a new neighbor moved in.", es:"La semana pasada se mudó un nuevo vecino.", ar:"الأسبوع الماضي انتقل جار جديد إلى شقتنا." }
       ]
     }];
 
@@ -918,7 +1002,7 @@
     let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
     let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
 
-    let currentWords = DER_POOL.A1.slice(0, 12);
+    let currentWords = DER_POOL.A1.slice(0, 3);
     let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
 
@@ -936,10 +1020,11 @@
     let blindMode = false, blindStage = 1;
     let vocabFilter = "all", hideWord = false, hideTrans = false, activeSheetItem = null, wordDetailsCache = {}, quizItem = null;
 
-    /* Continuous Mic Variables */
+    /* Speech & Chat Attached Photo Temp */
     let recognition = null, isRecording = false, finalTranscript = "", recTimerInt = null, recSeconds = 0;
+    let pendingChatImg = null;
 
-    /* ==================== SAFE AUDIO ENGINE + LOOP ==================== */
+    /* ==================== SAFE AUDIO ENGINE ==================== */
     const ttsSupported = () => typeof window !== "undefined" && "speechSynthesis" in window && !!window.speechSynthesis;
     let cachedVoices = [];
     if (ttsSupported()) {
@@ -1046,7 +1131,7 @@
       catch { alert("Veuillez coller manuellement."); }
     }
 
-    /* ==================== API ENGINE (FIXED STRING ERROR) ==================== */
+    /* ==================== API ENGINE (VISION SUPPORT FIXED) ==================== */
     let keyIndex = 0;
     const keyCooldownMap = {};
     const getApiKeys = () => (localStorage.getItem("dm_api_keys") || "").split(",").map(k => k.trim()).filter(Boolean);
@@ -1057,43 +1142,22 @@
       const toast = document.getElementById("model-success-toast");
       const txt = document.getElementById("model-toast-text");
       if (!toast || !txt) return;
-
       const cleanName = (modelName || "IA Connecté").replace(/^openai\//, "").replace(/^google\//, "");
       txt.textContent = `متصل بنجاح: ${cleanName}`;
       toast.classList.add("show");
-
       if (toastTimerId) clearTimeout(toastTimerId);
-      toastTimerId = setTimeout(() => {
-        toast.classList.remove("show");
-        toastTimerId = null;
-      }, 5000);
+      toastTimerId = setTimeout(() => { toast.classList.remove("show"); toastTimerId = null; }, 5000);
     }
 
     function updateApiBadge() {
       const b = document.getElementById("api-badge");
       if (!b) return;
       const keys = getApiKeys();
-      if (!keys.length) {
-        b.textContent = "⚙️ Config";
-        b.classList.remove("on");
-        return;
-      }
-
-      const groqCount = keys.filter(k => k.startsWith("gsk_")).length;
-      const geminiCount = keys.length - groqCount;
-
-      let providerName = "Gemini";
-      let count = geminiCount;
-      if (groqCount >= geminiCount && groqCount > 0) {
-        providerName = "Groq";
-        count = groqCount;
-      }
-
-      if (count > 1) {
-        b.textContent = `🟢 ${providerName}، ${count}`;
-      } else {
-        b.textContent = `🟢 ${providerName}`;
-      }
+      if (!keys.length) { b.textContent = "⚙️ Config"; b.classList.remove("on"); return; }
+      const groqCount = keys.filter(k => k.startsWith("gsk_")).length, geminiCount = keys.length - groqCount;
+      let providerName = groqCount >= geminiCount && groqCount > 0 ? "Groq" : "Gemini";
+      let count = providerName === "Groq" ? groqCount : geminiCount;
+      b.textContent = count > 1 ? `🟢 ${providerName}، ${count}` : `🟢 ${providerName}`;
       b.classList.add("on");
     }
 
@@ -1126,13 +1190,11 @@
           document.body.appendChild(ta); ta.focus(); ta.select(); copied = document.execCommand("copy"); document.body.removeChild(ta);
         } catch (err) {}
       }
-      if (copied) alert("✅ تم نسخ مفتاح API الفعلي بنجاح.");
+      if (copied) alert("✅ تم نسخ مفتاح API بنجاح.");
       else alert("يرجى نسخ المفتاح يدوياً.");
     }
 
     function deleteApiKeyConfirm() {
-      const keys = localStorage.getItem("dm_api_keys") || "";
-      if (!keys && !document.getElementById("api-key-input").value) { alert("لا توجد مفاتيح لحذفها."); return; }
       if (confirm("⚠️ هل أنت متأكد من رغبتك في حذف المفاتيح نهائياً؟")) {
         localStorage.removeItem("dm_api_keys");
         document.getElementById("api-key-input").value = "";
@@ -1168,12 +1230,12 @@
       let lastErr = "Erreur Groq";
       for (const m of modelsToTry) {
         try {
-          // حل المشكلة الجذرية للخطأ الأحمر: إذا كان النص فقط، يجب أن يكون content عبارة عن string
           let userContent;
-          if (imgObj && imgObj.dataUrl) {
+          if (imgObj && (imgObj.dataUrl || imgObj.base64)) {
+            const url = imgObj.dataUrl || `data:${imgObj.mimeType || 'image/jpeg'};base64,${imgObj.base64}`;
             userContent = [
               { type: "text", text: typeof prompt === "string" ? prompt : JSON.stringify(prompt) },
-              { type: "image_url", image_url: { url: imgObj.dataUrl } }
+              { type: "image_url", image_url: { url: url } }
             ];
           } else {
             userContent = typeof prompt === "string" ? prompt : JSON.stringify(prompt);
@@ -1280,8 +1342,9 @@
       if (typeof prompt === "string") parts.push({ text: prompt });
       else if (Array.isArray(prompt)) parts.push(...prompt);
       
-      if (imgObj && imgObj.mimeType && imgObj.base64) {
-        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: imgObj.base64 } });
+      if (imgObj && imgObj.mimeType && (imgObj.base64 || imgObj.dataUrl)) {
+        const b64 = imgObj.base64 || imgObj.dataUrl.split(",")[1];
+        parts.push({ inlineData: { mimeType: imgObj.mimeType, data: b64 } });
       }
       return callGeminiCore(parts, sys);
     }
@@ -1293,9 +1356,7 @@
       } catch (err) {
         const match = c.match(/(\[[\s\S]*\]|\{[\s\S]*\})/);
         if (match) {
-          try {
-            return JSON.parse(match[1].replace(/,\s*([\]}])/g, '$1'));
-          } catch {}
+          try { return JSON.parse(match[1].replace(/,\s*([\]}])/g, '$1')); } catch {}
         }
         throw new Error("تنسيق JSON غير صالح.");
       }
@@ -1305,11 +1366,9 @@
       const inp = document.getElementById("api-key-input");
       if (inp) localStorage.setItem("dm_api_keys", inp.value.trim());
       updateApiBadge();
-
       const box = document.getElementById("api-test-res");
       box.style.color = "var(--purple)";
       box.textContent = "⏳ جاري فحص الاتصال التلقائي...";
-
       try {
         await callSmartEngine('Réponds par {"ok":true}');
         box.style.color = "var(--green)";
@@ -1333,21 +1392,30 @@
     function showStatus(m) { const b = document.getElementById("status-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
     function closeModal(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove("open"); }
 
+    /* MATCHING IMAGE 2 EXACT ROUND SPEAKER ICONS & FLAG ORDER */
     function makeTransNode(fr, en, ar, es = "", withAudio = true) {
       const wrap = document.createElement("div");
       const lang = document.getElementById("trans-lang").value;
       const rows = [];
-      if ((lang === "ALL" || lang === "ar") && ar) rows.push({ txt: ar, code: "ar", cls: "ar-line", p: "🇸🇦 " });
-      if ((lang === "ALL" || lang === "fr") && fr) rows.push({ txt: fr, code: "fr", cls: "", p: "🇫🇷 " });
-      if ((lang === "ALL" || lang === "en") && en) rows.push({ txt: en, code: "en", cls: "", p: "🇬🇧 " });
-      if ((lang === "ALL" || lang === "es") && es) rows.push({ txt: es, code: "es", cls: "", p: "🇪🇸 " });
+      if ((lang === "ALL" || lang === "ar") && ar) rows.push({ txt: ar, code: "ar", isRtl: true, p: "🇸🇦" });
+      if ((lang === "ALL" || lang === "fr") && fr) rows.push({ txt: fr, code: "fr", isRtl: false, p: "🇫🇷" });
+      if ((lang === "ALL" || lang === "en") && en) rows.push({ txt: en, code: "en", isRtl: false, p: "🇬🇧" });
+      if ((lang === "ALL" || lang === "es") && es) rows.push({ txt: es, code: "es", isRtl: false, p: "🇪🇸" });
+
       rows.forEach(r => {
         const row = document.createElement("div");
-        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:4px;" + (r.code === "ar" ? "direction:rtl;" : "");
-        const span = document.createElement("span"); span.className = r.cls; span.style.flex = "1"; span.textContent = r.p + r.txt;
-        row.appendChild(span);
+        row.style.cssText = "display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px;" + (r.isRtl ? "direction:rtl;" : "direction:ltr;");
+        
+        const contentBox = document.createElement("div");
+        contentBox.style.cssText = "display:flex;align-items:center;gap:6px;flex:1";
+        contentBox.innerHTML = `<span>${r.p}</span><span style="font-weight:500;line-height:1.4">${escapeHtml(r.txt)}</span>`;
+        row.appendChild(contentBox);
+
         if (withAudio) {
-          const b = document.createElement("button"); b.className = "icon-btn"; b.style.cssText = "padding:2px 7px;font-size:12px"; b.textContent = "🔊";
+          const b = document.createElement("button");
+          b.className = "round-speaker-btn";
+          b.innerHTML = "📢";
+          b.title = "Écouter";
           b.onclick = e => { e.stopPropagation(); cancelSpeechSafe(); speakLang(r.txt, r.code); };
           row.appendChild(b);
         }
@@ -1393,9 +1461,7 @@
       let rawWord = (item.singular || item.w || "").trim();
       let art = (item.art || "").trim().toLowerCase();
       const match = rawWord.match(/^(der|die|das)\s+/i);
-      
       if (match) { art = match[1].toLowerCase(); }
-
       if (targetArticle) {
         art = targetArticle;
         rawWord = `${targetArticle} ${cleanBaseWord(rawWord)}`;
@@ -1403,16 +1469,9 @@
         art = "der";
         rawWord = `der ${cleanBaseWord(rawWord)}`;
       }
-
       const p = (item.plural || "").trim().replace(/^\(|\)$/g, "");
       const finalW = (p && !rawWord.includes("(")) ? `${rawWord} (die ${cleanBaseWord(p)})` : rawWord;
-
-      return {
-        ...item,
-        art: art,
-        singular: rawWord,
-        w: finalW
-      };
+      return { ...item, art, singular: rawWord, w: finalW };
     }
 
     function setMode(m, el) {
@@ -1438,10 +1497,6 @@
       wrap.classList.toggle("mode-highlight", mode !== "general");
       box.disabled = ["akk", "dat", "both"].includes(mode);
       if (box.disabled) { box.value = ""; box.placeholder = "توليد تلقائي — اضغط Générer"; }
-      else if (mode === "verb_deriv") box.placeholder = "اكتب فعلاً فقط (مثل: machen)...";
-      else if (mode === "prep_verb") box.placeholder = "اكتب حرف جر (مثل: auf)...";
-      else if (mode === "prefix") box.placeholder = "اكتب البادئة (مثل: ver-)...";
-      else if (mode === "conjug_4z") box.placeholder = "اكتب فعلاً لتصريفه...";
       else box.placeholder = "Écris un sujet, nom (Der, Die, Das)...";
     }
     function clearSearch() { document.getElementById("search-input").value = ""; }
@@ -1466,81 +1521,32 @@
           currentWords = shuffled.slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
           currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
           renderAll();
-          showStatus("⚡ تم توليد 12 كلمة من البنك المحلي (أدخل مفتاحك في ⚙️ Config لتفعيل الذكاء الاصطناعي الكامل).");
+          showStatus("⚡ تم استخدام البنك المحلي (أدخل مفتاحك في ⚙️ Config لتفعيل الذكاء الكامل).");
           setTimeout(() => showStatus(""), 4500);
           return;
         }
 
         if (currentMode === "histoire") {
-          currentStory = await callSmartEngine(`Écris une courte histoire allemande STRICTEMENT de niveau CECRL ${lvl} (6-8 phrases utilisant la grammaire et le vocabulaire exacts de ${lvl}) sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON: {"level":"${lvl}","de":"...",${ALL4_SCHEMA}}`);
+          currentStory = await callSmartEngine(`Écris une courte histoire allemande STRICTEMENT niveau ${lvl} sur "${query || currentCat}". Traduis en 4 langues. JSON: {"level":"${lvl}","de":"...",${ALL4_SCHEMA}}`);
         } else if (currentMode === "phrases") {
-          const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand STRICTEMENT de niveau CECRL ${lvl} sur "${query || currentCat}" (mode ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
+          const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand niveau ${lvl} sur "${query || currentCat}". Traduis en 4 langues. JSON array: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
           currentPhrases = Array.isArray(res) ? res : (res.phrases || []);
         } else {
-          let rule = `Sujet: "${query || currentCat}". Génère EXACTEMENT 12 NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular", "plural", "art" et "pos":"Nomen".`;
+          let rule = `Sujet: "${query || currentCat}". 12 noms de niveau ${lvl}. Remplis "singular", "plural", "art" et "pos":"Nomen".`;
           if (targetArticle) {
-            rule = `RÈGLE ABSOLUE ET OBLIGATOIRE: Génère EXACTEMENT 12 NOMS de niveau CECRL ${lvl} ayant EXCLUSIVEMENT l'article défini "${targetArticle.toUpperCase()}" (${targetArticle}).
-TOUS les mots doivent avoir l'article "${targetArticle}" placé impérativement au début de chaque mot dans "singular".
-Exemples valides: "${targetArticle} Tisch", "${targetArticle} Apfel".
-INTERDICTION FORMELLE de générer des mots avec un autre article ou sans article.`;
-          } else if (grammarMode === "verb_deriv") rule = `Génère 12 verbes dérivés du verbe "${query || 'machen'}" de niveau ${lvl}. Remplis "pos":"Verb".`;
-          else if (grammarMode === "prep_verb") rule = `Génère 12 verbes niveau ${lvl} avec la préposition "${query || 'auf'}". Remplis "pos":"Verb".`;
-          else if (grammarMode === "prefix") rule = `Génère 12 verbes niveau ${lvl} avec le préfixe "${(query || 'ver').replace(/-$/, '')}-". Remplis "pos":"Verb".`;
-          else if (grammarMode === "akk") rule = `Génère 12 verbes niveau ${lvl} avec Akkusativ (+ Akk). Remplis "pos":"Verb".`;
-          else if (grammarMode === "dat") rule = `Génère 12 verbes niveau ${lvl} مع Dativ (+ Dat). Remplis "pos":"Verb".`;
-          else if (grammarMode === "both") rule = `Génère 12 verbes niveau ${lvl} prenant Dativ + Akkusativ. Remplis "pos":"Verb".`;
-          else if (grammarMode === "konnektoren") rule = `Génère 12 connecteurs logiques niveau ${lvl}. Remplis "pos":"Konnektor".`;
-          else if (grammarMode === "wfragen") rule = `Génère 12 W-Fragen niveau ${lvl}. Remplis "pos":"W-Frage".`;
-          else if (grammarMode === "antonym") rule = `Génère 12 paires d'antonymes niveau ${lvl}. Remplis "pos":"Adjektiv".`;
-          else if (grammarMode === "adverbien") rule = `Génère 12 adverbes niveau ${lvl}. Remplis "pos":"Adverb".`;
-          else if (grammarMode === "conjug_4z") rule = `Conjugue "${query || 'geben'}" aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) niveau ${lvl}. Remplis "pos":"Verb".`;
-
-          let validCollected = [];
-          const excludeList = Array.from(sessionGeneratedWords).slice(-60).join(", ");
-          const prompt = `Professeur d'allemand expert CECRL. Niveau: ${lvl}.
-${rule}
-Mots à éviter absolument (ne JAMAIS répéter): [${excludeList}].
-Chaque mot doit comporter son article défini correct et son pluriel.
-Génère STRICTEMENT un tableau JSON de 12 objets:
-[{"singular":"...","plural":"...","art":"${targetArticle || 'der/die/das'}","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
-
+            rule = `Génère 12 NOMS niveau ${lvl} ayant EXCLUSIVEMENT l'article "${targetArticle}". Format "singular": "${targetArticle} Wort".`;
+          }
+          const prompt = `Professeur d'allemand CECRL ${lvl}. ${rule} JSON array strict de 12 objets: [{"singular":"...","plural":"...","art":"${targetArticle || 'der/die/das'}","pos":"Nomen","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
           const res = await callSmartEngine(prompt);
-          let rawList = Array.isArray(res) ? res : (res.words || res.vocabulary || res.items || []);
-
-          if (Array.isArray(rawList) && rawList.length) {
-            for (const item of rawList) {
-              if (item && (item.singular || item.w)) {
-                const checkedItem = enforceStrictArticle(item, targetArticle);
-                if (targetArticle && checkedItem.art !== targetArticle) continue;
-                validCollected.push(checkedItem);
-                const b = cleanBaseWord(checkedItem.w).toLowerCase();
-                if (b) sessionGeneratedWords.add(b);
-                if (validCollected.length >= 12) break;
-              }
-            }
-          }
-
-          if (validCollected.length < 12) {
-            try {
-              const needed = 12 - validCollected.length;
-              const subRes = await callSmartEngine(`Génère encore ${needed} mots allemands niveau ${lvl} ${targetArticle ? 'avec article ' + targetArticle : ''} sans répéter: [${validCollected.map(x=>x.w).join(', ')}]. JSON array: [{"singular":"...","plural":"...","art":"${targetArticle||'der/die/das'}","pos":"Nomen","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`);
-              const subList = Array.isArray(subRes) ? subRes : (subRes.words || []);
-              subList.forEach(it => {
-                if (validCollected.length < 12) validCollected.push(enforceStrictArticle(it, targetArticle));
-              });
-            } catch (e2) {}
-          }
-
-          sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
-          currentWords = validCollected.slice(0, 12);
+          let rawList = Array.isArray(res) ? res : (res.words || []);
+          currentWords = rawList.slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
           currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
         }
         renderAll();
       } catch (e) {
-        showError("⚠️ تعذر الاتصال بالذكاء الاصطناعي: " + e.message + " — جاري استخدام البنك المحلي المؤقت.");
+        showError("⚠️ تعذر الاتصال بالذكاء الاصطناعي: " + e.message);
         const fallbackPool = getTargetPool(targetArticle, lvl);
-        const shuffled = [...fallbackPool].sort(() => Math.random() - 0.5);
-        currentWords = shuffled.slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
+        currentWords = [...fallbackPool].sort(() => Math.random() - 0.5).slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
         currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
         renderAll();
       } finally {
@@ -1557,27 +1563,21 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
         const p = document.createElement("div"); p.className = "phrase-item";
         const h = document.createElement("div"); h.className = "phrase-head";
         const s = document.createElement("div"); s.style.cssText = "font-weight:600;font-size:15.5px;flex:1"; buildClickableSentence(item.de, s);
-        const ab = document.createElement("button"); ab.className = "icon-btn"; ab.textContent = "🔊"; ab.onclick = () => speakAll4LanguagesWithLoop(item.de, item, 1);
+        const ab = document.createElement("button"); ab.className = "round-speaker-btn"; ab.innerHTML = "📢"; ab.onclick = () => speakAll4LanguagesWithLoop(item.de, item, 1);
         h.appendChild(s); h.appendChild(ab);
         const tr = makeTransNode(item.fr, item.en, item.ar, item.es, true); tr.style.cssText = "margin-top:6px;font-size:13.5px;color:var(--muted)";
         p.appendChild(h); p.appendChild(tr); pv.appendChild(p);
       });
       const sh = document.createElement("div"); sh.style.cssText = "display:flex;justify-content:space-between;align-items:center;margin-bottom:10px";
       sh.innerHTML = `<strong>Histoire (${document.getElementById("level-select").value})</strong>`;
-      const sa = document.createElement("button"); sa.className = "icon-btn"; sa.textContent = "🔊 Écouter (4L)"; sa.onclick = () => speakAll4LanguagesWithLoop(currentStory.de, currentStory, 1); sh.appendChild(sa);
+      const sa = document.createElement("button"); sa.className = "round-speaker-btn"; sa.innerHTML = "📢"; sa.onclick = () => speakAll4LanguagesWithLoop(currentStory.de, currentStory, 1); sh.appendChild(sa);
       const st = document.createElement("div"); buildClickableSentence(currentStory.de, st);
       const str = makeTransNode(currentStory.fr, currentStory.en, currentStory.ar, currentStory.es, true); str.style.cssText = "margin-top:12px;font-size:14px;border-top:1px solid var(--border);padding-top:10px";
       sv.appendChild(sh); sv.appendChild(st); sv.appendChild(str);
       updateResultViews();
     }
-```
 
----
-
-### 📦 الجزء الثاني (Part 2 of 2): إتمام كود JavaScript حتى إغلاق الوسوم نهائياً
-
-```javascript
-    /* ==================== 2. IMAGE OCR & ANALYSIS ==================== */
+    /* ==================== 2. IMAGE OCR & COMPRESSION ==================== */
     function openImgChoice(target) { imgChoiceTarget = target; document.getElementById("img-choice-backdrop").classList.add("open"); }
     function closeImgChoice(e) { if (e && e.target !== document.getElementById("img-choice-backdrop")) return; document.getElementById("img-choice-backdrop").classList.remove("open"); }
     function pickImageSource(src) { closeImgChoice(); document.getElementById(src === "camera" ? "file-camera" : "file-gallery").click(); }
@@ -1594,7 +1594,7 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
               if (w > maxDim || h > maxDim) { if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; } else { w = Math.round((w * maxDim) / h); h = maxDim; } }
               const c = document.createElement("canvas"); c.width = w; c.height = h;
               c.getContext("2d").drawImage(img, 0, 0, w, h);
-              const url = c.toDataURL("image/jpeg", 0.78);
+              const url = c.toDataURL("image/jpeg", 0.82);
               resolve({ dataUrl: url, base64: url.split(",")[1], mimeType: "image/jpeg" });
             } catch (err) { reject(err); }
           };
@@ -1630,14 +1630,7 @@ Génère STRICTEMENT un tableau JSON de 12 objets:
       const lvl = document.getElementById("img-level-select").value, btn = document.getElementById("scan-btn");
       btn.disabled = true; btn.textContent = "⏳ OCR & Analyse profonde...";
       try {
-        if (imageSubMode === "phrases") {
-          const res = await callSmartEngine(`Effectue un OCR exact de cette image. Extrais/génère 10 phrases allemandes niveau ${lvl} avec traduction en 4 langues. JSON: [{"de":"...",${ALL4_SCHEMA}}]`, "", selectedImage);
-          if (Array.isArray(res) && res.length) { currentPhrases = res; renderAll(); }
-        } else if (imageSubMode === "histoire") {
-          const res = await callSmartEngine(`Effectue un OCR exact et écris une histoire allemande niveau ${lvl}. Traduis en 4 langues. JSON: {"de":"...",${ALL4_SCHEMA}}`, "", selectedImage);
-          if (res?.de) { currentStory = res; renderAll(); }
-        } else {
-          const prompt = `Effectue un OCR STRICT et une analyse linguistique approfondie (niveau ${lvl}) de cette image.
+        const prompt = `Effectue un OCR STRICT et une analyse linguistique approfondie (niveau ${lvl}) de cette image.
 JSON STRICT:
 {
   "extracted_text": "Texte extrait de l'image",
@@ -1649,14 +1642,13 @@ JSON STRICT:
   "phrases": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "exemples": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}]
 }`;
-          const d = await callSmartEngine(prompt, "", selectedImage);
-          if (Array.isArray(d.words) && d.words.length) {
-            currentWords = d.words.map(x => ({ ...x, w: x.plural ? `${x.singular} (${x.plural})` : (x.singular || x.w) }));
-            currentPhrases = d.exemples || currentWords.map(x => ({ de: x.ex || "", ar: x.exAr || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "" }));
-            renderAll();
-          }
-          renderDeepImageAnalysis(d);
+        const d = await callSmartEngine(prompt, "", selectedImage);
+        if (Array.isArray(d.words) && d.words.length) {
+          currentWords = d.words.map(x => ({ ...x, w: x.plural ? `${x.singular} (${x.plural})` : (x.singular || x.w) }));
+          currentPhrases = d.exemples || currentWords.map(x => ({ de: x.ex || "", ar: x.exAr || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "" }));
+          renderAll();
         }
+        renderDeepImageAnalysis(d);
       } catch (e) { showError("❌ خطأ تحليل الصورة : " + e.message); }
       finally { btn.disabled = false; btn.textContent = "🔍 Extraire & Analyser (OCR)"; }
     }
@@ -1675,7 +1667,7 @@ JSON STRICT:
           const titleTxt = it[keyMain] || it.de || "";
           const badge = keySub && it[keySub] ? `<span class="lvl-tag">${escapeHtml(it[keySub])}</span> ` : "";
           top.innerHTML = `<span>${badge}${escapeHtml(titleTxt)}</span>`;
-          const spk = document.createElement("button"); spk.className = "icon-btn"; spk.textContent = "🔊"; spk.onclick = e => { e.stopPropagation(); speakAll4LanguagesWithLoop(titleTxt, it, 1); };
+          const spk = document.createElement("button"); spk.className = "round-speaker-btn"; spk.innerHTML = "📢"; spk.onclick = e => { e.stopPropagation(); speakAll4LanguagesWithLoop(titleTxt, it, 1); };
           top.appendChild(spk); row.appendChild(top);
           row.appendChild(makeTransNode(it.fr, it.en, it.ar, it.es, false));
           row.onclick = () => openWordSheet({ w: titleTxt, ex: titleTxt, ar: it.ar, fr: it.fr, en: it.en, es: it.es, ar_explain: it.ar });
@@ -1724,7 +1716,7 @@ JSON STRICT:
       startTutorRoom(title, selectedPracticeMode, `Mots choisis: ${listStr}`);
     }
 
-    /* ==================== WORD SHEET ==================== */
+    /* ==================== WORD SHEET (MATCHING IMAGE 1 EXACTLY) ==================== */
     const wordKey = () => cleanBaseWord(activeSheetItem?.w || "wort").toLowerCase();
 
     async function openWordSheet(item, darkMode = false) {
@@ -1737,39 +1729,48 @@ JSON STRICT:
       updateFavBtn();
       speakAll4LanguagesWithLoop(item.w, item);
 
-      if (item.details?.grammar_b1) { renderWordDetailsBody(item.details, item); return; }
-      const saved = savedWords.find(x => x.w.toLowerCase() === item.w.toLowerCase() && x.details?.grammar_b1);
-      if (saved) { activeSheetItem = saved; renderWordDetailsBody(saved.details, saved); return; }
       const ck = `${wordKey()}||${item.ex || ""}`;
       if (wordDetailsCache[ck]) { activeSheetItem = { ...item, details: wordDetailsCache[ck] }; renderWordDetailsBody(wordDetailsCache[ck], activeSheetItem); return; }
 
       const body = document.getElementById("sheet-body");
       if (!getApiKey()) { renderOfflineSheet(item); return; }
       const lvl = item.level || item.lvl || document.getElementById("level-select").value;
-      body.innerHTML = `<div style="font-size:22px;font-weight:800;margin-top:8px">${escapeHtml(item.w)}</div><div style="padding:20px;text-align:center;color:var(--purple);font-weight:700">✨ جاري التحليل المعمق لمستوى ${lvl} باللغات الأربع...</div>`;
+      body.innerHTML = `<div style="font-size:22px;font-weight:800;margin-top:8px">${escapeHtml(item.w)}</div><div style="padding:20px;text-align:center;color:var(--purple);font-weight:700">✨ جاري التحليل المعمق لمستوى ${lvl}...</div>`;
       try {
         const prompt = `Linguiste allemand expert CECRL ${lvl}. Analyse: "${item.w}" ${item.ex ? `(contexte: "${item.ex}")` : ""}.
-Explication arabe ("ar_explain") adaptée au niveau ${lvl}. Traductions en 4 langues (ar, fr, en, es).
 JSON STRICT:
 {
   "word": "${item.w}", "ipa": "/.../", "pos": "nom / verbe / adj.", "level": "${lvl}",
   "ar_explain": "شرح مفصل بالعربية يناسب مستوى ${lvl}",
   "main_ar": "...", "main_fr": "...", "main_en": "...", "main_es": "...",
   "context_sentence": "${item.ex || ""}", "context_ar": "...", "context_fr": "...", "context_en": "...", "context_es": "...",
-  "level_examples": [{"lvl":"${lvl}","de":"Phrase 1","ar":"...","fr":"...","en":"...","es":"..."},{"lvl":"${lvl}","de":"Phrase 2","ar":"...","fr":"...","en":"...","es":"..."}],
+  "level_examples": [{"lvl":"${lvl}","de":"Phrase 1","ar":"...","fr":"...","en":"...","es":"..."}],
   "grammar_b1": [{"topic":"Konnektoren & Nebensatz","de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "collocations": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "definitions": [{"pos":"...","de_def":"...","ar":"...","fr":"...","en":"...","es":"...","ex":"...","ex_ar":"...","ex_fr":"...","ex_en":"...","ex_es":"..."}]
 }`;
         const d = await callSmartEngine(prompt); wordDetailsCache[ck] = d;
-        activeSheetItem = { w: d.word || item.w, art: item.art || "", level: lvl, ar_explain: d.ar_explain || item.ar_explain || "", ar: d.main_ar || "", fr: d.main_fr || "", en: d.main_en || "", es: d.main_es || "", ex: item.ex || "", details: d };
+        activeSheetItem = { w: d.word || item.w, art: item.art || "", level: lvl, ar_explain: d.ar_explain || "", ar: d.main_ar || "", fr: d.main_fr || "", en: d.main_en || "", es: d.main_es || "", ex: item.ex || "", details: d };
         renderWordDetailsBody(d, activeSheetItem);
       } catch (e) { renderOfflineSheet(item, e.message); }
     }
 
     function renderOfflineSheet(item, err = "") {
       const body = document.getElementById("sheet-body");
-      body.innerHTML = `<div style="font-size:24px;font-weight:800;margin-top:8px">${escapeHtml(item.w)}</div><div style="display:flex;gap:8px;margin:10px 0"><button class="dock-icon-btn" onclick="speak('${item.w.replace(/'/g, "\\'")}')">🔊 DE</button><button class="dock-icon-btn" style="background:var(--purple-soft);color:var(--purple)" onclick="speakAll4LanguagesWithLoop('${item.w.replace(/'/g, "\\'")}',activeSheetItem)">🗣️ 4 Langues</button></div>${err ? `<div class="error-msg" style="display:block">${escapeHtml(err)}</div>` : ""}`;
+      body.innerHTML = `
+        <div style="font-size:24px;font-weight:800;margin-top:8px">${escapeHtml(item.w)}</div>
+        <div style="display:flex;align-items:center;gap:10px;margin:12px 0 16px">
+          <div class="pill-de-speaker" onclick="speak('${item.w.replace(/'/g, "\\'")}')">
+            <span>📢</span>
+            <span>DE</span>
+          </div>
+          <div class="pill-4langues-speaker" onclick="speakAll4LanguagesWithLoop('${item.w.replace(/'/g, "\\'")}',activeSheetItem)">
+            <span>🗣️</span>
+            <span>4 Langues</span>
+          </div>
+        </div>
+        ${err ? `<div class="error-msg" style="display:block">${escapeHtml(err)}</div>` : ""}
+      `;
       const cc = document.createElement("div"); cc.className = "context-card";
       if (item.ar_explain) cc.innerHTML += `<div class="ar-line" style="font-weight:700;margin-bottom:8px">${escapeHtml(item.ar_explain)}</div>`;
       cc.appendChild(makeTransNode(item.fr, item.en, item.ar, item.es, true)); body.appendChild(cc);
@@ -1778,10 +1779,24 @@ JSON STRICT:
     function renderWordDetailsBody(d, item) {
       const body = document.getElementById("sheet-body"); body.innerHTML = "";
       body.innerHTML += `<div style="font-size:24px;font-weight:800;margin-top:6px">${escapeHtml(d.word || item.w)} <span class="lvl-tag">${escapeHtml(d.level || item.level || "B1")}</span></div>`;
-      const aRow = document.createElement("div"); aRow.style.cssText = "display:flex;align-items:center;gap:8px;margin:8px 0 12px";
-      const ipa = document.createElement("button"); ipa.className = "dock-icon-btn"; ipa.innerHTML = `${escapeHtml(d.ipa || "/.../")} 🔊 DE`; ipa.onclick = () => speak(d.word || item.w);
-      const dual = document.createElement("button"); dual.className = "dock-icon-btn"; dual.style.cssText = "background:var(--purple-soft);color:var(--purple)"; dual.textContent = "🗣️ Lire 4 Langues (Boucle)"; dual.onclick = () => speakAll4LanguagesWithLoop(d.word || item.w, d);
-      aRow.appendChild(ipa); aRow.appendChild(dual); body.appendChild(aRow);
+      
+      /* MATCHING IMAGE 1 EXACT PILLS FOR SPEAKERS */
+      const aRow = document.createElement("div"); 
+      aRow.style.cssText = "display:flex;align-items:center;gap:10px;margin:12px 0 16px";
+      
+      const deBtn = document.createElement("div");
+      deBtn.className = "pill-de-speaker";
+      deBtn.innerHTML = `<span>📢</span><span>DE</span>`;
+      deBtn.onclick = () => speak(d.word || item.w);
+
+      const fourLBtn = document.createElement("div");
+      fourLBtn.className = "pill-4langues-speaker";
+      fourLBtn.innerHTML = `<span>🗣️</span><span>4 Langues</span>`;
+      fourLBtn.onclick = () => speakAll4LanguagesWithLoop(d.word || item.w, d);
+
+      aRow.appendChild(deBtn);
+      aRow.appendChild(fourLBtn);
+      body.appendChild(aRow);
 
       const ctx = document.createElement("div"); ctx.className = "context-card";
       ctx.innerHTML = `<span class="pos-badge">${escapeHtml(d.pos || item.pos || "")}</span>`;
@@ -1790,7 +1805,7 @@ JSON STRICT:
       if (d.context_sentence) {
         const cs = document.createElement("div"); cs.style.cssText = "margin-top:10px;font-weight:700;display:flex;justify-content:space-between;gap:8px";
         cs.innerHTML = `<span>${highlightWord(d.context_sentence, d.word || item.w)}</span>`;
-        const b = document.createElement("button"); b.className = "icon-btn"; b.textContent = "🔊"; b.onclick = () => speakAll4LanguagesWithLoop(d.context_sentence, { ar: d.context_ar, fr: d.context_fr, en: d.context_en, es: d.context_es });
+        const b = document.createElement("button"); b.className = "round-speaker-btn"; b.innerHTML = "📢"; b.onclick = () => speakAll4LanguagesWithLoop(d.context_sentence, { ar: d.context_ar, fr: d.context_fr, en: d.context_en, es: d.context_es });
         cs.appendChild(b); ctx.appendChild(cs); ctx.appendChild(makeTransNode(d.context_fr, d.context_en, d.context_ar, d.context_es, true));
       }
       body.appendChild(ctx);
@@ -1805,7 +1820,7 @@ JSON STRICT:
           const deText = x.de || x.de_def || "";
           const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:700;margin-top:4px"; deDiv.innerHTML = highlightWord(deText, d.word || item.w);
           left.appendChild(deDiv); left.appendChild(makeTransNode(x.fr, x.en, x.ar, x.es, true));
-          const sb = document.createElement("button"); sb.className = "icon-btn"; sb.textContent = "🔊"; sb.onclick = () => speakAll4LanguagesWithLoop(deText, x);
+          const sb = document.createElement("button"); sb.className = "round-speaker-btn"; sb.innerHTML = "📢"; sb.onclick = () => speakAll4LanguagesWithLoop(deText, x);
           row.appendChild(left); row.appendChild(sb); body.appendChild(row);
         });
       };
@@ -1833,7 +1848,7 @@ JSON STRICT:
         if (m.role === "user") box.innerHTML += `<div class="user-bubble">${escapeHtml(m.txt)}</div>`;
         else {
           const d = document.createElement("div"); d.className = "tutor-bubble";
-          (m.res.sentences || []).forEach(s => { const r = document.createElement("div"); r.style.cssText = "display:flex;justify-content:space-between;background:var(--purple-soft);padding:6px 10px;border-radius:10px;margin-bottom:6px;font-weight:700"; r.innerHTML = `<span>${escapeHtml(s)}</span>`; const b = document.createElement("button"); b.className = "icon-btn"; b.textContent = "🔊"; b.onclick = () => speak(s); r.appendChild(b); d.appendChild(r); });
+          (m.res.sentences || []).forEach(s => { const r = document.createElement("div"); r.style.cssText = "display:flex;justify-content:space-between;background:var(--purple-soft);padding:6px 10px;border-radius:10px;margin-bottom:6px;font-weight:700"; r.innerHTML = `<span>${escapeHtml(s)}</span>`; const b = document.createElement("button"); b.className = "round-speaker-btn"; b.innerHTML = "📢"; b.onclick = () => speak(s); r.appendChild(b); d.appendChild(r); });
           d.appendChild(makeTransNode(m.res.fr, m.res.en, m.res.ar, m.res.es, true)); box.appendChild(d);
         }
       });
@@ -1860,7 +1875,7 @@ JSON STRICT:
     }
     function updateFavBtn() { document.getElementById("sheet-fav-btn").textContent = (activeSheetItem && savedWords.some(x => x.w.toLowerCase() === activeSheetItem.w.toLowerCase())) ? "❤️" : "🤍"; }
 
-    /* ==================== 2. LEÇONS / TUTOR (AVEC NOUVELLES FONCTIONNALITÉS) ==================== */
+    /* ==================== 2. LEÇONS / FULLSCREEN TUTOR ==================== */
     function switchLcTab(tab, el) {
       lcTab = tab; document.querySelectorAll("#lc-top-tabs .top-tab").forEach(b => b.classList.remove("active", "green-active")); el.classList.add("active"); if (tab === "conversations") el.classList.add("green-active");
       document.getElementById("lc-main-view").classList.toggle("hidden", tab === "perso"); document.getElementById("lc-perso-view").classList.toggle("hidden", tab !== "perso"); document.getElementById("roleplay-hub-view").classList.add("hidden");
@@ -1893,11 +1908,13 @@ JSON STRICT:
       tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; tutorSecs = 20; clearInterval(tutorTimerInt);
       tutorTimerInt = setInterval(() => { tutorSecs++; document.getElementById("tr-timer-pill").textContent = `⏱️ Temps illimité • ${Math.floor(tutorSecs / 60)}:${String(tutorSecs % 60).padStart(2, "0")}`; }, 1000);
       const room = document.getElementById("tutor-room"); room.classList.toggle("dark-room", mode === "roleplay" || mode === "shadowing"); room.classList.add("open");
-      document.getElementById("tr-title").textContent = title; document.getElementById("tr-teacher-name").textContent = TEACHERS[currentTeacher].name; document.getElementById("tr-avatar").textContent = TEACHERS[currentTeacher].icon;
+      document.getElementById("tr-title").textContent = title; 
+      document.getElementById("tr-teacher-name").textContent = TEACHERS[currentTeacher].name; 
+      document.getElementById("tr-header-avatar").src = TEACHERS[currentTeacher].avatar;
       document.getElementById("tr-score-pill").classList.toggle("hidden", mode !== "defi");
       document.getElementById("try-say-container").classList.add("hidden");
       
-      const initMsg = { role: "ai", showTr: true, de: `Hallo! Ich bin Schneider. Heute üben wir "${title}". Wie geht es dir?`, ar: `مرحباً! أنا Schneider. نتدرب على "${title}".`, fr: `Bonjour ! Pratiquons "${title}".`, en: `Hello! Let's practice "${title}".`, es: `¡Hola! Practiquemos "${title}".` };
+      const initMsg = { role: "ai", showTr: true, de: `Hallo, Morel! Ich bin Schneider, deine Deutschlehrerin. Heute üben wir "${title}". Wie geht es dir?`, ar: `مرحباً موريل! أنا شنايدر معلمتك للألمانية. اليوم سنتدرب على "${title}". كيف حالك؟`, fr: `Bonjour Morel ! Je suis Schneider, ta professeure d'allemand. Aujourd'hui nous pratiquons "${title}". Comment vas-tu ?`, en: `Hello Morel! I am Schneider. Today we practice "${title}". How are you?`, es: `¡Hola Morel! Soy Schneider. Hoy practicamos "${title}". ¿Cómo estás?` };
       tutorHistory.push(initMsg); renderTutorMsgs(); speakLang(initMsg.de, "de", null, tutorSpeed);
       if (extraCtx && getApiKey()) generateTutorOpening(title, extraCtx);
     }
@@ -1911,6 +1928,7 @@ JSON STRICT:
       
       tutorHistory.forEach(m => {
         if (m.role === "user") {
+          /* USER PHOTO PREVIEW EXACTLY LIKE SCREENSHOT 4 & SCREENSHOT 8 */
           if (m.img) {
             const wrap = document.createElement("div"); wrap.className = "user-photo-wrap";
             wrap.innerHTML = `<div class="user-photo-img-box"><img src="${m.img}" alt="Photo partagée" /></div><div class="photo-tag-badge">Photo partagée</div>`;
@@ -1919,19 +1937,42 @@ JSON STRICT:
           if (m.de) {
             const u = document.createElement("div"); u.className = "user-bubble"; u.textContent = m.de; box.appendChild(u);
           }
+          /* CORRECTION CARD MATCHING SCREENSHOT 6 & 7 */
           if (m.correction) {
             const c = document.createElement("div"); c.className = "suggestion-card";
-            c.innerHTML = `<div class="sugg-head"><span class="sugg-badge">Structure</span> <span class="sugg-strike">${escapeHtml(m.correction.bad)}</span> <span>›</span> <span class="sugg-correct">${escapeHtml(m.correction.good)}</span></div><div class="sugg-desc">${escapeHtml(m.correction.explanation)}</div><div class="sugg-footer">🔄 Enregistré pour révision dans Profil</div>`;
+            c.innerHTML = `
+              <div class="sugg-head-bar">
+                <span>💡 Suggestions</span>
+              </div>
+              <div style="font-size:14px;margin-bottom:6px">
+                <span class="sugg-structure-pill">Structure</span>
+                <span class="sugg-strike">${escapeHtml(m.correction.bad)}</span>
+                <span class="sugg-arrow">›</span>
+                <span class="sugg-correct">${escapeHtml(m.correction.good)}</span>
+              </div>
+              <div class="sugg-desc">${escapeHtml(m.correction.explanation)}</div>
+              <div class="sugg-footer">🔄 Enregistré pour révision dans Profil</div>
+            `;
             box.appendChild(c);
           }
         } else {
+          /* TUTOR MESSAGE ROW WITH AVATAR (SCREENSHOT 3, 4, 6, 8) */
+          const row = document.createElement("div"); row.className = "tutor-msg-row";
+          const av = document.createElement("img"); av.className = "tutor-avatar-img"; av.src = TEACHERS[currentTeacher].avatar; row.appendChild(av);
+
           const b = document.createElement("div"); b.className = "tutor-bubble"; if (tutorFontLarge) b.style.fontSize = "18px";
-          const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:700;font-size:16px;line-height:1.55"; buildClickableSentence(m.de, deDiv); b.appendChild(deDiv);
-          if (showAllTrans && m.showTr) { const trBox = makeTransNode(m.fr, m.en, m.ar, m.es, true); trBox.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid var(--border);font-size:13px;opacity:.9"; b.appendChild(trBox); }
+          const deDiv = document.createElement("div"); deDiv.style.cssText = "font-weight:700;font-size:15.5px;line-height:1.6"; buildClickableSentence(m.de, deDiv); b.appendChild(deDiv);
+          
+          if (showAllTrans && m.showTr) {
+            const trBox = makeTransNode(m.fr, m.en, m.ar, m.es, true);
+            trBox.style.cssText = "margin-top:10px;padding-top:10px;border-top:1px solid #f1f5f9;font-size:13px;color:#475569";
+            b.appendChild(trBox);
+          }
+
           const ctrls = document.createElement("div"); ctrls.style.cssText = "display:flex;gap:8px;margin-top:10px";
-          const btnSpk = document.createElement("button"); btnSpk.className = "circle-btn"; btnSpk.textContent = "🔊"; btnSpk.onclick = () => speakAll4LanguagesWithLoop(m.de, m, 1);
-          const btnTr = document.createElement("button"); btnTr.className = "circle-btn"; btnTr.textContent = "文A"; btnTr.onclick = () => { m.showTr = !m.showTr; renderTutorMsgs(); };
-          ctrls.appendChild(btnSpk); ctrls.appendChild(btnTr); b.appendChild(ctrls); box.appendChild(b);
+          const btnSpk = document.createElement("button"); btnSpk.className = "round-speaker-btn"; btnSpk.innerHTML = "📢"; btnSpk.onclick = () => speakAll4LanguagesWithLoop(m.de, m, 1);
+          const btnTr = document.createElement("button"); btnTr.className = "round-speaker-btn"; btnTr.innerHTML = "文A"; btnTr.onclick = () => { m.showTr = !m.showTr; renderTutorMsgs(); };
+          ctrls.appendChild(btnSpk); ctrls.appendChild(btnTr); b.appendChild(ctrls); row.appendChild(b); box.appendChild(row);
         }
       });
       box.scrollTop = box.scrollHeight;
@@ -1939,26 +1980,44 @@ JSON STRICT:
 
     function toggleTutorKeyboard() { const w = document.getElementById("tr-keyboard-wrap"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) document.getElementById("tr-text-input").focus(); }
     
-    async function sendTutorText(customTxt = null) {
-      const inp = document.getElementById("tr-text-input"), txt = customTxt || inp.value.trim(); if (!txt) return; if (!customTxt) inp.value = "";
-      const userMsg = { role: "user", de: txt }; tutorHistory.push(userMsg); renderTutorMsgs();
+    async function sendTutorText(customTxt = null, attachedImg = null) {
+      const inp = document.getElementById("tr-text-input"), txt = customTxt || (inp ? inp.value.trim() : "");
+      if (!txt && !attachedImg) return;
+      if (inp && !customTxt) inp.value = "";
+
+      const userMsg = { role: "user" };
+      if (txt) userMsg.de = txt;
+      if (attachedImg) userMsg.img = attachedImg.dataUrl;
+      tutorHistory.push(userMsg); renderTutorMsgs();
+
       if (tutorRoomMode === "defi") { tutorScore += 10; document.getElementById("tr-score-pill").textContent = `🎯 Score : ${tutorScore}`; }
       if (!getApiKey()) return;
+
       try {
-        const prompt = `L'élève en allemand a dit: "${txt}".
+        let prompt, res;
+        if (attachedImg) {
+          prompt = `L'élève en allemand a partagé une image et dit: "${txt || ''}".
+Analyse l'image avec pédagogie en allemand pour le cours CECRL ${lcLevel}.
+Traduis ta réponse en 4 langues (ar, fr, en, es).
+JSON STRICT:
+{
+  "correction": null,
+  "de": "...", "ar": "...", "fr": "...", "en": "...", "es": "..."
+}`;
+          res = await callSmartEngine(prompt, "", attachedImg);
+        } else {
+          prompt = `L'élève en allemand a dit: "${txt}".
 1. Si l'élève a fait une faute grammaticale ou syntaxique flagrante, fournis obligatoirement l'objet "correction" : {"bad":"partie fausse", "good":"correction", "explanation":"explication courte en français"}. Sinon, "correction": null.
 2. Réponds en tant que Schneider, tuteur d'allemand CECRL ${lcLevel}. Sujet: "${activeLessonTitle}".
 3. Traduis ta réponse en 4 langues (ar, fr, en, es).
 JSON STRICT:
 {
   "correction": null,
-  "de": "Réponse en allemand",
-  "ar": "الترجمة بالعربية",
-  "fr": "Traduction en français",
-  "en": "English translation",
-  "es": "Traducción en español"
+  "de": "...", "ar": "...", "fr": "...", "en": "...", "es": "..."
 }`;
-        const res = await callSmartEngine(prompt);
+          res = await callSmartEngine(prompt);
+        }
+
         if (res.correction) userMsg.correction = res.correction;
         tutorHistory.push({ role: "ai", ...res, showTr: true });
         renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed);
@@ -1968,7 +2027,7 @@ JSON STRICT:
       }
     }
 
-    /* CONTINUOUS MIC & AUTO-RESTART ENGINE */
+    /* ==================== PROBLEM 2: CONTINUOUS MIC ENGINE ==================== */
     function initSpeechEngine() {
       const Rec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!Rec) return null;
@@ -1986,15 +2045,18 @@ JSON STRICT:
             interim += e.results[i][0].transcript;
           }
         }
-        document.getElementById("tr-text-input").value = (finalTranscript + interim).trim();
+        const textVal = (finalTranscript + interim).trim();
+        const inp = document.getElementById("tr-text-input");
+        if (inp) inp.value = textVal;
       };
 
       rec.onerror = e => {
         if (e.error === "no-speech") return;
-        console.warn("Speech recognition error:", e.error);
+        console.warn("Speech error:", e.error);
       };
 
       rec.onend = () => {
+        /* CRUCIAL FIX: Automatically restart if the browser attempts to close mic while recording is active */
         if (isRecording) {
           try { rec.start(); } catch {}
         }
@@ -2016,9 +2078,13 @@ JSON STRICT:
 
     function startContinuousRecording() {
       finalTranscript = ""; isRecording = true; recSeconds = 0;
-      document.getElementById("tr-text-input").value = "";
+      const inp = document.getElementById("tr-text-input"); if (inp) inp.value = "";
+      
       document.getElementById("tr-mic-btn").classList.add("recording");
-      document.getElementById("mic-active-pill").classList.remove("hidden");
+      document.getElementById("mic-icon-symbol").textContent = "🎙️";
+      document.getElementById("rec-status-line").classList.remove("hidden");
+      document.getElementById("tr-cam-btn").classList.add("hidden");
+      document.getElementById("tr-cancel-rec-btn").classList.remove("hidden");
       document.getElementById("rec-timer-txt").textContent = "0:00";
 
       clearInterval(recTimerInt);
@@ -2034,10 +2100,15 @@ JSON STRICT:
     function stopAndSendRecording() {
       isRecording = false; clearInterval(recTimerInt);
       document.getElementById("tr-mic-btn").classList.remove("recording");
-      document.getElementById("mic-active-pill").classList.add("hidden");
+      document.getElementById("mic-icon-symbol").textContent = "🎤";
+      document.getElementById("rec-status-line").classList.add("hidden");
+      document.getElementById("tr-cancel-rec-btn").classList.add("hidden");
+      document.getElementById("tr-cam-btn").classList.remove("hidden");
+
       try { recognition.stop(); } catch {}
 
-      const text = document.getElementById("tr-text-input").value.trim();
+      const inp = document.getElementById("tr-text-input");
+      const text = inp ? inp.value.trim() : "";
       if (text) sendTutorText(text);
     }
 
@@ -2045,31 +2116,40 @@ JSON STRICT:
       if (e) e.stopPropagation();
       isRecording = false; clearInterval(recTimerInt);
       document.getElementById("tr-mic-btn").classList.remove("recording");
-      document.getElementById("mic-active-pill").classList.add("hidden");
-      document.getElementById("tr-text-input").value = "";
+      document.getElementById("mic-icon-symbol").textContent = "🎤";
+      document.getElementById("rec-status-line").classList.add("hidden");
+      document.getElementById("tr-cancel-rec-btn").classList.add("hidden");
+      document.getElementById("tr-cam-btn").classList.remove("hidden");
+      const inp = document.getElementById("tr-text-input"); if (inp) inp.value = "";
       try { recognition.stop(); } catch {}
     }
 
-    /* CHAT IMAGE ATTACHMENT */
+    /* ==================== PROBLEM 3: CHAT IMAGE ATTACHMENT ==================== */
     async function handleTutorImageAttach(inp) {
       if (!inp.files || !inp.files[0]) return;
       try {
-        const compressed = await compressImage(inp.files[0], 1200);
-        tutorHistory.push({ role: "user", img: compressed.dataUrl });
-        renderTutorMsgs();
-
-        const prompt = `L'élève vient de partager cette image dans notre cours de conversation allemande. Analyse l'image et commente son contenu avec pédagogie. Traduis en 4 langues. JSON: {"de":"...","ar":"...","fr":"...","en":"...","es":"..."}`;
-        const res = await callSmartEngine(prompt, "", compressed);
-        tutorHistory.push({ role: "ai", ...res, showTr: true });
-        renderTutorMsgs();
-        speakLang(res.de, "de", null, tutorSpeed);
+        pendingChatImg = await compressImage(inp.files[0], 1200);
+        document.getElementById("chat-img-preview-target").src = pendingChatImg.dataUrl;
+        document.getElementById("chat-img-preview-pop").classList.add("open");
       } catch (err) {
-        alert("Erreur lors de l'envoi de la photo: " + err.message);
+        alert("Erreur photo: " + err.message);
       }
       inp.value = "";
     }
 
-    /* "ESSAIE DE DIRE" SUGGESTION POPUP (REFERENCE 4) */
+    function closeChatImgPreview() {
+      pendingChatImg = null;
+      document.getElementById("chat-img-preview-pop").classList.remove("open");
+    }
+
+    function confirmSendChatImage() {
+      if (!pendingChatImg) return;
+      const img = pendingChatImg;
+      closeChatImgPreview();
+      sendTutorText("", img);
+    }
+
+    /* ==================== PROBLEM 4: "ESSAIE DE DIRE" SUGGESTION POPUP ==================== */
     async function triggerTryToSayCard() {
       const c = document.getElementById("try-say-container");
       c.classList.remove("hidden");
@@ -2077,28 +2157,37 @@ JSON STRICT:
 
       const lastAi = [...tutorHistory].reverse().find(m => m.role === "ai")?.de || activeLessonTitle;
       try {
-        const prompt = `Pour la conversation en cours où le tuteur a dit: "${lastAi}". Propose UNE réponse complète, naturelle et élégante en allemand que l'élève pourrait dire pour continuer avec aisance. Niveau: ${lcLevel}. JSON: {"suggestion":"...","fr":"...","ar":"..."}`;
+        const prompt = `Pour la conversation où le tuteur a dit: "${lastAi}".
+Propose UNE réponse complète, naturelle et élégante en allemand que l'élève pourrait dire. Niveau: ${lcLevel}.
+JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
         const res = await callSmartEngine(prompt);
         const sugg = res.suggestion || "Ich würde sagen: Das Thema ist wirklich sehr interessant!";
 
+        /* EXACT MATCH TO SCREENSHOT 3 & 5 */
         c.innerHTML = `
           <div class="try-say-dock">
             <div class="try-say-top">
-              <div class="try-say-badge">💡 ESSAIE DE DIRE</div>
+              <div class="try-say-badge">
+                <span>💡</span>
+                <span>ESSAIE DE DIRE</span>
+              </div>
               <div class="try-say-actions">
-                <button class="circle-btn" style="width:28px;height:28px;font-size:12px" onclick="triggerTryToSayCard()">🔄</button>
-                <button class="circle-btn" style="width:28px;height:28px;font-size:12px" onclick="document.getElementById('try-say-container').classList.add('hidden')">✕</button>
+                <button class="circle-btn" style="width:30px;height:30px;font-size:13px" onclick="triggerTryToSayCard()" title="Régénérer">🔄</button>
+                <button class="circle-btn" style="width:30px;height:30px;font-size:13px" onclick="document.getElementById('try-say-container').classList.add('hidden')" title="Fermer">✕</button>
               </div>
             </div>
             <div class="try-say-text">${escapeHtml(sugg)}</div>
             <div class="try-say-btns">
-              <div style="display:flex;gap:6px">
-                <button class="circle-btn" style="width:36px;height:36px" onclick="speak('${sugg.replace(/'/g, "\\'")}')">🔊</button>
-                <button class="circle-btn" style="width:36px;height:36px;font-size:12px" onclick="alert('${(res.fr || '').replace(/'/g, "\\'")} \\n ${(res.ar || '').replace(/'/g, "\\'")}')">文A</button>
+              <div style="display:flex;gap:8px">
+                <button class="round-speaker-btn" onclick="speak('${sugg.replace(/'/g, "\\'")}')" title="Écouter">📢</button>
+                <button class="round-speaker-btn" onclick="alert('${(res.fr || '').replace(/'/g, "\\'")} \\n ${(res.ar || '').replace(/'/g, "\\'")}')" title="Traductions">文A</button>
               </div>
               <div style="display:flex;gap:8px">
-                <button class="btn-dis-le" onclick="practiceSaying('${sugg.replace(/'/g, "\\'")}')">🎙️ Dis-le</button>
-                <button class="btn-send-sugg" onclick="sendSuggestionDirectly('${sugg.replace(/'/g, "\\'")}')">➤</button>
+                <button class="btn-dis-le" onclick="practiceSaying('${sugg.replace(/'/g, "\\'")}')">
+                  <span>🎙️</span>
+                  <span>Dis-le</span>
+                </button>
+                <button class="btn-send-sugg" onclick="sendSuggestionDirectly('${sugg.replace(/'/g, "\\'")}')" title="Envoyer directement">➤</button>
               </div>
             </div>
           </div>
@@ -2127,7 +2216,7 @@ JSON STRICT:
     function setTutorSpeed(s, el) { tutorSpeed = s; document.getElementById("tr-speed-pill").textContent = s + "x ›"; }
     function openLevelPicker() { const box = document.getElementById("levels-list-box"); box.innerHTML = ""; LEVELS_CECRL.forEach(l => { const r = document.createElement("div"); r.className = "lvl-row" + (lcLevel === l.code ? " selected" : ""); r.innerHTML = `<div class="lvl-badge" style="background:${l.bg};color:${l.color}">${l.code}</div><div><strong>${l.title}</strong><div style="font-size:12px;color:var(--muted)">${l.desc}</div></div>`; r.onclick = () => { lcLevel = l.code; closeModal("level-backdrop"); renderLessonsList(); }; box.appendChild(r); }); document.getElementById("level-backdrop").classList.add("open"); }
     function openObjectivePicker() { const box = document.getElementById("obj-grid-box"); box.innerHTML = ""; OBJECTIVES.forEach(o => { const c = document.createElement("div"); c.className = "obj-card" + (currentObjective === o.id ? " selected" : ""); c.innerHTML = `<div style="font-size:22px">${o.icon}</div><div style="font-weight:700">${o.label}</div>`; c.onclick = () => { currentObjective = o.id; document.getElementById("tr-obj-pill").textContent = `${o.icon} ${o.id} ›`; closeModal("obj-backdrop"); }; box.appendChild(c); }); document.getElementById("obj-backdrop").classList.add("open"); }
-    function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<span>${t.icon}</span><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-avatar").textContent = t.icon; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
+    function openTeacherPicker() { const box = document.getElementById("teachers-list-box"); box.innerHTML = ""; Object.entries(TEACHERS).forEach(([k, t]) => { const r = document.createElement("div"); r.className = "lc-item"; r.innerHTML = `<img src="${t.avatar}" class="tutor-avatar-img" /><strong>${t.name}</strong>`; r.onclick = () => { currentTeacher = k; document.getElementById("tr-teacher-name").textContent = t.name; document.getElementById("tr-header-avatar").src = t.avatar; closeModal("teacher-backdrop"); }; box.appendChild(r); }); document.getElementById("teacher-backdrop").classList.add("open"); }
 
     /* ==================== 5. VIDÉO YOUTUBE ==================== */
     function saveVideoToHistory(vid) { if (!vid?.videoId) return; videoHistory = videoHistory.filter(x => x.videoId !== vid.videoId); videoHistory.unshift({ ...vid }); if (videoHistory.length > 25) videoHistory.length = 25; localStorage.setItem("dm_vid_history_v1", JSON.stringify(videoHistory)); renderVideoHistory(); }
@@ -2191,7 +2280,7 @@ JSON STRICT:
       const url = document.getElementById("yt-url-input").value.trim();
       const vidId = extractYtId(url);
       if (!vidId) { showError("Lien YouTube invalide."); return; }
-      showStatus("⏳ جاري تحليل الفيديو 🚀✨");
+      showStatus("⏳ جاري استخراج النص والترجمة للفيديو...");
 
       try {
         let title = "Vidéo YouTube", thumb = `https://img.youtube.com/vi/${vidId}/hqdefault.jpg`;
@@ -2202,13 +2291,10 @@ JSON STRICT:
 
         const groqKey = getApiKeys().find(k => k.startsWith("gsk_")) || "";
         const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}`);
-        if (!subApiRes.ok) {
-          const errData = await subApiRes.json().catch(() => ({}));
-          throw new Error(errData.error || "⚠️ تعذر استخراج النص من هذا الفيديو.");
-        }
+        if (!subApiRes.ok) throw new Error("تعذر استخراج النص التلقائي.");
         const subData = await subApiRes.json();
         const subs = subData.subtitles || [];
-        if (!subs.length) throw new Error("⚠️ لم نتمكن من استخراج جمل من هذا الفيديو.");
+        if (!subs.length) throw new Error("لم يتم العثور على جمل لهذا الفيديو.");
 
         currentVideoData = { videoId: vidId, title, thumbnailUrl: thumb, summaryAi: "", keyPoints: [], subtitles: subs };
         saveVideoToHistory(currentVideoData);
@@ -2304,7 +2390,7 @@ JSON STRICT:
         const row = document.createElement("div");
         row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;${isRtl ? 'direction:rtl;' : ''}`;
         row.innerHTML = `<span style="flex:1">${flag} ${escapeHtml(txt)}</span>`;
-        const btn = document.createElement("button"); btn.className = "icon-btn"; btn.textContent = "🔊"; btn.style.cssText = "padding:2px 6px;font-size:11.5px";
+        const btn = document.createElement("button"); btn.className = "round-speaker-btn"; btn.innerHTML = "📢";
         btn.onclick = (e) => { e.stopPropagation(); cancelSpeechSafe(); speakLang(txt, langCode); };
         row.appendChild(btn); wrap.appendChild(row);
       };
@@ -2324,7 +2410,7 @@ JSON STRICT:
       document.getElementById("vid-sub-counter").textContent = subs.length ? `${vidActiveSubIdx + 1}/${subs.length}` : "0/0";
       
       if (!subs.length) { 
-        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل نصية لهذا الفيديو.<br><button class="dock-icon-btn" style="margin-top:10px" onclick="document.getElementById('vid-paste-sub-backdrop').classList.add('open')">📋 لصق النص يدوياً</button></div>`; 
+        box.innerHTML = `<div class="card" style="text-align:center;color:var(--muted)">لم يتم العثور على جمل.<br><button class="dock-icon-btn" style="margin-top:10px" onclick="document.getElementById('vid-paste-sub-backdrop').classList.add('open')">📋 لصق يدوياً</button></div>`; 
         return; 
       }
       
@@ -2335,7 +2421,7 @@ JSON STRICT:
         const card = document.createElement("div"); 
         card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); 
         card.id = "vsub-" + idx;
-        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span>🔊</span></div>`;
+        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span class="round-speaker-btn" style="width:24px;height:24px;font-size:11px">📢</span></div>`;
         
         const deWrap = document.createElement("div"); 
         deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
@@ -2396,42 +2482,29 @@ JSON STRICT:
     async function openVideoSummary() { 
       if (!currentVideoData) return; 
       const b = document.getElementById("summary-body"); document.getElementById("summary-backdrop").classList.add("open");
-
       if (currentVideoData.summaryAi && currentVideoData.summaryAi.length > 20) {
         renderSummaryContent(currentVideoData.summaryAi, currentVideoData.keyPoints || []);
         return;
       }
-
-      b.innerHTML = `<div style="text-align:center;padding:24px;color:var(--purple);font-weight:700"><div style="font-size:32px;margin-bottom:8px;animation:pulse 1s infinite">✨</div>جاري تلخيص الفيديو واستخراج أهم المحطات بالذكاء الاصطناعي...</div>`;
-
+      b.innerHTML = `<div style="text-align:center;padding:24px;color:var(--purple);font-weight:700">✨ جاري تلخيص الفيديو بالذكاء الاصطناعي...</div>`;
       try {
-        if (!getApiKey()) {
-          b.innerHTML = `<div class="error-msg" style="display:block">يرجى إضافة مفتاح Groq أو Gemini في ⚙️ Config لتفعيل التلخيص.</div>`;
-          return;
-        }
-
+        if (!getApiKey()) { b.innerHTML = `<div class="error-msg" style="display:block">أضف مفتاحك في ⚙️ Config لتفعيل التلخيص.</div>`; return; }
         const sampleText = (currentVideoData.subtitles || []).slice(0, 35).map(s => `[${s.timeLabel}] ${s.de}`).join("\n");
-        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".\n${sampleText}\nTÂCHE: 1. Résumé en français et en arabe. 2. 3 à 5 points clés avec "time" et "seconds". JSON: {"summary":"...","keyPoints":[{"time":"0:09","seconds":9,"summary":"..."}]}`;
+        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".\n${sampleText}\nRésume en français et arabe avec 3 points clés. JSON: {"summary":"...","keyPoints":[{"time":"0:09","seconds":9,"summary":"..."}]}`;
         const res = await callSmartEngine(prompt);
         if (res && res.summary) {
-          currentVideoData.summaryAi = res.summary;
-          currentVideoData.keyPoints = res.keyPoints || [];
+          currentVideoData.summaryAi = res.summary; currentVideoData.keyPoints = res.keyPoints || [];
           saveVideoToHistory(currentVideoData);
           renderSummaryContent(res.summary, res.keyPoints || []);
-        } else {
-          throw new Error("تعذر إنشاء التلخيص.");
-        }
-      } catch (err) {
-        b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message)}</div>`;
-      }
+        } else throw new Error("تعذر إنشاء التلخيص.");
+      } catch (err) { b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message)}</div>`; }
     }
 
     function renderSummaryContent(summaryText, keyPoints) {
       const b = document.getElementById("summary-body");
       let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);" dir="auto">${escapeHtml(summaryText)}</div>`;
-      if (keyPoints && keyPoints.length > 0) html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم المحطات في الفيديو:</div>`;
+      if (keyPoints && keyPoints.length > 0) html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم النقاط:</div>`;
       b.innerHTML = html;
-
       (keyPoints || []).forEach(kp => { 
         const r = document.createElement("div"); r.className = "lc-item"; r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
         r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px">${escapeHtml(kp.time || "0:00")}</span><span style="font-size:13.5px;font-weight:600">${escapeHtml(kp.summary)}</span>`; 
@@ -2463,8 +2536,8 @@ JSON STRICT:
       const s = currentVideoData?.subtitles[vidActiveSubIdx]?.de; 
       if (s) { 
         openWordSheet({ w: s, ex: s }, true); switchSheetMode("gram"); 
-        sendWordTabQuery("gram", `اشرح هذه الجملة وقواعدها بالتفصيل: "${s}"`); 
-      } else alert("يرجى تشغيل الفيديو لتحديد جملة.");
+        sendWordTabQuery("gram", `اشرح هذه الجملة بالتفصيل: "${s}"`); 
+      }
     }
 
     function applyPastedVideoSubs() { 
@@ -2605,7 +2678,7 @@ JSON STRICT:
       toggleWakeLock(false); 
       document.getElementById("reader-view").classList.add("hidden"); 
       document.getElementById("reader-library").classList.remove("hidden"); 
-      document.getElementById("main-header")?.classList.remove("hidden"); // ✅ تم تصحيح القوس وعلامة التنصيص هنا
+      document.getElementById("main-header")?.classList.remove("hidden"); 
       document.getElementById("bottom-nav")?.classList.remove("hidden"); 
       renderReaderLibrary(); 
     }
@@ -2658,8 +2731,8 @@ JSON STRICT:
           txt.style.cssText = "font-size:16px;font-weight:600;line-height:1.55;flex:1"; 
           buildClickableSentence(s.de, txt);
           const pb = document.createElement("button"); 
-          pb.className = "icon-btn"; 
-          pb.textContent = (idx === readerIdx && isPlaying) ? "⏸" : "▶"; 
+          pb.className = "round-speaker-btn"; 
+          pb.innerHTML = "📢";
           pb.onclick = e => { 
             e.stopPropagation(); 
             jumpAndPlay(idx); 
@@ -2829,7 +2902,7 @@ JSON STRICT:
       renderVocab(); 
     }
 
-    function renderVocab() {
+function renderVocab() {
       const box = document.getElementById("vocab-list"); 
       box.innerHTML = ""; 
       document.getElementById("v-total").textContent = savedWords.length;
@@ -2848,8 +2921,8 @@ JSON STRICT:
         const btns = document.createElement("div"); 
         btns.style.cssText = "display:flex;gap:4px";
         const spk = document.createElement("button"); 
-        spk.className = "icon-btn"; 
-        spk.textContent = "🔊"; 
+        spk.className = "round-speaker-btn"; 
+        spk.innerHTML = "📢"; 
         spk.onclick = e => { e.stopPropagation(); speakAll4LanguagesWithLoop(item.w, item); };
         const stg = document.createElement("button"); 
         stg.className = "icon-btn"; 
@@ -2979,6 +3052,7 @@ JSON STRICT:
       if (tab === "vocab") renderVocab();
       if (tab === "quiz") nextQuiz();
     }
+
     /* INIT */
     applyTheme();
     updateApiBadge();
