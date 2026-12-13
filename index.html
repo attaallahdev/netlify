@@ -1458,7 +1458,7 @@
       }
     }
     /* ==================== UI HELPERS ==================== */
-    const escapeHtml = s => (s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const escapeHtml = s => (typeof s === "string" ? s : (s ? (typeof s === "object" ? JSON.stringify(s) : String(s)) : "")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
     const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
     function highlightWord(sent, w) {
       const c = cleanBaseWord(w), s = escapeHtml(sent);
