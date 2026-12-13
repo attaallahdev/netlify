@@ -3993,8 +3993,12 @@ JSON STRICT:
     function confirmSendChatImage() {
       if (!pendingChatImg) return;
       const img = pendingChatImg;
+      const capInp = document.getElementById("chat-img-caption-input");
+      const cap = capInp ? capInp.value.trim() : "";
+      if (capInp) capInp.value = "";
+      lastTutorImageObj = img;
       closeChatImgPreview();
-      sendTutorText("", img);
+      sendTutorText(cap, img);
     }
 
     /* ==================== PROBLEM 4: "ESSAIE DE DIRE" SUGGESTION POPUP ==================== */
