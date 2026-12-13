@@ -3660,7 +3660,7 @@ JSON STRICT:
     function launchScenario(mode) { closeModal("scenario-backdrop"); startTutorRoom(activeScenario.title, mode, `${activeScenario.scene} | Rôle: ${activeScenario.roleAI}`); }
 
     function startTutorRoom(title, mode = "tutor", extraCtx = "") {
-      tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; tutorSecs = 20; clearInterval(tutorTimerInt);
+      tutorRoomMode = mode; activeLessonTitle = title; tutorHistory = []; lastTutorImageObj = null; tutorSecs = 20; clearInterval(tutorTimerInt);
       tutorTimerInt = setInterval(() => { tutorSecs++; document.getElementById("tr-timer-pill").textContent = `⏱️ Temps illimité • ${Math.floor(tutorSecs / 60)}:${String(tutorSecs % 60).padStart(2, "0")}`; }, 1000);
       const room = document.getElementById("tutor-room"); room.classList.toggle("dark-room", mode === "roleplay" || mode === "shadowing"); room.classList.add("open");
       document.getElementById("tr-title").textContent = title; 
