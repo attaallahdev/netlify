@@ -3,7 +3,7 @@ export const config = {
 };
 
 export default async function handler(req, res) {
-  const { v, gsk } = req.query;
+  const { v, gsk, gem } = req.query;
   if (!v) return res.status(400).json({ error: "Missing video id" });
   res.setHeader("Access-Control-Allow-Origin", "*");
 
@@ -15,7 +15,7 @@ export default async function handler(req, res) {
     // -------------------------------------------------------------
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 2500); // مهلة 2.5 ثانية فقط لعدم إبطاء المستخدم
+      const timeoutId = setTimeout(() => controller.abort(), 2500);
 
       const ytPage = await fetch(`https://www.youtube.com/watch?v=${v}&hl=de`, {
         signal: controller.signal,
@@ -68,11 +68,14 @@ export default async function handler(req, res) {
     } catch {}
 
     // -------------------------------------------------------------
-    // 2. سحب الصوت السريع عبر RapidAPI + تفريغ فوري عبر Groq Whisper
+    // 2. التحقق من وجود أحد المفتاحين (Groq أو Google AI Studio)
     // -------------------------------------------------------------
-    if (!gsk || !gsk.startsWith("gsk_")) {
+    const hasGroq = gsk && gsk.startsWith("gsk_");
+    const hasGemini = gem && gem.trim().length > 10;
+
+    if (!hasGroq && !hasGemini) {
       return res.status(400).json({
-        error: "يجب إدخال مفتاح Groq (gsk_...) في ⚙️ Config لتفعيل التفريغ الذكي."
+        error: "يجب إدخال مفتاح Groq أو Google AI Studio في ⚙️ Config لتفعيل التفريغ الصوتي."
       });
     }
 
@@ -82,7 +85,9 @@ export default async function handler(req, res) {
       });
     }
 
-    // تسريع استجابة RapidAPI بحلقات فحص قصيرة (800ms بدلاً من 2000ms)
+    // -------------------------------------------------------------
+    // 3. استخراج رابط وتحميل ملف الصوت MP3 عبر RapidAPI
+    // -------------------------------------------------------------
     let mp3Link = null;
     for (let attempt = 0; attempt < 8; attempt++) {
       const rapidRes = await fetch(`https://youtube-mp36.p.rapidapi.com/dl?id=${v}`, {
@@ -98,7 +103,7 @@ export default async function handler(req, res) {
         mp3Link = rapidData.link;
         break;
       } else if (rapidData.status === "processing") {
-        await new Promise(r => setTimeout(r, 800)); // فحص فوري وسريع
+        await new Promise(r => setTimeout(r, 800));
       } else {
         throw new Error(rapidData.msg || "فشل استخراج مسار الصوت.");
       }
@@ -108,7 +113,6 @@ export default async function handler(req, res) {
       throw new Error("استغرق تحويل الصوت وقتاً طويلاً، يرجى المحاولة مرة أخرى.");
     }
 
-    // تحميل ملف الصوت مع الترويسات المعتمدة
     const audioRes = await fetch(mp3Link, {
       headers: {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -118,42 +122,129 @@ export default async function handler(req, res) {
     if (!audioRes.ok) throw new Error("تعذر تحميل ملف الـ MP3 المستخرج.");
     const arrayBuffer = await audioRes.arrayBuffer();
 
-    // أخذ حجم آمن وسريع (حد أقصى 20MB) لسرعة النقل إلى سيرفرات Groq
-    const maxBytes = 20 * 1024 * 1024;
+    const maxBytes = 18 * 1024 * 1024;
     const safeBuffer = arrayBuffer.byteLength > maxBytes ? arrayBuffer.slice(0, maxBytes) : arrayBuffer;
 
-    const formData = new FormData();
-    const blob = new Blob([safeBuffer], { type: "audio/mpeg" });
-    formData.append("file", blob, "audio.mp3");
-    formData.append("model", "whisper-large-v3-turbo");
-    formData.append("response_format", "verbose_json");
-    formData.append("language", "de");
-    formData.append("temperature", "0.0"); // دقة وسرعة أعلى بدون تردد
+    // -------------------------------------------------------------
+    // 4. أ) التفريغ الصوتي عبر Groq Whisper (في حال وجود مفتاح Groq)
+    // -------------------------------------------------------------
+    let lastErr = "";
+    if (hasGroq) {
+      for (const whisperModel of ["whisper-large-v3-turbo", "whisper-large-v3"]) {
+        try {
+          const formData = new FormData();
+          const blob = new Blob([safeBuffer], { type: "audio/mpeg" });
+          formData.append("file", blob, "audio.mp3");
+          formData.append("model", whisperModel);
+          formData.append("response_format", "verbose_json");
+          formData.append("language", "de");
+          formData.append("temperature", "0.0");
 
-    const groqRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
-      method: "POST",
-      headers: { "Authorization": `Bearer ${gsk}` },
-      body: formData
-    });
+          const groqRes = await fetch("https://api.groq.com/openai/v1/audio/transcriptions", {
+            method: "POST",
+            headers: { "Authorization": `Bearer ${gsk}` },
+            body: formData
+          });
 
-    const groqData = await groqRes.json();
-    if (!groqRes.ok) {
-      throw new Error(groqData?.error?.message || "خطأ أثناء التفريغ السريع.");
+          const groqData = await groqRes.json();
+          if (groqRes.ok && Array.isArray(groqData.segments) && groqData.segments.length) {
+            const subtitles = groqData.segments.map((seg, idx) => ({
+              index: idx,
+              start: Math.round(seg.start),
+              duration: Math.max(2, Math.round(seg.end - seg.start)),
+              timeLabel: `${Math.floor(seg.start / 60)}:${String(Math.floor(seg.start % 60)).padStart(2, "0")}`,
+              de: (seg.text || "").trim(),
+              ar: "",
+              fr: "",
+              en: "",
+              es: ""
+            })).filter(s => s.de);
+
+            return res.status(200).json({ source: `groq_${whisperModel}`, subtitles });
+          }
+          lastErr = groqData?.error?.message || "خطأ في Groq Whisper";
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
     }
 
-    const subtitles = (groqData.segments || []).map((seg, idx) => ({
-      index: idx,
-      start: Math.round(seg.start),
-      duration: Math.max(2, Math.round(seg.end - seg.start)),
-      timeLabel: `${Math.floor(seg.start / 60)}:${String(Math.floor(seg.start % 60)).padStart(2, "0")}`,
-      de: (seg.text || "").trim(),
-      ar: "",
-      fr: "",
-      en: "",
-      es: ""
-    })).filter(s => s.de);
+    // -------------------------------------------------------------
+    // 4. ب) التفريغ الصوتي عبر Google AI Studio (عند وجود مفتاح Google)
+    // -------------------------------------------------------------
+    if (hasGemini) {
+      const base64Audio = Buffer.from(safeBuffer).toString("base64");
+      const geminiAudioModels = [
+        "gemini-flash-latest",
+        "gemini-3.8-flash",
+        "gemini-3.5-transcribe",
+        "gemini-flash-lite-latest"
+      ];
 
-    return res.status(200).json({ source: "ai_whisper_engine", subtitles });
+      const audioPrompt = `Transcribe this German audio file accurately into timestamped segments.
+Return STRICT JSON ONLY with this exact structure:
+{
+  "subtitles": [
+    { "start": 0, "duration": 4, "de": "Exact German spoken sentence..." }
+  ]
+}`;
+
+      for (const gm of geminiAudioModels) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${gm}:generateContent?key=${encodeURIComponent(gem.trim())}`;
+          const gRes = await fetch(url, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{
+                role: "user",
+                parts: [
+                  { text: audioPrompt },
+                  { inlineData: { mimeType: "audio/mpeg", data: base64Audio } }
+                ]
+              }],
+              generationConfig: {
+                responseMimeType: "application/json",
+                temperature: 0.1
+              }
+            })
+          });
+
+          const gData = await gRes.json();
+          const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (gRes.ok && rawText) {
+            const parsed = JSON.parse(rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
+            const segs = Array.isArray(parsed) ? parsed : (parsed.subtitles || []);
+            if (segs.length > 0) {
+              const subtitles = segs.map((seg, idx) => {
+                const st = parseFloat(seg.start ?? idx * 4);
+                const dur = parseFloat(seg.duration ?? 4);
+                return {
+                  index: idx,
+                  start: Math.round(st),
+                  duration: Math.max(2, Math.round(dur)),
+                  timeLabel: `${Math.floor(st / 60)}:${String(Math.floor(st % 60)).padStart(2, "0")}`,
+                  de: (seg.de || seg.text || "").trim(),
+                  ar: "",
+                  fr: "",
+                  en: "",
+                  es: ""
+                };
+              }).filter(s => s.de);
+
+              if (subtitles.length) {
+                return res.status(200).json({ source: `gemini_${gm}`, subtitles });
+              }
+            }
+          }
+          lastErr = gData?.error?.message || `Gemini HTTP ${gRes.status}`;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+    }
+
+    throw new Error(lastErr || "تعذر تفريغ صوت الفيديو.");
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
