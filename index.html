@@ -1222,9 +1222,22 @@
     ];
 
     async function callGroqEngine(apiKey, prompt, sys, imgObj = null) {
-      let modelsToTry = ["llama-3.3-70b-versatile", "llama-3.1-8b-instant"];
+      // 1. مصفوفة النماذج النصية المطابقة تماماً للصورة الظاهرة في حسابك
+      let modelsToTry = [
+        "qwen-3.8-27b",
+        "gpt-oss-120b",
+        "gpt-oss-20b",
+        "llama-3.3-70b-versatile",
+        "qwen-2.5-32b"
+      ];
+
+      // 2. مصفوفة نماذج الرؤية والصور (VISION) كما في لوحة حسابك
       if (imgObj) {
-        modelsToTry = ["qwen/qwen3.8-27b", "llama-3.2-11b-vision-preview"];
+        modelsToTry = [
+          "qwen-3.8-27b",
+          "llama-3.2-11b-vision-preview",
+          "llama-3.2-90b-vision-preview"
+        ];
       }
 
       let lastErr = "Erreur Groq";
@@ -1243,7 +1256,10 @@
 
           const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
             method: "POST",
-            headers: { "Content-Type": "application/json", "Authorization": `Bearer ${apiKey}` },
+            headers: { 
+              "Content-Type": "application/json", 
+              "Authorization": `Bearer ${apiKey}` 
+            },
             body: JSON.stringify({
               model: m,
               response_format: { type: "json_object" },
@@ -1260,8 +1276,12 @@
             triggerModelSuccessToast(m);
             return parseSmartJSON(data.choices[0].message.content);
           }
+          
           lastErr = data?.error?.message || `HTTP ${res.status}`;
-          if (/decommissioned|does not exist|not found|access/i.test(lastErr)) continue;
+          // الانتقال التلقائي للنموذج التالي في حال كان النموذج متوقفاً أو عليه ضغط
+          if (/decommissioned|does not exist|not found|access|rate_limit/i.test(lastErr)) {
+            continue;
+          }
         } catch (e) {
           lastErr = e.message;
         }
