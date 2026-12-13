@@ -2304,18 +2304,59 @@ JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
     }
 
     async function translateSubtitlesInBackground(subs) {
-      for (let i = 0; i < subs.length; i += 5) {
-        const batch = subs.slice(i, i + 5);
-        await Promise.all(batch.map(async s => {
-          if (!s.ar) s.ar = await gtxTranslate(s.de, "ar");
-          if (!s.fr) s.fr = await gtxTranslate(s.de, "fr");
-          if (!s.en) s.en = await gtxTranslate(s.de, "en");
-          if (!s.es) s.es = await gtxTranslate(s.de, "es");
-        }));
-        if (i % 15 === 0) renderVideoSubtitles();
+      if (!Array.isArray(subs) || !subs.length) return;
+      const hasAiKey = !!getApiKey();
+      const batchSize = hasAiKey ? 8 : 4;
+
+      for (let i = 0; i < subs.length; i += batchSize) {
+        const batch = subs.slice(i, i + batchSize);
+        const needsTrans = batch.some(s => !s.ar || !s.fr || !s.en || !s.es);
+        if (!needsTrans) continue;
+
+        let aiSucceeded = false;
+
+        // 1. الترجمة السياقية بالذكاء الاصطناعي (4 لغات دفعة واحدة)
+        if (hasAiKey) {
+          try {
+            const inputPayload = batch.map(s => ({ idx: s.index, de: s.de }));
+            const prompt = `Traduis exactement ces phrases allemandes en Arabe ("ar"), Français ("fr"), Anglais ("en") et Espagnol ("es") selon le contexte naturel.
+Phrases: ${JSON.stringify(inputPayload)}
+JSON STRICT:
+{"translations": [{"idx": 0, "ar": "...", "fr": "...", "en": "...", "es": "..."}]}`;
+
+            const res = await callSmartEngine(prompt, "Tu es un traducteur professionnel multilingue.");
+            const list = res?.translations || (Array.isArray(res) ? res : []);
+            if (Array.isArray(list) && list.length) {
+              list.forEach((tr, k) => {
+                const target = batch.find(b => b.index === tr.idx) || batch[k];
+                if (target) {
+                  if (tr.ar) target.ar = tr.ar;
+                  if (tr.fr) target.fr = tr.fr;
+                  if (tr.en) target.en = tr.en;
+                  if (tr.es) target.es = tr.es;
+                }
+              });
+              aiSucceeded = true;
+            }
+          } catch (e) {
+            console.warn("AI Subtitle batch error, falling back to GTX:", e.message);
+          }
+        }
+
+        // 2. خطة بديلة تلقائية (Google Translate) في حال عدم وجود مفتاح AI أو فشل الطلب
+        if (!aiSucceeded) {
+          await Promise.all(batch.map(async s => {
+            if (!s.ar) s.ar = await gtxTranslate(s.de, "ar");
+            if (!s.fr) s.fr = await gtxTranslate(s.de, "fr");
+            if (!s.en) s.en = await gtxTranslate(s.de, "en");
+            if (!s.es) s.es = await gtxTranslate(s.de, "es");
+          }));
+        }
+
+        // تحديث الواجهة والحفظ الفوري بعد كل دفعة
+        renderVideoSubtitles();
+        if (currentVideoData) saveVideoToHistory(currentVideoData);
       }
-      renderVideoSubtitles();
-      if (currentVideoData) saveVideoToHistory(currentVideoData);
     }
 
     async function importYouTubeVideo() {
@@ -2371,25 +2412,43 @@ JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
           playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
           events: {
             onReady: e => { try { e.target.playVideo(); } catch {} },
-            onStateChange: e => { document.getElementById("vid-play-btn").textContent = e.data === 1 ? "⏸" : "▶"; }
+            onStateChange: e => {
+              document.getElementById("vid-play-btn").textContent = e.data === 1 ? "⏸" : "▶";
+              // منع التداخل الصوتي: عند تشغيل الفيديو يتوقف القارئ الصوتي فوراً
+              if (e.data === 1) cancelSpeechSafe();
+            }
           }
         });
       } else {
         mount.innerHTML = `<iframe src="https://www.youtube.com/embed/${currentVideoData.videoId}?autoplay=1&enablejsapi=1" allow="autoplay" allowfullscreen></iframe>`;
       }
+
       renderVideoSubtitles(); 
       startYtSyncTimer();
+
+      if (currentVideoData.subtitles?.some(s => !s.ar || !s.fr || !s.en || !s.es)) {
+        translateSubtitlesInBackground(currentVideoData.subtitles);
+      }
     }
 
     function exitVideoPlayer() { 
       clearInterval(ytSyncInt); 
+      cancelSpeechSafe();
       try { ytPlayer?.stopVideo?.(); } catch {} 
       document.getElementById("video-player-view").classList.add("hidden"); 
       document.getElementById("video-feed-view").classList.remove("hidden"); 
       renderVideoHistory(); 
     }
 
-    function toggleVidPlay() { if (!ytPlayer?.getPlayerState) return; ytPlayer.getPlayerState() === 1 ? ytPlayer.pauseVideo() : ytPlayer.playVideo(); }
+    function toggleVidPlay() { 
+      if (!ytPlayer?.getPlayerState) return; 
+      if (ytPlayer.getPlayerState() === 1) {
+        ytPlayer.pauseVideo();
+      } else {
+        cancelSpeechSafe();
+        ytPlayer.playVideo();
+      }
+    }
     function vidSeekDelta(d) { if (ytPlayer?.getCurrentTime) ytPlayer.seekTo(Math.max(0, ytPlayer.getCurrentTime() + d), true); }
 
     function startYtSyncTimer() {
@@ -2433,15 +2492,20 @@ JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
     function renderSubLanguageDisplay(s) {
       if (vidSubDisplay === "hide" || vidSubDisplay === "orig") return null;
       const wrap = document.createElement("div");
-      wrap.style.cssText = "margin-top:6px;font-size:13.5px;color:var(--muted)";
+      wrap.style.cssText = "margin-top:8px;font-size:13.5px;color:var(--muted)";
 
       const makeRow = (txt, langCode, flag, isRtl = false) => {
         if (!txt) return;
         const row = document.createElement("div");
-        row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:3px;${isRtl ? 'direction:rtl;' : ''}`;
+        row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:4px;${isRtl ? 'direction:rtl;' : ''}`;
         row.innerHTML = `<span style="flex:1">${flag} ${escapeHtml(txt)}</span>`;
         const btn = document.createElement("button"); btn.className = "round-speaker-btn"; btn.innerHTML = "📢";
-        btn.onclick = (e) => { e.stopPropagation(); cancelSpeechSafe(); speakLang(txt, langCode); };
+        btn.onclick = (e) => { 
+          e.stopPropagation(); 
+          try { ytPlayer?.pauseVideo?.(); } catch {}
+          cancelSpeechSafe(); 
+          speakLang(txt, langCode); 
+        };
         row.appendChild(btn); wrap.appendChild(row);
       };
 
@@ -2471,9 +2535,27 @@ JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
         const card = document.createElement("div"); 
         card.className = "sub-card" + (idx === vidActiveSubIdx ? " active" : ""); 
         card.id = "vsub-" + idx;
-        card.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px"><span>⏱️ ${s.timeLabel || '0:00'}</span><span class="round-speaker-btn" style="width:24px;height:24px;font-size:11px">📢</span></div>`;
+        
+        const headRow = document.createElement("div");
+        headRow.style.cssText = "display:flex;justify-content:space-between;align-items:center;font-size:11px;color:var(--muted);font-weight:700;margin-bottom:4px";
+        headRow.innerHTML = `<span>⏱️ ${s.timeLabel || '0:00'}</span>`;
+        
+        const cardSpkBtn = document.createElement("button");
+        cardSpkBtn.className = "round-speaker-btn";
+        cardSpkBtn.style.cssText = "width:28px;height:28px;font-size:12px";
+        cardSpkBtn.innerHTML = "📢";
+        cardSpkBtn.title = "نطق الجملة والترجمة (إيقاف الفيديو مؤقتاً)";
+        cardSpkBtn.onclick = (e) => {
+          e.stopPropagation();
+          try { ytPlayer?.pauseVideo?.(); } catch {}
+          speakAll4LanguagesWithLoop(s.de, s, 1);
+        };
+        headRow.appendChild(cardSpkBtn);
+        card.appendChild(headRow);
         
         const deWrap = document.createElement("div"); 
+        deWrap.className = "notranslate";
+        deWrap.setAttribute("translate", "no");
         deWrap.style.cssText = "font-size:16px;font-weight:700;line-height:1.5";
         (s.de || "").split(/\s+/).forEach(tok => { 
           const sp = document.createElement("span"); sp.className = "karaoke-word"; sp.textContent = tok + " "; 
@@ -2493,7 +2575,9 @@ JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
         card.onclick = () => { 
           vidActiveSubIdx = idx; vidRepeatDone = 0; renderVideoSubtitles(); 
           if (ytPlayer?.seekTo) { 
-            cancelSpeechSafe(); ytPlayer.seekTo(s.start, true); ytPlayer.playVideo(); 
+            cancelSpeechSafe(); 
+            ytPlayer.seekTo(s.start, true); 
+            ytPlayer.playVideo(); 
           } else {
             speakAll4LanguagesWithLoop(s.de, s); 
           }
