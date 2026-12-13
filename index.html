@@ -1047,7 +1047,8 @@
     let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
     let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
 
-    let currentWords = DER_POOL.A1.slice(0, 3);
+    // إظهار 20 كلمة من البنك المحلي عند الدخول بدون مفتاح API
+    let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 20);
     let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
 
