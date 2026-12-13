@@ -2657,7 +2657,7 @@ const TEACHERS = {
     /* Speech & Chat Attached Photo Temp */
     let recognition = null, isRecording = false, finalTranscript = "", recTimerInt = null, recSeconds = 0;
     let pendingChatImg = null;
-
+    let lastTutorImageObj = null;
     /* ==================== SAFE AUDIO ENGINE ==================== */
     const ttsSupported = () => typeof window !== "undefined" && "speechSynthesis" in window && !!window.speechSynthesis;
     let cachedVoices = [];
