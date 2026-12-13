@@ -2668,11 +2668,7 @@ const TEACHERS = {
     }
     let fallbackAudioEl = null, loopPlayToken = 0;
 
-    // مشغل صوت خفي صامت (Keep-Alive) لإبقاء التطبيق نشطاً في خلفية الهاتف/الحاسوب وعرضه في شريط الإشعارات
-    let bgKeepAliveAudio = null;
-    const SILENT_WAV_DATA = "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
-
-    // --- متغير عام لحفظ كائن الصوت الحافظ ---
+    // --- متغير عام وحيد لكائن الصوت الحافظ في الخلفية ---
     let bgKeepAliveAudio = null;
 
     // دالة إنشاء وتشغيل ملف صوتي غير مسموع ولكن يمنع نظام أندرويد من قتل الخلفية
