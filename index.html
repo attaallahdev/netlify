@@ -2489,6 +2489,27 @@ JSON STRICT:
       }, 120);
     }
 
+    function speakSingleLangWithLoop(txt, langCode, repeatVal) {
+      if (!txt) return;
+      cancelSpeechSafe();
+      const myTk = ++loopPlayToken;
+      const isInf = repeatVal === "INF";
+      const times = isInf ? 999999 : (parseInt(repeatVal) || 1);
+      let done = 0;
+
+      const playStep = () => {
+        if (myTk !== loopPlayToken) return;
+        speakLang(txt, langCode, () => {
+          if (myTk !== loopPlayToken) return;
+          done++;
+          if (isInf || done < times) {
+            setTimeout(playStep, 350);
+          }
+        });
+      };
+      playStep();
+    }
+
     function renderSubLanguageDisplay(s) {
       if (vidSubDisplay === "hide" || vidSubDisplay === "orig") return null;
       const wrap = document.createElement("div");
@@ -2503,8 +2524,8 @@ JSON STRICT:
         btn.onclick = (e) => { 
           e.stopPropagation(); 
           try { ytPlayer?.pauseVideo?.(); } catch {}
-          cancelSpeechSafe(); 
-          speakLang(txt, langCode); 
+          // تطبيق عدد مرات التكرار المختار في الأسفل (مثلاً 3x أو ∞) على صوت هذه الترجمة
+          speakSingleLangWithLoop(txt, langCode, vidRepeatTarget); 
         };
         row.appendChild(btn); wrap.appendChild(row);
       };
@@ -2544,11 +2565,12 @@ JSON STRICT:
         cardSpkBtn.className = "round-speaker-btn";
         cardSpkBtn.style.cssText = "width:28px;height:28px;font-size:12px";
         cardSpkBtn.innerHTML = "📢";
-        cardSpkBtn.title = "نطق الجملة والترجمة (إيقاف الفيديو مؤقتاً)";
+        cardSpkBtn.title = "نطق الجملة والترجمة بالتكرار المختار";
         cardSpkBtn.onclick = (e) => {
           e.stopPropagation();
           try { ytPlayer?.pauseVideo?.(); } catch {}
-          speakAll4LanguagesWithLoop(s.de, s, 1);
+          // تمرير vidRepeatTarget ليتم التكرار 3x أو 5x أو ∞
+          speakAll4LanguagesWithLoop(s.de, s, vidRepeatTarget);
         };
         headRow.appendChild(cardSpkBtn);
         card.appendChild(headRow);
@@ -2579,7 +2601,7 @@ JSON STRICT:
             ytPlayer.seekTo(s.start, true); 
             ytPlayer.playVideo(); 
           } else {
-            speakAll4LanguagesWithLoop(s.de, s); 
+            speakAll4LanguagesWithLoop(s.de, s, vidRepeatTarget); 
           }
         };
         box.appendChild(card);
