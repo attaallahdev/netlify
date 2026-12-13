@@ -1839,47 +1839,117 @@
 
     async function handleGenerate() {
       showError("");
-      const lvl = document.getElementById("level-select").value, query = document.getElementById("search-input").value.trim();
+      const lvl = document.getElementById("level-select").value;
+      const query = document.getElementById("search-input").value.trim();
       const targetArticle = detectTargetArticle(query);
       const btn = document.getElementById("gen-btn");
       btn.disabled = true; 
       btn.textContent = `⏳ Génération...`;
 
       try {
+        // 1. في حال عدم وجود مفتاح API: استخدام البنك المحلي وإظهار 21 كلمة غير مكررة حسب المستوى والأداة
         if (!getApiKey()) {
-          const pool = getTargetPool(targetArticle, lvl);
-          const shuffled = [...pool].sort(() => Math.random() - 0.5);
-          currentWords = shuffled.slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
+          currentWords = getLocalWordsStrict(targetArticle, lvl, 21);
           currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
           renderAll();
-          showStatus("⚡ تم استخدام البنك المحلي (أدخل مفتاحك في ⚙️ Config لتفعيل الذكاء الكامل).");
+          showStatus(`⚡ تم عرض 21 كلمة فريدة من البنك المحلي (مستوى ${lvl}). أضف مفتاح API في ⚙️ Config للذكاء الاصطناعي.`);
           setTimeout(() => showStatus(""), 4500);
           return;
         }
 
+        // 2. في حال وجود مفتاح API: فصل كلي عن بنك الكلمات المحلي + منع التكرار + دعم جميع الأيقونات
         if (currentMode === "histoire") {
-          currentStory = await callSmartEngine(`Écris une courte histoire allemande STRICTEMENT niveau ${lvl} sur "${query || currentCat}". Traduis en 4 langues. JSON: {"level":"${lvl}","de":"...",${ALL4_SCHEMA}}`);
+          currentStory = await callSmartEngine(
+            `Écris une histoire allemande originale et inédite STRICTEMENT de niveau CECRL ${lvl} (6-8 phrases) sur "${query || currentCat}" (mode grammatical: ${grammarMode}). Traduis dans LES 4 LANGUES (ar, fr, en, es). JSON: {"level":"${lvl}","de":"...",${ALL4_SCHEMA}}`
+          );
         } else if (currentMode === "phrases") {
-          const res = await callSmartEngine(`Génère 10 phrases naturelles en allemand niveau ${lvl} sur "${query || currentCat}". Traduis en 4 langues. JSON array: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`);
+          const res = await callSmartEngine(
+            `Génère 10 phrases naturelles et variées en allemand STRICTEMENT niveau CECRL ${lvl} sur "${query || currentCat}" (mode: ${grammarMode}). Traduis en 4 langues. JSON array strict: [{"level":"${lvl}","de":"...",${ALL4_SCHEMA}}]`
+          );
           currentPhrases = Array.isArray(res) ? res : (res.phrases || []);
         } else {
-          let rule = `Sujet: "${query || currentCat}". 12 noms de niveau ${lvl}. Remplis "singular", "plural", "art" et "pos":"Nomen".`;
+          let rule = `Sujet: "${query || currentCat}". Génère des NOMS COMMUNS SINGULIERS INÉDITS de niveau ${lvl}. Remplis "singular", "plural", "art" et "pos":"Nomen".`;
           if (targetArticle) {
-            rule = `Génère 12 NOMS niveau ${lvl} ayant EXCLUSIVEMENT l'article "${targetArticle}". Format "singular": "${targetArticle} Wort".`;
+            rule = `RÈGLE ABSOLUE ET STRICTE: Génère des NOMS allemands de niveau CECRL ${lvl} ayant EXCLUSIVEMENT l'article défini "${targetArticle.toUpperCase()}" (${targetArticle}). Chaque mot DOIT commencer par "${targetArticle} " dans "singular" (ex: "${targetArticle} ..."). INTERDICTION FORMELLE d'utiliser un autre article.`;
+          } else if (grammarMode === "verb_deriv") {
+            rule = `Génère 12 VERBES DÉRIVÉS distincts du verbe racine "${query || 'machen'}" adaptés au niveau ${lvl}. Remplis "singular" avec le verbe + préfixe, "pos":"Verb".`;
+          } else if (grammarMode === "prep_verb") {
+            rule = `Génère 12 VERBES avec la préposition "${query || 'auf'}" (Verben mit Präpositionen) adaptés au niveau ${lvl}. Remplis "pos":"Verb".`;
+          } else if (grammarMode === "prefix") {
+            rule = `Génère 12 VERBES distincts commençant par le préfixe "${(query || 'ver').replace(/-$/, '')}-" adaptés au niveau ${lvl}. Remplis "pos":"Verb".`;
+          } else if (grammarMode === "akk") {
+            rule = `Génère 12 VERBES distincts régissant l'Akkusativ (+ Akk) adaptés au niveau ${lvl}. Remplis "pos":"Verb".`;
+          } else if (grammarMode === "dat") {
+            rule = `Génère 12 VERBES distincts régissant le Dativ (+ Dat) adaptés au niveau ${lvl}. Remplis "pos":"Verb".`;
+          } else if (grammarMode === "both") {
+            rule = `Génère 12 VERBES distincts prenant à la fois Dativ + Akkusativ adaptés au niveau ${lvl}. Remplis "pos":"Verb".`;
+          } else if (grammarMode === "konnektoren") {
+            rule = `Génère 12 KONNEKTOREN (connecteurs logiques) distincts adaptés au niveau ${lvl}. Remplis "pos":"Konnektor".`;
+          } else if (grammarMode === "wfragen") {
+            rule = `Génère 12 W-FRAGEN (mots et formulations interrogatives) distincts adaptés au niveau ${lvl}. Remplis "pos":"W-Frage".`;
+          } else if (grammarMode === "antonym") {
+            rule = `Génère 12 paires d'ANTONYMES (Wort ↔ Gegenteil) distinctes adaptées au niveau ${lvl}. Remplis "pos":"Adjektiv".`;
+          } else if (grammarMode === "adverbien") {
+            rule = `Génère 12 ADVERBIEN distincts (temps, lieu, manière) adaptés au niveau ${lvl}. Remplis "pos":"Adverb".`;
+          } else if (grammarMode === "conjug_4z") {
+            rule = `Conjugue le verbe "${query || 'geben'}" et des verbes similaires de niveau ${lvl} aux 4 temps (Präsens, Präteritum, Perfekt, Futur I) en 12 entrées claires. Remplis "pos":"Verb".`;
           }
-          const prompt = `Professeur d'allemand CECRL ${lvl}. ${rule} JSON array strict de 12 objets: [{"singular":"...","plural":"...","art":"${targetArticle || 'der/die/das'}","pos":"Nomen","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+
+          const excludeList = Array.from(sessionGeneratedWords).slice(-150).join(", ");
+          const seedRandom = Math.floor(Math.random() * 100000);
+
+          const prompt = `Tu es un professeur d'allemand expert CECRL (Seed variation #${seedRandom}). Niveau exigé: ${lvl}.
+${rule}
+INTERDICTION ABSOLUE DE RÉPÉTER ces mots déjà générés: [${excludeList}].
+Cherche des mots nouveaux, variés et authentiques de niveau ${lvl}.
+Retourne STRICTEMENT un tableau JSON de 16 éléments (pour en sélectionner 12 uniques) :
+[{"singular":"...","plural":"...","art":"${targetArticle || 'der/die/das'}","pos":"Nomen/Verb","level":"${lvl}","ar_explain":"...",${ALL4_SCHEMA},"ex":"...","exAr":"...","exFr":"...","exEn":"...","exEs":"..."}]`;
+
           const res = await callSmartEngine(prompt);
-          let rawList = Array.isArray(res) ? res : (res.words || []);
-          currentWords = rawList.slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
+          let rawList = Array.isArray(res) ? res : (res.words || res.vocabulary || res.items || []);
+
+          let validCollected = [];
+          const localSeen = new Set();
+
+          const acceptItem = (item) => {
+            if (!item || !(item.singular || item.w)) return false;
+            const checked = enforceStrictArticle(item, targetArticle);
+            if (targetArticle && checked.art !== targetArticle) return false;
+            const baseKey = cleanBaseWord(checked.w).toLowerCase();
+            if (!baseKey || localSeen.has(baseKey) || sessionGeneratedWords.has(baseKey)) return false;
+            localSeen.add(baseKey);
+            validCollected.push(checked);
+            return true;
+          };
+
+          rawList.forEach(it => { if (validCollected.length < 12) acceptItem(it); });
+
+          if (validCollected.length < 12) {
+            try {
+              const needed = 12 - validCollected.length;
+              const banAll = [...Array.from(sessionGeneratedWords).slice(-120), ...Array.from(localSeen)].join(", ");
+              const subPrompt = `Génère encore ${needed + 2} nouveaux éléments allemands STRICTEMENT différents de: [${banAll}]. Niveau ${lvl}. ${rule} JSON array strict.`;
+              const subRes = await callSmartEngine(subPrompt);
+              const subList = Array.isArray(subRes) ? subRes : (subRes.words || []);
+              subList.forEach(it => { if (validCollected.length < 12) acceptItem(it); });
+            } catch {}
+          }
+
+          validCollected.forEach(it => {
+            const b = cleanBaseWord(it.w).toLowerCase();
+            if (b) sessionGeneratedWords.add(b);
+          });
+          sessionStorage.setItem("dm_sess_words", JSON.stringify(Array.from(sessionGeneratedWords)));
+
+          if (!validCollected.length) throw new Error("لم يتمكن الذكاء الاصطناعي من جلب كلمات جديدة غير مكررة. حاول مجدداً.");
+
+          currentWords = validCollected.slice(0, 12);
           currentPhrases = currentWords.map(x => ({ de: x.ex || "", fr: x.exFr || "", en: x.exEn || "", es: x.exEs || "", ar: x.exAr || "" })).filter(x => x.de);
         }
         renderAll();
       } catch (e) {
+        // عند وجود مفتاح API وفشل الاتصال، نظهر رسالة الخطأ ولا نخلط النتائج مع بنك الكلمات المحلي
         showError("⚠️ تعذر الاتصال بالذكاء الاصطناعي: " + e.message);
-        const fallbackPool = getTargetPool(targetArticle, lvl);
-        currentWords = [...fallbackPool].sort(() => Math.random() - 0.5).slice(0, 12).map(x => enforceStrictArticle(x, targetArticle));
-        currentPhrases = currentWords.map(x => ({ de: x.ex, fr: x.exFr, en: x.exEn, es: x.exEs, ar: x.exAr }));
-        renderAll();
       } finally {
         btn.disabled = false;
         btn.textContent = "↻ Générer";
