@@ -2589,6 +2589,53 @@
       return picked;
     }
 
+const TEACHERS = {
+      schneider: { name:"Schneider", icon:"👩‍🏫", avatar:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=faces", prompt:"Tu es Schneider, professeure d'allemand méthodique et chaleureuse." },
+      mohamed: { name:"Mohamed", icon:"👨‍🏫", avatar:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." }
+    };
+
+    const OBJECTIVES = [
+      { id:"Voyage", icon:"✈️", label:"Voyage" }, { id:"Travail", icon:"💼", label:"Travail" },
+      { id:"Éducation", icon:"🎓", label:"Éducation" }, { id:"Personnel", icon:"👤", label:"Personnel" }
+    ];
+
+    const LEVELS_CECRL = [
+      { code:"A1", title:"Débutant", color:"#0f7b5b", bg:"#d1fae5", desc:"Phrases très simples." },
+      { code:"A2", title:"Élémentaire", color:"#0284c7", bg:"#e0f2fe", desc:"Situations fréquentes." },
+      { code:"B1", title:"Intermédiaire", color:"#6d4aff", bg:"#f3f0ff", desc:"Voyage et travail." },
+      { code:"B2", title:"Intermédiaire sup.", color:"#4338ca", bg:"#e0e7ff", desc:"Fluidité et spontanéité." },
+      { code:"C1", title:"Avancé", color:"#be185d", bg:"#fce7f3", desc:"Textes longs et exigeants." },
+      { code:"C2", title:"Maîtrise", color:"#b91c1c", bg:"#fee2e2", desc:"Maîtrise totale." }
+    ];
+
+    const SCENARIOS = [
+      { id:"pause", cat:"Travail", icon:"☕", title:"Bavardage dans la salle de pause", scene:"Deux collègues bavardent dans la salle de pause.", roleAI:"Collègue B", roleUser:"Collègue A" },
+      { id:"hotel", cat:"Voyage", icon:"🏨", title:"Ein Hotelzimmer buchen", scene:"Confirmation de réservation à Berlin.", roleAI:"Réceptionniste", roleUser:"Voyageur" }
+    ];
+
+    const CHANNELS = [
+      { name:"Simply Deutsch", subs:"87 k abonnés", sampleVid:"7uM2bVfC6L4" },
+      { name:"Easy German", subs:"2.1 M abonnés", sampleVid:"7uM2bVfC6L4" }
+    ];
+
+    let savedWords = JSON.parse(localStorage.getItem("dm_saved_v1") || "[]");
+    let customPersoList = JSON.parse(localStorage.getItem("dm_perso_v1") || "[]");
+    let videoHistory = JSON.parse(localStorage.getItem("dm_vid_history_v1") || "[]");
+    let recommendedVideos = JSON.parse(localStorage.getItem("dm_recom_vids_v1") || "null") || [
+      { id:"7uM2bVfC6L4", title:"10 Minuten SPRECHEN mit mir", channel:"Learn German Fast", lvl:"B1" }
+    ];
+    let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
+      id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
+      sentences:[
+        { de:"Letzte Woche ist ein neuer Nachbar in unsere Wohnung gezogen.", fr:"La semaine dernière, un nouveau voisin a emménagé.", en:"Last week a new neighbor moved in.", es:"La semana pasada se mudó un nuevo vecino.", ar:"الأسبوع الماضي انتقل جار جديد إلى شقتنا." }
+      ]
+    }];
+
+    let sessionGeneratedWords = new Set(JSON.parse(sessionStorage.getItem("dm_sess_words") || "[]"));
+    let chatHistories = JSON.parse(localStorage.getItem("dm_hist_chat_v1") || "{}");
+    let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
+    let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
+    
     let currentWords = getLocalWordsStrict(null, "A1", 21);
     let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
