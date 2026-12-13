@@ -1485,7 +1485,8 @@
         
         const contentBox = document.createElement("div");
         contentBox.style.cssText = "display:flex;align-items:center;gap:6px;flex:1";
-        contentBox.innerHTML = `<span>${r.p}</span><span style="font-weight:500;line-height:1.4">${escapeHtml(r.txt)}</span>`;
+        // تعيين لون صريح يتبع لون النص العام لكي لا يبهت في الوضع المظلم
+        contentBox.innerHTML = `<span>${r.p}</span><span style="font-weight:600;line-height:1.45;color:inherit">${escapeHtml(r.txt)}</span>`;
         row.appendChild(contentBox);
 
         if (withAudio) {
