@@ -9,111 +9,123 @@ export default async function handler(req, res) {
 
   const RAPID_KEY = process.env.RAPIDAPI_KEY;
 
-  // دالة مساعدة لتحويل JSON3 أو XML إلى مصفوفة جمل جاهزة فوراً
+  // تحويل صيغة json3 أو xml إلى قائمة جمل منظمة
   const parseTrackData = async (baseUrl) => {
-    // طلب صيغة json3 السريعة والدقيقة جداً مثل Trancy / Miraa
-    const jsonUrl = baseUrl + (baseUrl.includes("?") ? "&" : "?") + "fmt=json3";
-    const tRes = await fetch(jsonUrl);
-    if (tRes.ok) {
-      const txt = await tRes.text();
-      if (txt.startsWith("{")) {
-        const j = JSON.parse(txt);
-        const subs = [];
-        let idx = 0;
-        for (const ev of (j.events || [])) {
-          if (!ev.segs) continue;
-          const text = ev.segs.map(s => s.utf8).join("").replace(/\n/g, " ").replace(/\s+/g, " ").trim();
-          if (!text) continue;
-          const start = (ev.tStartMs || 0) / 1000;
-          const duration = (ev.dDurationMs || 3000) / 1000;
-          subs.push({
-            index: idx++,
-            start: Math.round(start),
-            duration: Math.max(2, Math.round(duration)),
-            timeLabel: `${Math.floor(start / 60)}:${String(Math.floor(start % 60)).padStart(2, "0")}`,
-            de: text,
-            ar: "", fr: "", en: "", es: ""
-          });
-        }
-        if (subs.length > 0) return subs;
-      }
-    }
-
-    // احتياطي: صيغة XML العادية
-    const xmlRes = await fetch(baseUrl);
-    const xml = await xmlRes.text();
-    const regex = /<text start="([\d\.]+)" dur="([\d\.]+)".*?>(.*?)<\/text>/g;
-    const subtitles = [];
-    let m, idx = 0;
-    while ((m = regex.exec(xml)) !== null) {
-      const start = parseFloat(m[1]);
-      const duration = parseFloat(m[2]);
-      const text = m[3]
-        .replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"')
-        .replace(/<[^>]+>/g, "").replace(/\n/g, " ").trim();
-      if (text) {
-        subtitles.push({
-          index: idx++,
-          start: Math.round(start),
-          duration: Math.max(2, Math.round(duration)),
-          timeLabel: `${Math.floor(start / 60)}:${String(Math.floor(start % 60)).padStart(2, "0")}`,
-          de: text,
-          ar: "", fr: "", en: "", es: ""
-        });
-      }
-    }
-    return subtitles;
-  };
-
-  try {
-    // -------------------------------------------------------------
-    // المسار 1 (السرعة الفائقة < 0.5 ثانية): YouTube InnerTube API
-    // نفس التقنية التي تعتمدها تطبيقات مثل Trancy و Miraa
-    // -------------------------------------------------------------
     try {
-      const innerRes = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": "com.google.android.youtube/19.09.37 (Linux; U; Android 11) gzip"
-        },
-        body: JSON.stringify({
-          context: {
-            client: {
-              hl: "de",
-              gl: "DE",
-              clientName: "ANDROID",
-              clientVersion: "19.09.37",
-              androidSdkVersion: 30
-            }
-          },
-          videoId: v
-        })
-      });
-
-      if (innerRes.ok) {
-        const innerData = await innerRes.json();
-        const tracks = innerData?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
-        if (Array.isArray(tracks) && tracks.length > 0) {
-          const track = tracks.find(t => t.languageCode === "de" && t.kind !== "asr")
-                     || tracks.find(t => t.languageCode === "de")
-                     || tracks.find(t => t.languageCode?.startsWith("de"))
-                     || tracks[0];
-          if (track?.baseUrl) {
-            const subtitles = await parseTrackData(track.baseUrl);
-            if (subtitles.length > 0) {
-              return res.status(200).json({ source: "innertube_instant", subtitles });
-            }
+      const jsonUrl = baseUrl + (baseUrl.includes("?") ? "&" : "?") + "fmt=json3";
+      const tRes = await fetch(jsonUrl);
+      if (tRes.ok) {
+        const txt = await tRes.text();
+        if (txt.startsWith("{")) {
+          const j = JSON.parse(txt);
+          const subs = [];
+          let idx = 0;
+          for (const ev of (j.events || [])) {
+            if (!ev.segs) continue;
+            const text = ev.segs.map(s => s.utf8).join("").replace(/\n/g, " ").replace(/\s+/g, " ").trim();
+            if (!text) continue;
+            const start = (ev.tStartMs || 0) / 1000;
+            const duration = (ev.dDurationMs || 3000) / 1000;
+            subs.push({
+              index: idx++,
+              start: Math.round(start),
+              duration: Math.max(2, Math.round(duration)),
+              timeLabel: `${Math.floor(start / 60)}:${String(Math.floor(start % 60)).padStart(2, "0")}`,
+              de: text, ar: "", fr: "", en: "", es: ""
+            });
           }
+          if (subs.length > 0) return subs;
         }
       }
     } catch {}
 
+    try {
+      const xmlRes = await fetch(baseUrl);
+      const xml = await xmlRes.text();
+      const regex = /<text start="([\d\.]+)" dur="([\d\.]+)".*?>(.*?)<\/text>/g;
+      const subtitles = [];
+      let m, idx = 0;
+      while ((m = regex.exec(xml)) !== null) {
+        const start = parseFloat(m[1]);
+        const duration = parseFloat(m[2]);
+        const text = m[3]
+          .replace(/&amp;/g, "&").replace(/&#39;/g, "'").replace(/&quot;/g, '"')
+          .replace(/<[^>]+>/g, "").replace(/\n/g, " ").trim();
+        if (text) {
+          subtitles.push({
+            index: idx++,
+            start: Math.round(start),
+            duration: Math.max(2, Math.round(duration)),
+            timeLabel: `${Math.floor(start / 60)}:${String(Math.floor(start % 60)).padStart(2, "0")}`,
+            de: text, ar: "", fr: "", en: "", es: ""
+          });
+        }
+      }
+      return subtitles;
+    } catch { return []; }
+  };
+
+  // دالة مساعدة لاختبار InnerTube بعدة عملاء (IOS و ANDROID و TV_EMBEDDED) بالتوازي لعدم الحظر
+  const fetchInnerTubeTracks = async (clientPayload, ua) => {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 3500);
+    try {
+      const r = await fetch("https://www.youtube.com/youtubei/v1/player?prettyPrint=false", {
+        method: "POST",
+        signal: ctrl.signal,
+        headers: { "Content-Type": "application/json", "User-Agent": ua },
+        body: JSON.stringify({ context: { client: clientPayload }, videoId: v })
+      });
+      clearTimeout(tid);
+      if (!r.ok) return null;
+      const data = await r.json();
+      const tracks = data?.captions?.playerCaptionsTracklistRenderer?.captionTracks;
+      if (Array.isArray(tracks) && tracks.length > 0) {
+        const track = tracks.find(t => t.languageCode === "de" && t.kind !== "asr")
+                   || tracks.find(t => t.languageCode === "de")
+                   || tracks.find(t => t.languageCode?.startsWith("de"))
+                   || tracks[0];
+        if (track?.baseUrl) {
+          const subs = await parseTrackData(track.baseUrl);
+          if (subs.length > 0) return subs;
+        }
+      }
+    } catch { clearTimeout(tid); }
+    return null;
+  };
+
+  try {
     // -------------------------------------------------------------
-    // المسار 2 (الاحتياطي السريع < 1 ثانية): TimedText & Web Scrape
+    // المسار 1 (السرعة الفائقة < 0.8 ثانية): تجربة عميل IOS + TV_EMBEDDED + ANDROID
+    // -------------------------------------------------------------
+    const [iosSubs, tvSubs, andSubs] = await Promise.all([
+      fetchInnerTubeTracks(
+        { hl: "de", gl: "DE", clientName: "IOS", clientVersion: "19.29.1", deviceMake: "Apple", deviceModel: "iPhone16,2" },
+        "com.google.ios.youtube/19.29.1 (iPhone16,2; U; CPU iOS 17_5_1 like Mac OS X;)"
+      ),
+      fetchInnerTubeTracks(
+        { hl: "de", gl: "DE", clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", clientVersion: "2.0" },
+        "Mozilla/5.0"
+      ),
+      fetchInnerTubeTracks(
+        { hl: "de", gl: "DE", clientName: "ANDROID", clientVersion: "19.29.37", androidSdkVersion: 30 },
+        "com.google.android.youtube/19.29.37 (Linux; U; Android 11) gzip"
+      )
+    ]);
+
+    const instantSubs = iosSubs || tvSubs || andSubs;
+    if (instantSubs && instantSubs.length > 0) {
+      return res.status(200).json({ source: "innertube_fast", subtitles: instantSubs });
+    }
+
+    // -------------------------------------------------------------
+    // المسار 2 (الاحتياطي السريع < 1.2 ثانية): خوادم Piped + صفحة الويب
     // -------------------------------------------------------------
     try {
+      const ctrl = new AbortController();
+      setTimeout(() => ctrl.abort(), 3000);
       const ytPage = await fetch(`https://www.youtube.com/watch?v=${v}&hl=de`, {
+        signal: ctrl.signal,
         headers: {
           "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
           "Accept-Language": "de-DE,de;q=0.9",
@@ -135,20 +147,20 @@ export default async function handler(req, res) {
     } catch {}
 
     // -------------------------------------------------------------
-    // المسار 3: التفريغ الصوتي بالذكاء الاصطناعي (فقط إذا خلا الفيديو من أي ترجمة)
+    // المسار 3: التفريغ الصوتي بالذكاء الاصطناعي (في حال عدم وجود ترجمة نهائياً)
     // -------------------------------------------------------------
     const hasGroq = gsk && gsk.startsWith("gsk_");
     const hasGemini = gem && gem.trim().length > 10;
 
     if (!hasGroq && !hasGemini) {
       return res.status(400).json({
-        error: "هذا الفيديو لا يحتوي على ترجمة مدمجة. أدخل مفتاح Groq أو Google AI Studio لتفريغ الصوت."
+        error: "لا توجد ترجمة مدمجة في هذا الفيديو. أدخل مفتاح Groq أو Google AI Studio لتفريغ الصوت."
       });
     }
 
     if (!RAPID_KEY) {
       return res.status(400).json({
-        error: "يرجى إضافة RAPIDAPI_KEY في إعدادات Vercel لتفريغ الفيديوهات التي لا تحتوي على ترجمة."
+        error: "يرجى إضافة RAPIDAPI_KEY في إعدادات Vercel."
       });
     }
 
@@ -173,9 +185,7 @@ export default async function handler(req, res) {
       }
     }
 
-    if (!mp3Link) {
-      throw new Error("استغرق تحويل الصوت وقتاً طويلاً.");
-    }
+    if (!mp3Link) throw new Error("استغرق تحويل الصوت وقتاً طويلاً.");
 
     const audioRes = await fetch(mp3Link, {
       headers: {
@@ -186,10 +196,13 @@ export default async function handler(req, res) {
     if (!audioRes.ok) throw new Error("تعذر تحميل ملف الـ MP3.");
     const arrayBuffer = await audioRes.arrayBuffer();
 
-    const maxBytes = 15 * 1024 * 1024;
+    // حجم أمثل وسريع للرفع (10MB كحد أقصى لتفادي مهلة الـ Timeout في Vercel)
+    const maxBytes = 10 * 1024 * 1024;
     const safeBuffer = arrayBuffer.byteLength > maxBytes ? arrayBuffer.slice(0, maxBytes) : arrayBuffer;
 
     let lastErr = "";
+
+    // أ) التفريغ السريع جداً عبر Groq Whisper (2-3 ثوانٍ)
     if (hasGroq) {
       for (const whisperModel of ["whisper-large-v3-turbo", "whisper-large-v3"]) {
         try {
@@ -214,29 +227,28 @@ export default async function handler(req, res) {
               start: Math.round(seg.start),
               duration: Math.max(2, Math.round(seg.end - seg.start)),
               timeLabel: `${Math.floor(seg.start / 60)}:${String(Math.floor(seg.start % 60)).padStart(2, "0")}`,
-              de: (seg.text || "").trim(),
-              ar: "", fr: "", en: "", es: ""
+              de: (seg.text || "").trim(), ar: "", fr: "", en: "", es: ""
             })).filter(s => s.de);
 
             return res.status(200).json({ source: `groq_${whisperModel}`, subtitles });
           }
           lastErr = groqData?.error?.message || "خطأ في Groq Whisper";
-        } catch (e) {
-          lastErr = e.message;
-        }
+        } catch (e) { lastErr = e.message; }
       }
     }
 
+    // ب) التفريغ عبر Google AI Studio (مع تقليص الحجم لسرعة الاستجابة)
     if (hasGemini) {
-      const base64Audio = Buffer.from(safeBuffer).toString("base64");
+      const gemBuffer = arrayBuffer.byteLength > (6 * 1024 * 1024) ? arrayBuffer.slice(0, 6 * 1024 * 1024) : arrayBuffer;
+      const base64Audio = Buffer.from(gemBuffer).toString("base64");
       const geminiAudioModels = [
+        "gemini-flash-lite-latest",
         "gemini-flash-latest",
-        "gemini-3.8-flash",
         "gemini-3.5-transcribe",
-        "gemini-flash-lite-latest"
+        "gemini-3.8-flash"
       ];
 
-      const audioPrompt = `Transcribe this German audio accurately into timestamped sentences. Return STRICT JSON ONLY:
+      const audioPrompt = `Transcribe this German audio into short timestamped sentences. Return STRICT JSON ONLY:
 {"subtitles":[{"start":0,"duration":4,"de":"..."}]}`;
 
       for (const gm of geminiAudioModels) {
@@ -271,8 +283,7 @@ export default async function handler(req, res) {
                   start: Math.round(st),
                   duration: Math.max(2, Math.round(dur)),
                   timeLabel: `${Math.floor(st / 60)}:${String(Math.floor(st % 60)).padStart(2, "0")}`,
-                  de: (seg.de || seg.text || "").trim(),
-                  ar: "", fr: "", en: "", es: ""
+                  de: (seg.de || seg.text || "").trim(), ar: "", fr: "", en: "", es: ""
                 };
               }).filter(s => s.de);
 
@@ -282,13 +293,11 @@ export default async function handler(req, res) {
             }
           }
           lastErr = gData?.error?.message || `Gemini HTTP ${gRes.status}`;
-        } catch (e) {
-          lastErr = e.message;
-        }
+        } catch (e) { lastErr = e.message; }
       }
     }
 
-    throw new Error(lastErr || "تعذر استخراج أو تفريغ صوت الفيديو.");
+    throw new Error(lastErr || "تعذر تفريغ صوت الفيديو.");
   } catch (err) {
     return res.status(500).json({ error: err.message });
   }
