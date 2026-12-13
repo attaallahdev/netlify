@@ -2764,34 +2764,118 @@ JSON STRICT:
 
     async function openVideoSummary() { 
       if (!currentVideoData) return; 
-      const b = document.getElementById("summary-body"); document.getElementById("summary-backdrop").classList.add("open");
-      if (currentVideoData.summaryAi && currentVideoData.summaryAi.length > 20) {
+      const b = document.getElementById("summary-body"); 
+      document.getElementById("summary-backdrop").classList.add("open");
+
+      // إذا كان التلخيص موجوداً ومخزناً بالفعل نعرضه فوراً
+      if (currentVideoData.summaryAi) {
         renderSummaryContent(currentVideoData.summaryAi, currentVideoData.keyPoints || []);
         return;
       }
-      b.innerHTML = `<div style="text-align:center;padding:24px;color:var(--purple);font-weight:700">✨ جاري تلخيص الفيديو بالذكاء الاصطناعي...</div>`;
+
+      b.innerHTML = `<div style="text-align:center;padding:24px;color:var(--purple);font-weight:700"><div style="font-size:32px;margin-bottom:8px">✨</div>جاري تلخيص الفيديو بالذكاء الاصطناعي...</div>`;
+
       try {
-        if (!getApiKey()) { b.innerHTML = `<div class="error-msg" style="display:block">أضف مفتاحك في ⚙️ Config لتفعيل التلخيص.</div>`; return; }
-        const sampleText = (currentVideoData.subtitles || []).slice(0, 35).map(s => `[${s.timeLabel}] ${s.de}`).join("\n");
-        const prompt = `Voici la transcription d'une vidéo allemande intitulée: "${currentVideoData.title}".\n${sampleText}\nRésume en français et arabe avec 3 points clés. JSON: {"summary":"...","keyPoints":[{"time":"0:09","seconds":9,"summary":"..."}]}`;
+        if (!getApiKey()) { 
+          b.innerHTML = `<div class="error-msg" style="display:block">أضف مفتاح Groq أو Google AI Studio في ⚙️ Config لتفعيل التلخيص.</div>`; 
+          return; 
+        }
+
+        const sampleText = (currentVideoData.subtitles || []).slice(0, 45).map(s => `[${s.timeLabel}] ${s.de}`).join("\n");
+        const prompt = `Voici des extraits d'une vidéo allemande intitulée: "${currentVideoData.title}".
+Transcription:
+${sampleText}
+
+TÂCHE OBLIGATOIRE:
+1. Fournis un résumé pédagogique complet en français et en arabe.
+2. Donne 3 à 5 moments clés avec "timeLabel" (format MM:SS) et "seconds" (nombre entier en secondes) et leur explication ("summary").
+Retourne STRICTEMENT du JSON sous ce format:
+{
+  "summary": "Résumé en français... \\n\\n العربية: ملخص باللغة العربية...",
+  "keyPoints": [
+    { "timeLabel": "0:00", "seconds": 0, "summary": "Explication en français / بالعربية" }
+  ]
+}`;
+
         const res = await callSmartEngine(prompt);
-        if (res && res.summary) {
-          currentVideoData.summaryAi = res.summary; currentVideoData.keyPoints = res.keyPoints || [];
+        if (res) {
+          // استخراج التلخيص بمرونة سواء كان نصاً أو كائناً أو مصفوفة
+          let finalSummary = "";
+          const rawSum = res.summary || res.resume || res.description || "";
+          if (typeof rawSum === "string") {
+            finalSummary = rawSum;
+          } else if (typeof rawSum === "object" && rawSum !== null) {
+            if (Array.isArray(rawSum)) {
+              finalSummary = rawSum.map(x => typeof x === "string" ? x : JSON.stringify(x)).join("\n• ");
+            } else {
+              const parts = [];
+              if (rawSum.fr) parts.push(`Français:\n${rawSum.fr}`);
+              if (rawSum.ar) parts.push(`العربية:\n${rawSum.ar}`);
+              if (!parts.length) {
+                Object.entries(rawSum).forEach(([k, v]) => parts.push(`${k}: ${v}`));
+              }
+              finalSummary = parts.join("\n\n");
+            }
+          }
+
+          if (!finalSummary) {
+            finalSummary = "تم استخراج محتوى الفيديو بنجاح، اطلع على النقاط الرئيسية أدناه.";
+          }
+
+          // ضبط الـ KeyPoints بدقة وتحويل الثواني الزائدة إلى توقيت حقيقي
+          const rawKp = res.keyPoints || res.points || res.moments || [];
+          const finalKp = Array.isArray(rawKp) ? rawKp.map(kp => {
+            let secs = parseInt(kp.seconds) || 0;
+            // إذا كان التوقيت ضخماً مثل 1104 نجعله ضمن حدود مدة الفيديو
+            if (secs > 7200) secs = Math.floor(secs / 100);
+            const m = Math.floor(secs / 60);
+            const s = String(secs % 60).padStart(2, "0");
+            return {
+              seconds: secs,
+              timeLabel: kp.timeLabel && !kp.timeLabel.includes(":") ? `${m}:${s}` : (kp.timeLabel || `${m}:${s}`),
+              summary: typeof kp.summary === "string" ? kp.summary : (kp.title || kp.desc || JSON.stringify(kp))
+            };
+          }) : [];
+
+          currentVideoData.summaryAi = finalSummary;
+          currentVideoData.keyPoints = finalKp;
           saveVideoToHistory(currentVideoData);
-          renderSummaryContent(res.summary, res.keyPoints || []);
-        } else throw new Error("تعذر إنشاء التلخيص.");
-      } catch (err) { b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message)}</div>`; }
+          renderSummaryContent(finalSummary, finalKp);
+        } else {
+          throw new Error("تعذر قراءة بيانات التلخيص من النموذج.");
+        }
+      } catch (err) {
+        b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(err.message || String(err))}</div>`;
+      }
     }
 
     function renderSummaryContent(summaryText, keyPoints) {
       const b = document.getElementById("summary-body");
-      let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);" dir="auto">${escapeHtml(summaryText)}</div>`;
-      if (keyPoints && keyPoints.length > 0) html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم النقاط:</div>`;
+      // تحويل آمن 100% يضمن أن المدخل نص دائماً لمنع خطأ replace is not a function
+      const safeText = typeof summaryText === "string" ? summaryText : JSON.stringify(summaryText);
+      
+      let html = `<div style="line-height:1.75;font-size:14.5px;margin-bottom:16px;background:var(--card-alt);padding:14px;border-radius:16px;border:1px solid var(--border);white-space:pre-line;" dir="auto">${escapeHtml(safeText)}</div>`;
+      
+      if (Array.isArray(keyPoints) && keyPoints.length > 0) {
+        html += `<div style="font-weight:800;font-size:14px;margin-bottom:8px">⏱️ أهم النقاط في الفيديو:</div>`;
+      }
       b.innerHTML = html;
+
       (keyPoints || []).forEach(kp => { 
-        const r = document.createElement("div"); r.className = "lc-item"; r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
-        r.innerHTML = `<span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px">${escapeHtml(kp.time || "0:00")}</span><span style="font-size:13.5px;font-weight:600">${escapeHtml(kp.summary)}</span>`; 
-        r.onclick = () => { closeModal("summary-backdrop"); if (ytPlayer?.seekTo) { ytPlayer.seekTo(kp.seconds || 0, true); ytPlayer.playVideo(); } }; 
+        const r = document.createElement("div"); 
+        r.className = "lc-item"; 
+        r.style.cssText = "display:flex;align-items:center;gap:10px;padding:10px 14px;margin-bottom:8px;cursor:pointer;";
+        r.innerHTML = `
+          <span style="background:var(--purple-soft);color:var(--purple);padding:3px 9px;border-radius:8px;font-weight:800;font-size:12px">${escapeHtml(kp.timeLabel || "0:00")}</span>
+          <span style="font-size:13.5px;font-weight:600;flex:1">${escapeHtml(String(kp.summary || ""))}</span>
+        `; 
+        r.onclick = () => { 
+          closeModal("summary-backdrop"); 
+          if (ytPlayer?.seekTo) { 
+            ytPlayer.seekTo(kp.seconds || 0, true); 
+            ytPlayer.playVideo(); 
+          } 
+        }; 
         b.appendChild(r); 
       }); 
     }
