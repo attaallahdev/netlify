@@ -3061,8 +3061,12 @@ const TEACHERS = {
       }
     }
     /* ==================== UI HELPERS ==================== */
-    const escapeHtml = s => (typeof s === "string" ? s : (s ? (typeof s === "object" ? JSON.stringify(s) : String(s)) : "")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    const cleanBaseWord = w => (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
+    function escapeHtml(s) {
+      return (typeof s === "string" ? s : (s ? (typeof s === "object" ? JSON.stringify(s) : String(s)) : "")).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function cleanBaseWord(w) {
+      return (w || "").replace(/\s*\([^)]*\)/g, "").replace(/^(der|die|das)\s+/i, "").trim();
+    }
     function highlightWord(sent, w) {
       const c = cleanBaseWord(w), s = escapeHtml(sent);
       if (!c || c.length > 40) return s;
