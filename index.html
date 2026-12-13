@@ -1048,7 +1048,8 @@
     let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
 
     // إظهار 20 كلمة من البنك المحلي عند الدخول بدون مفتاح API
-    let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 21);
+   // let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 21);
+    let currentWords = getLocalWordsStrict(null, "A1", 21);
     let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
 
