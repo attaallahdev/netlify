@@ -963,92 +963,332 @@
     }
 
     /* ==================== LOCAL FALLBACK BANKS ==================== */
-    const DIE_POOL = {
-      A1: [
-        { w:"die Lampe (die Lampen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المصباح أو الإنارة.", fr:"la lampe", en:"the lamp", es:"la lámpara", ar:"المصباح", ex:"Die Lampe steht auf dem Tisch.", exFr:"La lampe est sur la table.", exEn:"The lamp is on the table.", exEs:"La lámpara está sobre la mesa.", exAr:"المصباح على الطاولة." },
-        { w:"die Tasche (die Taschen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الحقيبة اليدوية.", fr:"le sac", en:"the bag", es:"la bolsa", ar:"الحقيبة", ex:"Die Tasche ist sehr leicht.", exFr:"Le sac est très léger.", exEn:"The bag is very light.", exEs:"La bolsa es muy ligera.", exAr:"الحقيبة خفيفة جداً." },
-        { w:"die Uhr (die Uhren)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الساعة لمعرفة الوقت.", fr:"la montre", en:"the clock", es:"el reloj", ar:"الساعة", ex:"Die Uhr zeigt genau zwölf Uhr.", exFr:"L'horloge indique midi pile.", exEn:"The clock shows exactly twelve.", exEs:"El reloj marca las doce en punto.", exAr:"الساعة تشير إلى الثانية عشرة تماماً." },
-        { w:"die Küche (die Küchen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"مطبخ إعداد الطعام.", fr:"la cuisine", en:"the kitchen", es:"la cocina", ar:"المطبخ", ex:"Die Küche ist sauber und groß.", exFr:"La cuisine est propre et grande.", exEn:"The kitchen is clean and large.", exEs:"La cocina está limpia y grande.", exAr:"المطبخ نظيف وكبير." },
-        { w:"die Blume (die Blumen)", art:"die", pos:"Nomen", level:"A1", ar_explain:"الزهرة الملونة.", fr:"la fleur", en:"the flower", es:"la flor", ar:"الزهرة", ex:"Die Blume riecht wunderbar.", exFr:"La fleur sent merveilleusement bon.", exEn:"The flower smells wonderful.", exEs:"La flor huele maravilloso.", exAr:"الزهرة رائحتها رائعة." },
-        { w:"die Stadt (die Städte)", art:"die", pos:"Nomen", level:"A1", ar_explain:"المدينة الكبيرة.", fr:"la ville", en:"the city", es:"la ciudad", ar:"المدينة", ex:"Die Stadt ist lebendig.", exFr:"La ville est animée.", exEn:"The city is lively.", exEs:"La ciudad está animada.", exAr:"المدينة مفعمة بالحياة." },
-        { w:"die Familie (die Familien)", art:"die", pos:"Nomen", level:"A1", ar_explain:"العائلة والأسرة.", fr:"la famille", en:"the family", es:"la familia", ar:"العائلة", ex:"Meine Familie wohnt hier.", exFr:"Ma famille habite ici.", exEn:"My family lives here.", exEs:"Mi familia vive aquí.", exAr:"عائلتي تسكن هنا." }
-      ]
-    };
+    /* ==================== MEGA LOCAL BANK ENGINE (1500 WORDS / 21 PER PAGE) ==================== */
+    // دالة فك الضغط الفوري لتحويل المدخلات المضغوطة إلى كائنات كاملة للتطبيق
+    function parseCompactWord(arr) {
+      // [0:singular, 1:plural, 2:art, 3:level, 4:ar, 5:fr, 6:en, 7:es, 8:explain_ar, 9:ex_de(optional)]
+      const sing = arr[0];
+      const plur = arr[1];
+      const art  = arr[2] || "der";
+      const lvl  = arr[3] || "A1";
+      const ar   = arr[4];
+      const fr   = arr[5];
+      const en   = arr[6];
+      const es   = arr[7];
+      const exp  = arr[8] || ar;
 
-    const DER_POOL = {
-      A1: [
-        { w:"der Tisch (die Tische)", art:"der", pos:"Nomen", level:"A1", ar_explain:"طاولة الطعام أو المكتب.", fr:"la table", en:"the table", es:"la mesa", ar:"الطاولة", ex:"Der Tisch steht im Zimmer.", exFr:"La table est dans la chambre.", exEn:"The table is in the room.", exEs:"La mesa está en la habitación.", exAr:"الطاولة في الغرفة." },
-        { w:"der Apfel (die Äpfel)", art:"der", pos:"Nomen", level:"A1", ar_explain:"تفاحة طازجة ولذيذة.", fr:"la pomme", en:"the apple", es:"la manzana", ar:"التفاحة", ex:"Ich esse gerne einen roten Apfel.", exFr:"J'aime manger une pomme rouge.", exEn:"I like to eat a red apple.", exEs:"Me gusta comer una manzana roja.", exAr:"أحب أكل تفاحة حمراء." },
-        { w:"der Stuhl (die Stühle)", art:"der", pos:"Nomen", level:"A1", ar_explain:"كرسي الجلوس المريح.", fr:"la chaise", en:"the chair", es:"la silla", ar:"الكرسي", ex:"Der Stuhl ist sehr bequem.", exFr:"La chaise est très confortable.", exEn:"The chair is very comfortable.", exEs:"La silla es muy cómoda.", exAr:"الكرسي مريح جداً." },
-        { w:"der Hund (die Hunde)", art:"der", pos:"Nomen", level:"A1", ar_explain:"حيوان الكلب الوفي.", fr:"le chien", en:"the dog", es:"el perro", ar:"الكلب", ex:"Der Hund bellt laut im Garten.", exFr:"Le chien aboie fort dans le jardin.", exEn:"The dog barks loudly in the garden.", exEs:"El perro ladra fuerte en el jardín.", exAr:"الكلب ينبح بصوت عالٍ في الحديقة." },
-        { w:"der Mann (die Männer)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الرجل.", fr:"l'homme", en:"the man", es:"el hombre", ar:"الرجل", ex:"Der Mann liest eine Zeitung.", exFr:"L'homme lit un journal.", exEn:"The man is reading a newspaper.", exEs:"El hombre lee un periódico.", exAr:"الرجل يقرأ صحيفة." },
-        { w:"der Bus (die Busse)", art:"der", pos:"Nomen", level:"A1", ar_explain:"الحافلة للنقل.", fr:"le bus", en:"the bus", es:"el autobús", ar:"الحافلة", ex:"Der Bus kommt pünktlich.", exFr:"Le bus arrive à l'heure.", exEn:"The bus arrives on time.", exEs:"El autobús llega a tiempo.", exAr:"الحافلة تصل في الموعد." },
-        { w:"der Zug (die Züge)", art:"der", pos:"Nomen", level:"A1", ar_explain:"القطار السريع.", fr:"le train", en:"the train", es:"el tren", ar:"القطار", ex:"Der Zug fährt nach Berlin.", exFr:"Le train va à Berlin.", exEn:"The train goes to Berlin.", exEs:"El tren va a Berlín.", exAr:"القطار يتجه إلى برلين." }
-      ]
-    };
+      const fullSingular = `${art} ${sing}`;
+      const wDisplay = plur ? `${fullSingular} (die ${plur})` : fullSingular;
+      const exDe = arr[9] || (art === "die" ? `Diese ${sing} ist sehr wichtig.` : (art === "das" ? `Das ${sing} ist sehr gut.` : `Dieser ${sing} ist sehr wichtig.`));
+      const exAr = arr[10] || `${ar} مفيدة ومهمة جداً.`;
+      const exFr = arr[11] || `Ceci concerne ${fr}.`;
+      const exEn = arr[12] || `This is about ${en}.`;
+      const exEs = arr[13] || `Esto trata sobre ${es}.`;
 
-    const DAS_POOL = {
-      A1: [
-        { w:"das Buch (die Bücher)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الكتاب المطبوع للقراءة.", fr:"le livre", en:"the book", es:"el libro", ar:"الكتاب", ex:"Das Buch liegt auf dem Schreibtisch.", exFr:"Le livre est sur le bureau.", exEn:"The book is on the desk.", exEs:"El libro está sobre el escritorio.", exAr:"الكتاب موضوع على المكتب." },
-        { w:"das Fenster (die Fenster)", art:"das", pos:"Nomen", level:"A1", ar_explain:"نافذة المنزل للإضاءة والتهوية.", fr:"la fenêtre", en:"the window", es:"la fenêtre", ar:"النافذة", ex:"Bitte öffne das Fenster ein wenig.", exFr:"Ouvre la fenêtre un peu s'il te plaît.", exEn:"Please open the window a bit.", exEs:"Por favor abre la ventana un poco.", exAr:"افتح النافذة قليلاً من فضلك." },
-        { w:"das Haus (die Häuser)", art:"das", pos:"Nomen", level:"A1", ar_explain:"المنزل السكني.", fr:"la maison", en:"the house", es:"la casa", ar:"المنزل", ex:"Das Haus hat einen Garten.", exFr:"La maison a un jardin.", exEn:"The house has a garden.", exEs:"La casa tiene un jardín.", exAr:"المنزل به حديقة." },
-        { w:"das Wasser", art:"das", pos:"Nomen", level:"A1", ar_explain:"الماء النقي للشرب.", fr:"l'eau", en:"the water", es:"el agua", ar:"الماء", ex:"Das Wasser ist sehr kalt.", exFr:"L'eau est très froide.", exEn:"The water is very cold.", exEs:"El agua está muy fría.", exAr:"الماء بارد جداً." },
-        { w:"das Brot (die Brote)", art:"das", pos:"Nomen", level:"A1", ar_explain:"الخبز الطازج.", fr:"le pain", en:"the bread", es:"el pan", ar:"الخبز", ex:"Ich kaufe frisches Brot.", exFr:"J'achète du pain frais.", exEn:"I buy fresh bread.", exEs:"Compro pan fresco.", exAr:"أشتري خبزاً طازجاً." },
-        { w:"das Auto (die Autos)", art:"das", pos:"Nomen", level:"A1", ar_explain:"السيارة للتنقل.", fr:"la voiture", en:"the car", es:"el coche", ar:"السيارة", ex:"Das Auto fährt schnell.", exFr:"La voiture roule vite.", exEn:"The car drives fast.", exEs:"El coche va rápido.", exAr:"السيارة تسير بسرعة." }
-      ]
-    };
+      return {
+        w: wDisplay,
+        singular: fullSingular,
+        art: art,
+        pos: "Nomen",
+        level: lvl,
+        ar_explain: exp,
+        ar: ar, fr: fr, en: en, es: es,
+        ex: exDe, exAr: exAr, exFr: exFr, exEn: exEn, exEs: exEs
+      };
+    }
 
-    const EXPANDED_FALLBACK_POOL = [ ...DER_POOL.A1, ...DIE_POOL.A1, ...DAS_POOL.A1 ];
+    // مخزن البيانات حسب المستويات (سيتم ملؤه على مراحل حتى 1500 كلمة)
+    const RAW_BANK_A1 = [
+      // DER (A1)
+      ["Tisch","Tische","der","A1","الطاولة","la table","the table","la mesa","طاولة الطعام أو المكتب","Der Tisch steht im Zimmer.","الطاولة في الغرفة.","La table est dans la chambre.","The table is in the room.","La mesa está en la habitación."],
+      ["Apfel","Äpfel","der","A1","التفاحة","la pomme","the apple","la manzana","فاكهة التفاح الطازجة","Ich esse einen roten Apfel.","آكل تفاحة حمراء.","Je mange une pomme rouge.","I eat a red apple.","Como una manzana roja."],
+      ["Stuhl","Stühle","der","A1","الكرسي","la chaise","the chair","la silla","كرسي للجلوس","Der Stuhl ist sehr bequem.","الكرسي مريح جداً.","La chaise est très confortable.","The chair is very comfortable.","La silla es muy cómoda."],
+      ["Hund","Hunde","der","A1","الكلب","le chien","the dog","el perro","حيوان الكلب الأليف","Der Hund spielt im Garten.","الكلب يلعب في الحديقة.","Le chien joue dans le jardin.","The dog plays in the garden.","El perro juega en el jardín."],
+      ["Mann","Männer","der","A1","الرجل","l'homme","the man","el hombre","الشخص البالغ الذكر","Der Mann liest ein Buch.","الرجل يقرأ كتاباً.","L'homme lit un livre.","The man reads a book.","El hombre lee un libro."],
+      ["Bus","Busse","der","A1","الحافلة","le bus","the bus","el autobús","وسيلة نقل جماعي","Der Bus kommt um acht Uhr.","تصل الحافلة الساعة الثامنة.","Le bus arrive à huit heures.","The bus arrives at eight.","El autobús llega a las ocho."],
+      ["Zug","Züge","der","A1","القطار","le train","the train","el tren","قطار السكك الحديدية","Der Zug fährt nach Berlin.","القطار يتجه إلى برلين.","Le train va à Berlin.","The train goes to Berlin.","El tren va a Berlín."],
+      ["Kaffee","Kaffees","der","A1","القهوة","le café","the coffee","el café","مشروب القهوة الساخن","Ich trinke morgens Kaffee.","أشرب القهوة صباحاً.","Je bois du café le matin.","I drink coffee in the morning.","Bebo café por la mañana."],
+      ["Tee","Tees","der","A1","الشاي","le thé","the tea","el té","مشروب الشاي الدافئ","Möchtest du eine Tasse Tee?","هل تريد كوب شاي؟","Veux-tu une tasse de thé ?","Would you like a cup of tea?","¿Quieres una taza de té?"],
+      ["Freund","Freunde","der","A1","الصديق","l'ami","the friend","el amigo","الصديق المقرب","Mein Freund wohnt in Hamburg.","صديقي يسكن في هامبورغ.","Mon ami habite à Hambourg.","My friend lives in Hamburg.","Mi amigo vive en Hamburgo."],
+      ["Tag","Tage","der","A1","اليوم","le jour","the day","el día","اليوم الكامل","Heute ist ein schöner Tag.","اليوم هو يوم جميل.","Aujourd'hui est une belle journée.","Today is a nice day.","Hoy es un buen día."],
+      ["Name","Namen","der","A1","الاسم","le nom","the name","el nombre","الاسم الشخصي","Wie ist Ihr Name bitte?","ما هو اسمك من فضلك؟","Quel est votre nom s'il vous plaît ?","What is your name please?","¿Cuál es su nombre por favor?"],
+      ["Stift","Stifte","der","A1","القلم","le stylo","the pen","el bolígrafo","قلم للكتابة","Hast du einen blauen Stift?","هل لديك قلم أزرق؟","As-tu un stylo bleu ?","Do you have a blue pen?","¿Tienes un bolígrafo azul?"],
+      ["Schlüssel","Schlüssel","der","A1","المفتاح","la clé","the key","la llave","مفتاح الباب","Wo ist mein Hausschlüssel?","أين مفتاح منزلي؟","Où est ma clé de maison ?","Where is my house key?","¿Dónde está la llave de mi casa?"],
+      ["Vater","Väter","der","A1","الأب","le père","the father","el padre","الوالد","Mein Vater arbeitet viel.","أبي يعمل كثيراً.","Mon père travaille beaucoup.","My father works a lot.","Mi padre trabaja mucho."],
+      ["Bruder","Brüder","der","A1","الأخ","le frère","the brother","el hermano","الأخ الشقيق","Mein Bruder ist zehn Jahre alt.","أخي عمره عشر سنوات.","Mon frère a dix ans.","My brother is ten years old.","Mi hermano tiene diez años."],
+      ["Lehrer","Lehrer","der","A1","المعلم","le professeur","the teacher","el profesor","معلم المدرسة","Der Lehrer erklärt die Grammatik.","المعلم يشرح القواعد.","Le professeur explique la grammaire.","The teacher explains grammar.","El profesor explica la gramática."],
+      ["Arzt","Ärzte","der","A1","الطبيب","le médecin","the doctor","el médico","طبيب العيادة","Ich muss zum Arzt gehen.","يجب أن أذهب للطبيب.","Je dois aller chez le médecin.","I have to go to the doctor.","Tengo que ir al médico."],
+      ["Garten","Gärten","der","A1","الحديقة","le jardin","the garden","el jardín","حديقة المنزل","Im Garten blühen Blumen.","تزهر الورود في الحديقة.","Dans le jardin poussent des fleurs.","Flowers bloom in the garden.","En el jardín florecen flores."],
+      ["Monat","Monte","der","A1","الشهر","le mois","the month","el mes","الشهر التقويمي","Dieser Monat hat dreißig Tage.","هذا الشهر فيه ثلاثون يوماً.","Ce mois compte trente jours.","This month has thirty days.","Este mes tiene treinta días."],
+      ["Computer","Computer","der","A1","الحاسوب","l'ordinateur","the computer","el ordenador","جهاز الكمبيوتر","Der Computer funktioniert gut.","الحاسوب يعمل جيداً.","L'ordinateur fonctionne bien.","The computer works well.","El ordenador funciona bien."],
+      ["Baum","Bäume","der","A1","الشجرة","l'arbre","the tree","el árbol","شجرة خضراء كبيرة","Der Baum ist sehr hoch.","الشجرة عالية جداً.","L'arbre est très grand.","The tree is very tall.","El árbol es muy alto."],
+      ["Saft","Säfte","der","A1","العصير","le jus","the juice","el zumo","عصير الفواكه","Ich trinke Orangensaft.","أشرب عصير البرتقال.","Je bois du jus d'orange.","I drink orange juice.","Bebo zumo de naranja."],
+      ["Kuchen","Kuchen","der","A1","الكعكة","le gâteau","the cake","el pastel","الحلوى أو الكعك","Der Kuchen schmeckt lecker.","الكعكة طعمها لذيذ.","Le gâteau est délicieux.","The cake tastes delicious.","El pastel está delicioso."],
+      ["Schuh","Schuhe","der","A1","الحذاء","la chaussure","the shoe","el zapato","حذاء القدم","Dieser Schuh passt mir gut.","هذا الحذاء يناسبني جيداً.","Cette chaussure me va bien.","This shoe fits me well.","Este zapato me queda bien."],
+      ["Rock","Röcke","der","A1","التنورة","la jupe","the skirt","la falda","ملابس نسائية","Der Rock ist dunkelblau.","التنورة زرقاء داكنة.","La jupe est bleu foncé.","The skirt is dark blue.","La falda es azul oscuro."],
+      ["Mantel","Mäntel","der","A1","المعطف","le manteau","the coat","el abrigo","معطف الشتاء","Im Winter trage ich einen Mantel.","في الشتاء أرتدي معطفاً.","En hiver je porte un manteau.","In winter I wear a coat.","En invierno llevo abrigo."],
+      ["Hut","Hüte","der","A1","القبعة","le chapeau","the hat","el sombrero","غطاء الرأس","Der Hut schützt vor der Sonne.","القبعة تحمي من الشمس.","Le chapeau protège du soleil.","The hat protects from the sun.","El sombrero protege del sol."],
+      ["Ball","Bälle","der","A1","الكرة","le ballon","the ball","la pelota","كرة اللعب","Die Kinder spielen mit dem Ball.","الأطفال يلعبون بالكرة.","Les enfants jouent avec le ballon.","The children play with the ball.","Los niños juegan con la pelota."],
+      ["Fisch","Fische","der","A1","السمكة","le poisson","the fish","el pescado","السمك البحري","Der Fisch schwimmt im Wasser.","السمكة تسبح في الماء.","Le poisson nage dans l'eau.","The fish swims in the water.","El pescado nada en el agua."],
+      ["Käse","","der","A1","الجبن","le fromage","the cheese","el queso","مشتقات الحليب","Ich mag frischen Käse.","أحب الجبن الطازج.","J'aime le fromage frais.","I like fresh cheese.","Me gusta el queso fresco."],
+      ["Reis","","der","A1","الأرز","le riz","the rice","el arroz","حبوب الأرز","Wir kochen heute Reis.","نطبخ اليوم الأرز.","Nous cuisinons du riz aujourd'hui.","We are cooking rice today.","Hoy cocinamos arroz."],
+      ["Zucker","","der","A1","السكر","le sucre","the sugar","el azúcar","مادة التحلية","Nehmen Sie Zucker im Tee?","هل تضع السكر في الشاي؟","Prenez-vous du sucre dans le thé ?","Do you take sugar in your tea?","¿Toma azúcar en el té?"],
+      ["Salat","Salate","der","A1","السلطة","la salade","the salad","la ensalada","طبق الخضار","Der Salat ist sehr gesund.","السلطة صحية جداً.","La salade est très saine.","The salad is very healthy.","La ensalada es muy saludable."],
+      ["Schrank","Schränke","der","A1","الخزانة","l'armoire","the wardrobe","el armario","خزانة الملابس","Die Kleider sind im Schrank.","الملابس في الخزانة.","Les vêtements sont dans l'armoire.","The clothes are in the wardrobe.","La ropa está en el armario."],
+      ["Teppich","Teppiche","der","A1","السجادة","le tapis","the carpet","la alfombra","غطاء الأرضية","Der Teppich liegt im Wohnzimmer.","السجادة في غرفة المعيشة.","Le tapis est dans le salon.","The carpet is in the living room.","La alfombra está en el salón."],
+      ["Bahnhof","Bahnhöfe","der","A1","محطة القطار","la gare","the train station","la estación","محطة المسافرين","Der Bahnhof ist im Zentrum.","المحطة في وسط المدينة.","La gare est au centre-ville.","The station is in the center.","La estación está en el centro."],
+      ["Flughafen","Flughäfen","der","A1","المطار","l'aéroport","the airport","el aeropuerto","مطار الطائرات","Wir fahren zum Flughafen.","نذهب إلى المطار.","Nous allons à l'aéroport.","We are going to the airport.","Vamos al aeropuerto."],
+      ["Weg","Wege","der","A1","الطريق","le chemin","the way","el camino","المسار أو الطريق","Kennen Sie den Weg zur Post?","هل تعرف الطريق إلى البريد؟","Connaissez-vous le chemin vers la poste ?","Do you know the way to the post office?","¿Sabe el camino a correos?"],
+      ["Park","Parks","der","A1","المنتزه","le parc","the park","el parque","الحديقة العامة","Wir gehen im Park spazieren.","نتمشى في المنتزه.","Nous nous promenons dans le parc.","We walk in the park.","Paseamos por el parque."],
+      ["Laden","Läden","der","A1","المحل","le magasin","the shop","la tienda","الدكان التجاري","Der Laden öffnet um neun.","يفتح المحل الساعة التاسعة.","Le magasin ouvre à neuf heures.","The shop opens at nine.","La tienda abre a las nueve."],
+      ["Preis","Preise","der","A1","السعر","le prix","the price","el precio","ثمن السلعة","Der Preis ist sehr günstig.","السعر مناسب جداً.","Le prix est très abordable.","The price is very cheap.","El precio es muy barato."],
+      ["Brief","Briefe","der","A1","الرسالة","la lettre","the letter","la carta","الرسالة البريدية","Ich schreibe einen Brief.","أكتب رسالة.","J'écris une lettre.","I am writing a letter.","Escribo una carta."],
+      ["Morgen","","der","A1","الصباح","le matin","the morning","la mañana","فترة الصباح","Guten Morgen allerseits!","صباح الخير للجميع!","Bonjour à tous !","Good morning everyone!","¡Buenos días a todos!"],
+      ["Abend","Abende","der","A1","المساء","le soir","the evening","la tarde","فترة المساء","Am Abend lese ich gern.","في المساء أحب القراءة.","Le soir j'aime lire.","In the evening I like to read.","Por la noche me gusta leer."],
+      ["Sommer","","der","A1","الصيف","l'été","the summer","el verano","فصل الصيف الدافئ","Im Sommer ist es heiß.","في الصيف يكون الجو حاراً.","En été il fait chaud.","In summer it is hot.","En verano hace calor."],
+      ["Winter","","der","A1","الشتاء","l'hiver","the winter","el invierno","فصل الشتاء البارد","Im Winter schneit es oft.","في الشتاء تتساقط الثلوج.","En hiver il neige souvent.","In winter it often snows.","En invierno nieva a menudo."],
+      ["Regen","","der","A1","المطر","la pluie","the rain","la lluvia","هطول المطر","Bei Regen bleibe ich zu Hause.","عند المطر أبقى في البيت.","Quand il pleut je reste à la maison.","In rain I stay at home.","Con lluvia me quedo en casa."],
+      ["Wind","Winde","der","A1","الرياح","le vent","the wind","el viento","حركة الهواء","Heute weht ein starker Wind.","تهب اليوم رياح قوية.","Aujourd'hui souffle un vent fort.","Today a strong wind blows.","Hoy sopla un viento fuerte."],
+      ["Hunger","","der","A1","الجوع","la faim","the hunger","el hambre","الشعور بالجوع","Ich habe großen Hunger.","أنا جائع جداً.","J'ai très faim.","I am very hungry.","Tengo mucha hambre."],
+      ["Durst","","der","A1","العطش","la soif","the thirst","la sed","الحاجة للشرب","Hast du großen Durst?","هل تشعر بعطش شديد؟","As-tu très soif ?","Are you very thirsty?","¿Tienes mucha sed?"],
+      ["Sport","","der","A1","الرياضة","le sport","the sport","el deporte","النشاط البدني","Machst du oft Sport?","هل تمارس الرياضة غالباً؟","Fais-tu souvent du sport ?","Do you do sports often?","¿Haces deporte a menudo?"],
+      ["Film","Filme","der","A1","الفيلم","le film","the movie","la película","فيلم سينمائي","Der Film ist sehr spannend.","الفيلم مشوق جداً.","Le film est très captivant.","The movie is very exciting.","La película es muy emocionante."],
+      ["Urlaub","Urlaube","der","A1","العطلة","les vacances","the vacation","las vacaciones","الإجازة السنوية","Wann machst du Urlaub?","متى تأخذ عطلتك؟","Quand prends-tu des vacances ?","When do you take vacation?","¿Cuándo tienes vacaciones?"],
+      ["Pass","Pässe","der","A1","جواز السفر","le passeport","the passport","el pasaporte","وثيقة السفر","Mein Pass ist noch gültig.","جواز سفري لا يزال سارياً.","Mon passeport est encore valable.","My passport is still valid.","Mi pasaporte sigue vigente."],
+      ["Koffer","Koffer","der","A1","حقيبة السفر","la valise","the suitcase","la maleta","حقيبة السفر الكبيرة","Der Koffer ist zu schwer.","الحقيبة ثقيلة جداً.","La valise est trop lourde.","The suitcase is too heavy.","La maleta pesa demasiado."],
+      ["Kurs","Kurse","der","A1","الدورة","le cours","the course","el curso","الدورة التعليمية","Der Deutschkurs macht Spaß.","دورة الألمانية ممتعة.","Le cours d'allemand est amusant.","The German course is fun.","El curso de alemán es divertido."],
+      ["Beruf","Berufe","der","A1","المهنة","la profession","the profession","la profesión","العمل أو الحرفة","Was sind Sie von Beruf?","ما هي مهنتك؟","Quelle est votre profession ?","What is your profession?","¿Cuál es su profesión?"],
+      ["Chef","Chefs","der","A1","المدير","le patron","the boss","el jefe","رئيس العمل","Unser Chef ist sehr nett.","مديرنا لطيف جداً.","Notre patron est très gentil.","Our boss is very nice.","Nuestro jefe es muy amable."],
+      ["Kollege","Kollegen","der","A1","الزميل","le collègue","the colleague","el compañero","زميل العمل","Mein Kollege hilft mir oft.","زميلي يساعدني كثيراً.","Mon collègue m'aide souvent.","My colleague often helps me.","Mi compañero me ayuda mucho."],
+      ["Kunde","Kunden","der","A1","الزبون","le client","the customer","el cliente","المشتري أو العميل","Der Kunde hat eine Frage.","الزبون لديه سؤال.","Le client a une question.","The customer has a question.","El cliente tiene una pregunta."],
+      ["Himmel","","der","A1","السماء","le ciel","the sky","el cielo","القبة السماوية","Der Himmel ist heute blau.","السماء زرقاء اليوم.","Le ciel est bleu aujourd'hui.","The sky is blue today.","El cielo está azul hoy."],
+      ["Berg","Berge","der","A1","الجبل","la montagne","the mountain","la montaña","المرتفع الجبلي","Wir wandern auf den Berg.","نتسلق الجبل.","Nous randonnons sur la montagne.","We hike up the mountain.","Subimos a la montaña."],
+      ["See","Seen","der","A1","البحيرة","le lac","the lake","el lago","مسطح مائي عذب","Im Sommer schwimmen wir im See.","في الصيف نسبح في البحيرة.","En été nous nageons dans le lac.","In summer we swim in the lake.","En verano nadamos en el lago."],
+      ["Fluss","Flüsse","der","A1","النهر","la rivière","the river","el río","مجرى المياه العذب","Der Fluss fließt durch die Stadt.","يمر النهر وسط المدينة.","La rivière traverse la ville.","The river flows through the city.","El río cruza la ciudad."],
+      ["Kopf","Köpfe","der","A1","الرأس","la tête","the head","la cabeza","العضو العلوي للجسم","Mir tut der Kopf weh.","رأسي يؤلمني.","J'ai mal à la tête.","My head hurts.","Me duele la cabeza."],
+      ["Arm","Arme","der","A1","الذراع","le bras","the arm","el brazo","الطرف العلوي","Mein rechter Arm tut weh.","ذراعي اليمنى تؤلمني.","Mon bras droit me fait mal.","My right arm hurts.","Me duele el brazo derecho."],
+      ["Fuß","Füße","der","A1","القدم","le pied","the foot","el pie","طرف المشي","Ich gehe zu Fuß zur Arbeit.","أذهب للعمل مشياً على الأقدام.","Je vais au travail à pied.","I walk to work.","Voy al trabajo a pie."],
+      ["Mund","Münder","der","A1","الفم","la bouche","the mouth","la boca","فم الإنسان","Öffnen Sie bitte den Mund.","افتح فمك من فضلك.","Ouvrez la bouche s'il vous plaît.","Please open your mouth.","Abra la boca por favor."],
+      ["Zahn","Zähne","der","A1","السن","la dent","the tooth","el diente","أسنان الفم","Ich putze meine Zähne.","أنظف أسناني.","Je me brosse les dents.","I brush my teeth.","Me lavo los dientes."],
+      ["Rücken","Rücken","der","A1","الظهر","le dos","the back","la espalda","ظهر الإنسان","Mein Rücken schmerzt heute.","ظهري يؤلمني اليوم.","Mon dos me fait mal aujourd'hui.","My back hurts today.","Me duele la espalda hoy."],
+      ["Schnee","","der","A1","الثلج","la neige","the snow","la nieve","المطر المتجمد","Der Schnee ist weiß und kalt.","الثلج أبيض وبارد.","La neige est blanche et froide.","The snow is white and cold.","La nieve es blanca y fría."],
+      ["Schirm","Schirme","der","A1","المظلة","le parapluie","the umbrella","el paraguas","مظلة المطر","Nimm einen Schirm mit!","خذ مظلة معك!","Prends un parapluie avec toi !","Take an umbrella with you!","¡Llévate un paraguas!"],
+      ["Text","Texte","der","A1","النص","le texte","the text","el texto","النص المكتوب","Bitte lesen Sie diesen Text.","اقرأ هذا النص من فضلك.","Veuillez lire ce texte.","Please read this text.","Por favor lea este texto."],
+      ["Satz","Sätze","der","A1","الجملة","la phrase","the sentence","la frase","الجملة اللغوية","Dieser Satz ist sehr kurz.","هذه الجملة قصيرة جداً.","Cette phrase est très courte.","This sentence is very short.","Esta frase es muy corta."],
+      ["Plan","Pläne","der","A1","الخطة","le plan","the plan","el plan","المخطط أو الجدول","Hast du schon einen Plan?","هل لديك خطة بالفعل؟","As-tu déjà un plan ?","Do you already have a plan?","¿Ya tienes un plan?"],
+      ["Wunsch","Wünsche","der","A1","الأمنية","le souhait","the wish","el deseo","الرغبة والأمنية","Ich habe einen großen Wunsch.","لدي أمنية كبيرة.","J'ai un grand souhait.","I have a big wish.","Tengo un gran deseo."],
+      ["Grund","Gründe","der","A1","السبب","la raison","the reason","la razón","الدافع أو السبب","Was ist der Grund dafür?","ما هو السبب في ذلك؟","Quelle en est la raison ?","What is the reason for that?","¿Cuál es la razón de eso?"],
+      ["Anfang","Anfänge","der","A1","البداية","le début","the beginning","el principio","نقطة الانطلاق","Aller Anfang ist schwer.","كل بداية صعبة.","Tout début est difficile.","Every beginning is hard.","Todo principio es difícil."],
+      ["Platz","Plätze","der","A1","المكان","la place","the place","el lugar","المقعد أو الساحة","Ist dieser Platz noch frei?","هل هذا المقعد شاغر؟","Cette place est-elle encore libre ?","Is this seat still free?","¿Está libre este asiento?"],
 
-    const TEACHERS = {
-      schneider: { name:"Schneider", icon:"👩‍🏫", avatar:"https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=100&h=100&fit=crop&crop=faces", prompt:"Tu es Schneider, professeure d'allemand méthodique et chaleureuse." },
-      mohamed: { name:"Mohamed", icon:"👨‍🏫", avatar:"https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=faces", prompt:"Tu es Mohamed, professeur d'allemand sage, calme et patient." }
-    };
+      // DIE (A1)
+      ["Lampe","Lampen","die","A1","المصباح","la lampe","the lamp","la lámpara","مصدر الإضاءة","Die Lampe brennt hell.","المصباح يضيء بقوة.","La lampe brille fort.","The lamp shines brightly.","La lámpara brilla fuerte."],
+      ["Tasche","Taschen","die","A1","الحقيبة","le sac","the bag","la bolsa","حقيبة اليد","Die Tasche ist sehr modern.","الحقيبة عصرية جداً.","Le sac est très moderne.","The bag is very modern.","El bolso es muy moderno."],
+      ["Uhr","Uhren","die","A1","الساعة","la montre","the clock","el reloj","ساعة اليد أو الحائط","Wie viel Uhr ist es jetzt?","كم الساعة الآن؟","Quelle heure est-il maintenant ?","What time is it now?","¿Qué hora es ahora?"],
+      ["Küche","Küchen","die","A1","المطبخ","la cuisine","the kitchen","la cocina","مكان الطبخ","In der Küche riecht es gut.","في المطبخ رائحة زكية.","Dans la cuisine ça sent bon.","It smells good in the kitchen.","En la cocina huele bien."],
+      ["Blume","Blumen","die","A1","الزهرة","la fleur","the flower","la flor","وردة جميلة","Ich kaufe rote Blumen.","أشتري أزهاراً حمراء.","J'achète des fleurs rouges.","I buy red flowers.","Compro flores rojas."],
+      ["Stadt","Städte","die","A1","المدينة","la ville","the city","la ciudad","المدينة الكبرى","Berlin ist eine große Stadt.","برلين مدينة كبيرة.","Berlin est une grande ville.","Berlin is a big city.","Berlín es una gran ciudad."],
+      ["Familie","Familien","die","A1","العائلة","la famille","the family","la familia","الأهل والأقارب","Meine Familie lebt in Köln.","عائلتي تعيش في كولن.","Ma famille vit à Cologne.","My family lives in Cologne.","Mi familia vive en Colonia."],
+      ["Frage","Fragen","die","A1","السؤال","la question","the question","la pregunta","الاستفسار","Darf ich eine Frage stellen?","هل أستطيع طرح سؤال؟","Puis-je poser une question ?","May I ask a question?","¿Puedo hacer una pregunta?"],
+      ["Antwort","Antworten","die","A1","الإجابة","la réponse","the answer","la respuesta","الرد أو الجواب","Die Antwort ist ganz klar.","الإجابة واضحة تماماً.","La réponse est tout à fait claire.","The answer is very clear.","La respuesta es muy clara."],
+      ["Arbeit","Arbeiten","die","A1","العمل","le travail","the work","el trabajo","الوظيفة أو الشغل","Die Arbeit beginnt um neun.","يبدأ العمل في التاسعة.","Le travail commence à neuf heures.","Work starts at nine.","El trabajo empieza a las nueve."],
+      ["Musik","","die","A1","الموسيقى","la musique","the music","la música","الأنغام الصوتية","Ich höre gern leise Musik.","أحب سماع الموسيقى الهادئة.","J'aime écouter de la musique douce.","I like listening to soft music.","Me gusta escuchar música suave."],
+      ["Reise","Reisen","die","A1","الرحلة","le voyage","the trip","el viaje","رحلة السفر","Gute Reise und viel Spaß!","رحلة سعيدة ووقتاً ممتعاً!","Bon voyage et amuse-toi bien !","Have a good trip and fun!","¡Buen viaje y diviértete!"],
+      ["Mutter","Mütter","die","A1","الأم","la mère","the mother","la madre","الوالدة","Meine Mutter kocht wunderbar.","أمي تطبخ ببراعة.","Ma mère cuisine merveilleusement.","My mother cooks wonderfully.","Mi madre cocina de maravilla."],
+      ["Schwester","Schwestern","die","A1","الأخت","la sœur","the sister","la hermana","الأخت الشقيقة","Meine Schwester studiert Medizin.","أختي تدرس الطب.","Ma sœur étudie la médecine.","My sister studies medicine.","Mi hermana estudia medicina."],
+      ["Frau","Frauen","die","A1","المرأة","la femme","the woman","la mujer","السيدة","Die Frau spricht Deutsch.","المرأة تتحدث الألمانية.","La femme parle allemand.","The woman speaks German.","La mujer habla alemán."],
+      ["Tochter","Töchter","die","A1","الابنة","la fille","the daughter","la hija","الطفلة أو الابنة","Ihre Tochter geht zur Schule.","ابنتها تذهب للمدرسة.","Sa fille va à l'école.","Her daughter goes to school.","Su hija va al colegio."],
+      ["Schule","Schulen","die","A1","المدرسة","l'école","the school","la escuela","مؤسسة التعليم","Die Schule ist in der Nähe.","المدرسة قريبة جداً.","L'école est tout près.","The school is nearby.","La escuela está cerca."],
+      ["Straße","Straßen","die","A1","الشارع","la rue","the street","la calle","الطريق العام","Diese Straße ist sehr lang.","هذا الشارع طويل جداً.","Cette rue est très longue.","This street is very long.","Esta calle es muy larga."],
+      ["Wohnung","Wohnungen","die","A1","الشقة","l'appartement","the apartment","el apartamento","الشقة السكنية","Unsere Wohnung hat drei Zimmer.","شقتنا بها ثلاث غرف.","Notre appartement a trois pièces.","Our apartment has three rooms.","Nuestro piso tiene tres habitaciones."],
+      ["Tür","Türen","die","A1","الباب","la porte","the door","la puerta","باب الغرفة أو المنزل","Bitte schließen Sie die Tür.","أغلق الباب من فضلك.","Fermez la porte s'il vous plaît.","Please close the door.","Por favor cierre la puerta."],
+      ["Wand","Wände","die","A1","الجدار","le mur","the wall","la pared","الحائط","Die Wand ist weiß gestrichen.","الجدار مطلي بالأبيض.","Le mur est peint en blanc.","The wall is painted white.","La pared está pintada de blanco."],
+      ["Decke","Decken","die","A1","السقف / البطانية","la couverture","the blanket","la manta","الغطاء الدافئ","Ich brauche eine warme Decke.","أحتاج بطانية دافئة.","J'ai besoin d'une couverture chaude.","I need a warm blanket.","Necesito una manta caliente."],
+      ["Zeitung","Zeitungen","die","A1","الجريدة","le journal","the newspaper","el periódico","الصحيفة اليومية","Er liest die Tageszeitung.","يقرأ الصحيفة اليومية.","Il lit le journal quotidien.","He reads the daily newspaper.","Él lee el periódico diario."],
+      ["Brille","Brillen","die","A1","النظارة","les lunettes","the glasses","las gafas","نظارات النظر","Ohne Brille sehe ich schlecht.","بدون نظارة أرى بصعوبة.","Sans lunettes je vois mal.","Without glasses I see poorly.","Sin gafas veo mal."],
+      ["Flasche","Flaschen","die","A1","القارورة","la bouteille","the bottle","la botella","زجاجة الماء","Eine Flasche Wasser bitte.","قارورة ماء من فضلك.","Une bouteille d'eau s'il vous plaît.","A bottle of water please.","Una botella de agua por favor."],
+      ["Tasse","Tassen","die","A1","الفنجان","la tasse","the cup","la taza","كوب القهوة","Die Tasse ist noch heiß.","الفنجان لا يزال ساخناً.","La tasse est encore chaude.","The cup is still hot.","La taza sigue caliente."],
+      ["Gabel","Gabeln","die","A1","الشوكة","la fourchette","the fork","el tenedor","أداة تناول الطعام","Wir essen mit Messer und Gabel.","نأكل بالسكين والشوكة.","Nous mangeons avec couteau et fourchette.","We eat with knife and fork.","Comemos con cuchillo y tenedor."],
+      ["Suppe","Suppen","die","A1","الحساء","la soupe","the soup","la sopa","الشوربة الساخنة","Die Gemüsesuppe ist warm.","حساء الخضار دافئ.","La soupe aux légumes est chaude.","The vegetable soup is warm.","La sopa de verduras está caliente."],
+      ["Milch","","die","A1","الحليب","le lait","the milk","la leche","الحليب الأبيض","Kinder trinken gern Milch.","الأطفال يحبون شرب الحليب.","Les enfants aiment boire du lait.","Children like to drink milk.","A los niños les gusta beber leche."],
+      ["Butter","","die","A1","الزبدة","le beurre","the butter","la mantequilla","زبدة الإفطار","Ich esse Brot mit Butter.","آكل الخبز بالزبدة.","Je mange du pain avec du beurre.","I eat bread with butter.","Como pan con mantequilla."],
+      ["Banane","Bananen","die","A1","الموزة","la banane","the banana","el plátano","فاكهة الموز","Die Banane ist süß und reif.","الموزة حلوة وناضجة.","La banane est sucrée et mûre.","The banana is sweet and ripe.","El plátano está dulce y maduro."],
+      ["Orange","Orangen","die","A1","البرتقالة","l'orange","the orange","la naranja","فاكهة البرتقال","Orangen haben viel Vitamin C.","البرتقال غني بفيتامين سي.","Les oranges ont beaucoup de vitamine C.","Oranges have lots of vitamin C.","Las naranjas tienen mucha vitamina C."],
+      ["Tomate","Tomaten","die","A1","الطماطم","la tomate","the tomato","el tomate","ثمرة الطماطم","Wir brauchen rote Tomaten.","نحتاج طماطم حمراء.","Nous avons besoin de tomates rouges.","We need red tomatoes.","Necesitamos tomates rojos."],
+      ["Kartoffel","Kartoffeln","die","A1","البطاطس","la pomme de terre","the potato","la patata","درنات البطاطس","Kartoffeln schmecken gebraten gut.","البطاطس المقلية طعمها رائع.","Les pommes de terre frites sont bonnes.","Fried potatoes taste good.","Las patatas fritas saben bien."],
+      ["Katze","Katzen","die","A1","القطة","le chat","the cat","el gato","الحيوان الأليف القط","Die Katze schläft auf dem Sofa.","القطة تنام على الأريكة.","Le chat dort sur le canapé.","The cat sleeps on the sofa.","El gato duerme en el sofá."],
+      ["Nacht","Nächte","die","A1","الليلة","la nuit","the night","la noche","الليل المظلم","Gute Nacht und schlaf gut!","تصبح على خير ونم جيداً!","Bonne nuit et dors bien !","Good night and sleep well!","¡Buenas noches y duerme bien!"],
+      ["Woche","Wochen","die","A1","الأسبوع","la semaine","the week","la semana","الأسبوع من 7 أيام","Nächste Woche habe ich frei.","الأسبوع القادم أنا متفرغ.","La semaine prochaine je suis libre.","Next week I am free.","La próxima semana estoy libre."],
+      ["Stunde","Stunden","die","A1","الساعة الزمنية","l'heure","the hour","la hora","60 دقيقة","Der Unterricht dauert eine Stunde.","الدرس يستغرق ساعة كاملة.","Le cours dure une heure.","The lesson lasts an hour.","La clase dura una hora."],
+      ["Minute","Minuten","die","A1","الدقيقة","la minute","the minute","el minuto","60 ثانية","Warte bitte fünf Minuten!","انتظر خمس دقائق من فضلك!","Attends cinq minutes s'il te plaît !","Please wait five minutes!","¡Espera cinco minutos por favor!"],
+      ["Zeit","Zeiten","die","A1","الوقت","le temps","the time","el tiempo","الزمن المتاح","Ich habe heute keine Zeit.","ليس لدي وقت اليوم.","Je n'ai pas le temps aujourd'hui.","I have no time today.","Hoy no tengo tiempo."],
+      ["Sonne","","die","A1","الشمس","le soleil","the sun","el sol","نجم الشمس الساطع","Die Sonne scheint den ganzen Tag.","الشمس تشرق طوال اليوم.","Le soleil brille toute la journée.","The sun shines all day.","El sol brilla todo el día."],
+      ["Natur","","die","A1","الطبيعة","la nature","the nature","la naturaleza","البيئة الطبيعية","Ich liebe die ruhige Natur.","أحب الطبيعة الهادئة.","J'aime la nature calme.","I love peaceful nature.","Amo la naturaleza tranquila."],
+      ["Welt","Welten","die","A1","العالم","le monde","the world","el mundo","الكرة الأرضية","Wir reisen durch die Welt.","نسافر حول العالم.","Nous voyageons à travers le monde.","We travel around the world.","Viajamos por el mundo."],
+      ["Sprache","Sprachen","die","A1","اللغة","la langue","the language","el idioma","اللسان واللغة","Welche Sprachen sprechen Sie?","ما اللغات التي تتحدثها؟","Quelles langues parlez-vous ?","Which languages do you speak?","¿Qué idiomas habla usted?"],
+      ["Hilfe","","die","A1","المساعدة","l'aide","the help","la ayuda","العون والإغاثة","Vielen Dank für Ihre Hilfe!","شكراً جزيلاً على مساعدتكم!","Merci beaucoup pour votre aide !","Thank you very much for your help!","¡Muchas gracias por su ayuda!"],
+      ["Polizei","","die","A1","الشرطة","la police","the police","la policía","جهاز الأمن والشرطة","Rufen Sie schnell die Polizei!","اتصل بالشرطة بسرعة!","Appelez vite la police !","Call the police quickly!","¡Llame rápido a la policía!"],
+      ["Post","","die","A1","البريد","la poste","the post office","el correo","مكتب البريد","Die Post ist schon geschlossen.","مكتب البريد مغلق بالفعل.","La poste est déjà fermée.","The post office is already closed.","Correos ya está cerrado."],
+      ["Bank","Banken","die","A1","البنك / المقعد","la banque","the bank","el banco","المصرف المالي","Ich muss Geld bei der Bank holen.","عليّ سحب مال من البنك.","Je dois retirer de l'argent à la banque.","I have to get money at the bank.","Tengo que sacar dinero del banco."],
+      ["Apotheke","Apotheken","die","A1","الصيدلية","la pharmacie","the pharmacy","la farmacia","مكان بيع الأدوية","In der Apotheke kaufe ich Medizin.","من الصيدلية أشتري الدواء.","À la pharmacie j'achète des médicaments.","At the pharmacy I buy medicine.","En la farmacia compro medicina."],
+      ["Bäckerei","Bäckereien","die","A1","المخبز","la boulangerie","the bakery","la panadería","مكان صنع الخبز","Die Bäckerei hat frische Brötchen.","المخبز لديه خبز طازج.","La boulangerie a des petits pains frais.","The bakery has fresh rolls.","La panadería tiene panecillos frescos."],
+      ["Rechnung","Rechnungen","die","A1","الفاتورة","l'addition","the bill","la cuenta","فاتورة الدفع","Die Rechnung, bitte!","الفاتورة من فضلك!","L'addition, s'il vous plaît !","The bill, please!","¡La cuenta, por favor!"],
+      ["Kreditkarte","Kreditkarten","die","A1","بطاقة الائتمان","la carte bancaire","the credit card","la tarjeta de crédito","بطاقة الدفع البنكي","Kann ich mit Kreditkarte zahlen?","هل يمكنني الدفع بالبطاقة؟","Puis-je payer par carte ?","Can I pay by credit card?","¿Puedo pagar con tarjeta?"],
+      ["Nummer","Nummern","die","A1","الرقم","le numéro","the number","el número","رقم الهاتف أو البيت","Wie ist Ihre Telefonnummer?","ما هو رقم هاتفك؟","Quel est votre numéro de téléphone ?","What is your phone number?","¿Cuál es su número de teléfono?"],
+      ["Adresse","Adressen","die","A1","العنوان","l'adresse","the address","la dirección","عنوان السكن","Schreiben Sie bitte Ihre Adresse auf.","اكتب عنوانك من فضلك.","Écrivez votre adresse s'il vous plaît.","Please write down your address.","Escriba su dirección por favor."],
+      ["E-Mail","E-Mails","die","A1","البريد الإلكتروني","l'e-mail","the email","el correo electrónico","الرسالة الرقمية","Ich schicke dir eine E-Mail.","سأرسل لك بريداً إلكترونياً.","Je t'envoie un e-mail.","I'll send you an email.","Te envío un correo electrónico."],
+      ["Seite","Seiten","die","A1","الصفحة","la page","the page","la página","صفحة الكتاب","Schlagen Sie Seite zehn auf.","افتحوا الصفحة العاشرة.","Ouvrez à la page dix.","Open to page ten.","Abran la página diez."],
+      ["Prüfung","Prüfungen","die","A1","الامتحان","l'examen","the exam","el examen","الاختبار الدراسي","Morgen habe ich eine Prüfung.","غداً لدي امتحان.","Demain j'ai un examen.","Tomorrow I have an exam.","Mañana tengo un examen."],
+      ["Pause","Pausen","die","A1","الاستراحة","la pause","the break","el descanso","وقت الراحة","Jetzt machen wir eine kurze Pause.","الآن نأخذ استراحة قصيرة.","Maintenant nous faisons une courte pause.","Now we take a short break.","Ahora hacemos una pausa corta."],
+      ["Idee","Ideen","die","A1","الفكرة","l'idée","the idea","la idea","الخاطر أو الفكرة","Das ist eine sehr gute Idee!","هذه فكرة رائعة جداً!","C'est une très bonne idée !","That is a very good idea!","¡Es una muy buena idea!"],
+      ["Lust","","die","A1","الرغبة","l'envie","the desire","las ganas","الميل والهواية","Ich habe heute keine Lust.","ليس لدي مزاج اليوم.","Je n'ai pas envie aujourd'hui.","I don't feel like it today.","Hoy no tengo ganas."],
+      ["Angst","Ängste","die","A1","الخوف","la peur","the fear","el miedo","الشعور بالخوف","Hab keine Angst davor!","لا تخف من ذلك!","N'aie pas peur de cela !","Don't be afraid of that!","¡No tengas miedo de eso!"],
+      ["Freude","","die","A1","الفرح","la joie","the joy","la alegría","السعادة والسرور","Das macht mir große Freude.","هذا يسعدني كثيراً.","Cela me fait une grande joie.","That brings me great joy.","Eso me da mucha alegría."],
+      ["Ruhe","","die","A1","الهدوء","le calme","the peace","la tranquilidad","السكينة والصمت","Ich genieße die Ruhe hier.","أستمتع بالهدوء هنا.","J'apprécie le calme ici.","I enjoy the peace here.","Disfruto de la calma aquí."],
+      ["Kleidung","","die","A1","الملابس","les vêtements","the clothes","la ropa","الألبسة بصفة عامة","Sie kauft neue Kleidung.","هي تشتري ملابس جديدة.","Elle achète de nouveaux vêtements.","She buys new clothes.","Ella compra ropa nueva."],
+      ["Hose","Hosen","die","A1","السروال","le pantalon","the pants","el pantalón","البنطال","Die Hose ist ein bisschen lang.","البنطال طويل قليلاً.","Le pantalon est un peu long.","The pants are a bit long.","El pantalón es un poco largo."],
+      ["Jacke","Jacken","die","A1","السترة","la veste","the jacket","la chaqueta","سترة دافئة","Zieh deine Jacke an!","ارتدِ سترتك!","Mets ta veste !","Put on your jacket!","¡Ponte la chaqueta!"],
+      ["Hand","Hände","die","A1","اليد","la main","the hand","la mano","كف اليد","Wasch dir bitte die Hände.","اغسل يديك من فضلك.","Lave-toi les mains s'il te plaît.","Please wash your hands.","Lávate las manos por favor."],
+      ["Nase","Nasen","die","A1","الأنف","le nez","the nose","la nariz","حاسة الشم","Meine Nase ist kalt.","أنفي بارد.","Mon nez est froid.","My nose is cold.","Mi nariz está fría."],
+      ["Krankheit","Krankheiten","die","A1","المرض","la maladie","the illness","la enfermedad","الاعتلال الصحي","Die Krankheit ist nicht schlimm.","المرض ليس خطيراً.","La maladie n'est pas grave.","The illness is not bad.","La enfermedad no es grave."],
+      ["Farbe","Farben","die","A1","اللون","la couleur","the color","el color","الألوان المختلفة","Welche Farbe gefällt dir?","أي لون يعجبك؟","Quelle couleur aimes-tu ?","Which color do you like?","¿Qué color te gusta?"],
+      ["Größe","Größen","die","A1","المقاس / الحجم","la taille","the size","la talla","قياس الملابس","Welche Größe tragen Sie?","ما هو مقاسك؟","Quelle taille portez-vous ?","What size do you wear?","¿Qué talla usa usted?"],
+      ["Wahrheit","Wahrheiten","die","A1","الحقيقة","la vérité","the truth","la verdad","الصدق والواقع","Sag mir bitte die Wahrheit!","قل لي الحقيقة من فضلك!","Dis-moi la vérité s'il te plaît !","Please tell me the truth!","¡Dime la verdad por favor!"],
+      ["Weltkarte","Weltkarten","die","A1","خريطة العالم","la carte du monde","the world map","el mapamundi","الخريطة الجغرافية","Auf der Weltkarte sieht man alle Länder.","في الخريطة نرى كل الدول.","Sur la carte on voit tous les pays.","On the map we see all countries.","En el mapa vemos todos los países."],
+      ["Nachricht","Nachrichten","die","A1","الخبر / الرسالة","la nouvelle","the message","la noticia","الرسالة القصيرة أو الأخبار","Ich habe eine gute Nachricht.","لدي خبر سار.","J'ai une bonne nouvelle.","I have good news.","Tengo una buena noticia."],
+      ["Mitte","","die","A1","المنتصف","le milieu","the middle","el centro","قلب المكان","Der Tisch steht in der Mitte.","الطاولة في المنتصف.","La table est au milieu.","The table is in the middle.","La mesa está en el centro."],
+      ["Ecke","Ecken","die","A1","الزاوية","le coin","the corner","la esquina","ركن الشارع أو الغرفة","An der Ecke ist ein Café.","في الزاوية يوجد مقهى.","Au coin il y a un café.","At the corner there is a café.","En la esquina hay un café."],
+      ["Brücke","Brücken","die","A1","الجسر","le pont","the bridge","el puente","جسر العبور","Wir gehen über die Brücke.","نعبر فوق الجسر.","Nous traversons le pont.","We walk over the bridge.","Cruzamos el puente."],
+      ["Miete","Mieten","die","A1","الإيجار","le loyer","the rent","el alquiler","أجرة السكن الشهري","Die Miete ist ziemlich hoch.","الإيجار مرتفع نوعاً ما.","Le loyer est assez élevé.","The rent is quite high.","El alquiler es bastante alto."],
+      ["Heizung","Heizungen","die","A1","التدفئة","le chauffage","the heating","la calefacción","جهاز التدفئة المنزلية","Mach bitte die Heizung an.","شغل التدفئة من فضلك.","Allume le chauffage s'il te plaît.","Please turn on the heating.","Enciende la calefacción por favor."],
+      ["Dusche","Duschen","die","A1","الدش","la douche","the shower","la ducha","حمام الاستحمام","Das Bad hat eine moderne Dusche.","الحمام به دش حديث.","La salle de bain a une douche moderne.","The bathroom has a modern shower.","El baño tiene una ducha moderna."],
 
-    const OBJECTIVES = [
-      { id:"Voyage", icon:"✈️", label:"Voyage" }, { id:"Travail", icon:"💼", label:"Travail" },
-      { id:"Éducation", icon:"🎓", label:"Éducation" }, { id:"Personnel", icon:"👤", label:"Personnel" }
+      // DAS (A1)
+      ["Buch","Bücher","das","A1","الكتاب","le livre","the book","el libro","كتاب للقراءة","Das Buch liegt auf dem Tisch.","الكتاب على الطاولة.","Le livre est sur la table.","The book is on the table.","El libro está sobre la mesa."],
+      ["Fenster","Fenster","das","A1","النافذة","la fenêtre","the window","la ventana","شباك الغرفة","Bitte öffne das Fenster.","افتح النافذة من فضلك.","Ouvre la fenêtre s'il te plaît.","Please open the window.","Por favor abre la ventana."],
+      ["Haus","Häuser","das","A1","المنزل","la maison","the house","la casa","البيت السكني","Das Haus ist groß und weiß.","المنزل كبير وأبيض.","La maison est grande et blanche.","The house is big and white.","La casa es grande y blanca."],
+      ["Wasser","","das","A1","الماء","l'eau","the water","el agua","ماء الشرب النقي","Ich trinke viel Wasser.","أشرب الكثير من الماء.","Je bois beaucoup d'eau.","I drink a lot of water.","Bebo mucha agua."],
+      ["Brot","Brote","das","A1","الخبز","le pain","the bread","el pan","رغيف الخبز","Das Brot ist frisch gebacken.","الخبز مخبوز للتو.","Le pain est fraîchement cuit.","The bread is freshly baked.","El pan está recién horneado."],
+      ["Auto","Autos","das","A1","السيارة","la voiture","the car","el coche","مركبة النقل الخاصة","Mein Auto ist in der Garage.","سيارتي في المرآب.","Ma voiture est dans le garage.","My car is in the garage.","Mi coche está en el garaje."],
+      ["Kind","Kinder","das","A1","الطفل","l'enfant","the child","el niño","الطفل الصغير","Das Kind spielt fröhlich.","الطفل يلعب بسعادة.","L'enfant joue joyeusement.","The child plays happily.","El niño juega alegremente."],
+      ["Zimmer","Zimmer","das","A1","الغرفة","la chambre","the room","la habitación","الحجرة السكنية","Mein Zimmer ist sehr hell.","غرفتي مضيئة جداً.","Ma chambre est très lumineuse.","My room is very bright.","Mi habitación es muy luminosa."],
+      ["Bett","Betten","das","A1","السرير","le lit","the bed","la cama","فراش النوم","Ich gehe früh ins Bett.","أذهب للنوم باكراً.","Je vais au lit tôt.","I go to bed early.","Me voy a la cama temprano."],
+      ["Bild","Bilder","das","A1","الصورة / اللوحة","l'image","the picture","la imagen","صورة أو لوحة فنية","Das Bild hängt an der Wand.","اللوحة معلقة على الجدار.","Le tableau est accroché au mur.","The picture hangs on the wall.","El cuadro cuelga en la pared."],
+      ["Glas","Gläser","das","A1","الكأس","le verre","the glass","el vaso","كوب الزجاج","Ein Glas Saft, bitte.","كأس عصير من فضلك.","Un verre de jus, s'il vous plaît.","A glass of juice, please.","Un vaso de zumo, por favor."],
+      ["Telefon","Telefone","das","A1","الهاتف","le téléphone","the phone","el teléfono","جهاز الاتصال","Das Telefon klingelt laut.","الهاتف يرن بصوت عالٍ.","Le téléphone sonne fort.","The phone rings loudly.","El teléfono suena fuerte."],
+      ["Handy","Handys","das","A1","الجوال","le portable","the mobile phone","el móvil","الهاتف المحمول","Hast du mein Handy gesehen?","هل رأيت هاتفي المحمول؟","As-tu vu mon portable ?","Have you seen my mobile phone?","¿Has visto mi móvil?"],
+      ["Geld","","das","A1","المال","l'argent","the money","el dinero","النقود","Geld allein macht nicht glücklich.","المال وحده لا يصنع السعادة.","L'argent seul ne fait pas le bonheur.","Money alone doesn't bring happiness.","El dinero solo no da la felicidad."],
+      ["Wort","Wörter","das","A1","الكلمة","le mot","the word","la palabra","الكلمة اللغوية","Was bedeutet dieses Wort?","ماذا تعني هذه الكلمة؟","Que signifie ce mot ?","What does this word mean?","¿Qué significa esta palabra?"],
+      ["Land","Länder","das","A1","البلد","le pays","the country","el país","الدولة والوطن","Deutschland ist ein schönes Land.","ألمانيا بلد جميل.","L'Allemagne est un beau pays.","Germany is a beautiful country.","Alemania es un país hermoso."],
+      ["Jahr","Jahre","das","A1","السنة","l'année","the year","el año","العام 12 شهراً","Ein Jahr hat zwölf Monate.","السنة فيها اثنا عشر شهراً.","Une année a douze mois.","A year has twelve months.","Un año tiene doce meses."],
+      ["Wochenende","Wochenenden","das","A1","نهاية الأسبوع","le week-end","the weekend","el fin de semana","عطلة السبت والأحد","Schönes Wochenende wünsche ich dir!","أتمنى لك عطلة أسبوع سعيدة!","Bon week-end à toi !","Have a nice weekend!","¡Te deseo un buen fin de semana!"],
+      ["Frühstück","","das","A1","الإفطار","le petit déjeuner","the breakfast","el desayuno","وجبة الصباح","Um acht Uhr gibt es Frühstück.","الساعة الثامنة وقت الإفطار.","À huit heures il y a le petit déjeuner.","Breakfast is at eight o'clock.","A las ocho es el desayuno."],
+      ["Mittagessen","","das","A1","الغداء","le déjeuner","the lunch","el almuerzo","وجبة منتصف اليوم","Das Mittagessen ist fertig.","الغداء جاهز.","Le déjeuner est prêt.","Lunch is ready.","El almuerzo está listo."],
+      ["Abendessen","","das","A1","العشاء","le dîner","the dinner","la cena","وجبة المساء","Was kochen wir zum Abendessen?","ماذا نطبخ للعشاء؟","Que cuisinons-nous pour le dîner ?","What are we cooking for dinner?","¿Qué cocinamos para la cena?"],
+      ["Fleisch","","das","A1","اللحم","la viande","the meat","la carne","اللحوم الغذائية","Ich esse kein Fleisch.","أنا لا آكل اللحم.","Je ne mange pas de viande.","I don't eat meat.","No como carne."],
+      ["Gemüse","","das","A1","الخضار","les légumes","the vegetables","las verduras","الخضروات الطازجة","Frisches Gemüse ist sehr gesund.","الخضار الطازجة صحية جداً.","Les légumes frais sont très sains.","Fresh vegetables are very healthy.","Las verduras frescas son muy sanas."],
+      ["Obst","","das","A1","الفواكه","les fruits","the fruit","la fruta","الفواكه المتنوعة","Ich kaufe täglich Obst.","أشتري الفواكه يومياً.","J'achète des fruits chaque jour.","I buy fruit daily.","Compro fruta diariamente."],
+      ["Ei","Eier","das","A1","البيضة","l'œuf","the egg","el huevo","البيض الطازج","Morgens esse ich ein Ei.","صباحاً آكل بيضة.","Le matin je mange un œuf.","In the morning I eat an egg.","Por la mañana como un huevo."],
+      ["Salz","","das","A1","الملح","le sel","the salt","la sal","ملح الطعام","Reichst du mir bitte das Salz?","هل تناولني الملح من فضلك؟","Peux-tu me passer le sel ?","Could you pass me the salt?","¿Me pasas la sal por favor?"],
+      ["Bier","Biere","das","A1","الشراب","la bière","the beer","la cerveza","مشروب الشعير","Kein Alkohol, danke.","لا مشروبات كحولية، شكراً.","Pas d'alcool, merci.","No alcohol, thanks.","Sin alcohol, gracias."],
+      ["Eis","","das","A1","المثلجات","la glace","the ice cream","el helado","الآيس كريم أو الثلج","Die Kinder lieben Schokoladeneis.","الأطفال يحبون آيس كريم الشوكولاتة.","Les enfants adorent la glace au chocolat.","Children love chocolate ice cream.","A los niños les encanta el helado de chocolate."],
+      ["Messer","Messer","das","A1","السكين","le couteau","the knife","el cuchillo","سكين القطع","Das Messer ist sehr scharf.","السكين حادة جداً.","Le couteau est très tranchant.","The knife is very sharp.","El cuchillo está muy afilado."],
+      ["Sofa","Sofas","das","A1","الأريكة","le canapé","the sofa","el sofá","كنبة الجلوس","Das Sofa ist weich und groß.","الأريكة ناعمة وكبيرة.","Le canapé est doux et grand.","The sofa is soft and big.","El sofá es suave y grande."],
+      ["Regal","Regale","das","A1","الرف","l'étagère","the shelf","la estantería","رف الكتب","Die Bücher stehen im Regal.","الكتب موضوعة في الرف.","Les livres sont sur l'étagère.","The books are on the shelf.","Los libros están en la estantería."],
+      ["Bad","Bäder","das","A1","الحمام","la salle de bain","the bathroom","el baño","غرفة الاستحمام","Das Bad ist gleich rechts.","الحمام على اليمين مباشرة.","La salle de bain est juste à droite.","The bathroom is right on the right.","El baño está justo a la derecha."],
+      ["Hotel","Hotels","das","A1","الفندق","l'hôtel","the hotel","el hotel","نُزُل المسافرين","Das Hotel liegt am Strand.","الفندق يقع على الشاطئ.","L'hôtel est situé sur la plage.","The hotel is on the beach.","El hotel está en la playa."],
+      ["Restaurant","Restaurants","das","A1","المطعم","le restaurant","the restaurant","el restaurante","مكان تناول الطعام","Wir essen heute im Restaurant.","نأكل اليوم في المطعم.","Nous mangeons au restaurant aujourd'hui.","We eat at the restaurant today.","Hoy comemos en el restaurante."],
+      ["Café","Cafés","das","A1","المقهى","le café","the café","la cafetería","محل شرب القهوة","Treffen wir uns im Café!","لنلتقِ في المقهى!","Retrouvons-nous au café !","Let's meet at the café!","¡Quedemos en la cafetería!"],
+      ["Kino","Kinos","das","A1","السينما","le cinéma","the cinema","el cine","دار العرض","Am Samstag gehen wir ins Kino.","السبت نذهب للسينما.","Samedi nous allons au cinéma.","On Saturday we go to the cinema.","El sábado vamos al cine."],
+      ["Theater","Theater","das","A1","المسرح","le théâtre","the theater","el teatro","خشبة المسرح","Das Theater ist sehr alt.","المسرح قديم جداً.","Le théâtre est très ancien.","The theater is very old.","El teatro es muy antiguo."],
+      ["Museum","Museen","das","A1","المتحف","le musée","the museum","el museo","متحف الآثار والفن","Das Museum öffnet um zehn.","المتحف يفتح الساعة العاشرة.","Le musée ouvre à dix heures.","The museum opens at ten.","El museo abre a las diez."],
+      ["Geschäft","Geschäfte","das","A1","المتجر","le commerce","the store","el negocio","المحل التجاري","Das Geschäft ist heute geschlossen.","المتجر مغلق اليوم.","Le magasin est fermé aujourd'hui.","The store is closed today.","La tienda está cerrada hoy."],
+      ["Büro","Büros","das","A1","المكتب","le bureau","the office","la oficina","مكتب العمل","Ich arbeite in einem Büro.","أعمل في مكتب.","Je travaille dans un bureau.","I work in an office.","Trabajo en una oficina."],
+      ["Krankenhaus","Krankenhäuser","das","A1","المستشفى","l'hôpital","the hospital","el hospital","المشفى الطبي","Sie arbeitet im Krankenhaus.","هي تعمل في المستشفى.","Elle travaille à l'hôpital.","She works in the hospital.","Ella trabaja en el hospital."],
+      ["Flugzeug","Flugzeuge","das","A1","الطائرة","l'avion","the airplane","el avión","طائرة السفر","Das Flugzeug startet pünktlich.","تقلع الطائرة في الموعد.","L'avion décolle à l'heure.","The plane takes off on time.","El avión despega a tiempo."],
+      ["Fahrrad","Fahrräder","das","A1","الدراجة","le vélo","the bicycle","la bicicleta","الدراجة الهوائية","Ich fahre gern mit dem Fahrrad.","أحب ركوب الدراجة.","J'aime faire du vélo.","I like riding a bicycle.","Me gusta ir en bicicleta."],
+      ["Ticket","Tickets","das","A1","التذكرة","le billet","the ticket","el billete","تذكرة السفر أو الدخول","Haben Sie ein Ticket gekauft?","هل اشتريت تذكرة؟","Avez-vous acheté un billet ?","Did you buy a ticket?","¿Ha comprado un billete?"],
+      ["Gepäck","","das","A1","الأمتعة","les bagages","the luggage","el equipaje","حقائب المسافر","Mein Gepäck ist sehr schwer.","أمتعتي ثقيلة جداً.","Mes bagages sont très lourds.","My luggage is very heavy.","Mi equipaje pesa mucho."],
+      ["Wetter","","das","A1","الطقس","le temps","the weather","el clima","حالة الجو","Wie ist das Wetter morgen?","كيف سيكون الطقس غداً؟","Quel temps fait-il demain ?","How is the weather tomorrow?","¿Qué tiempo hace mañana?"],
+      ["Meer","Meere","das","A1","البحر","la mer","the sea","el mar","البحر الواسع","Wir fahren ans Meer.","نذهب إلى البحر.","Nous allons à la mer.","We are going to the sea.","Vamos al mar."],
+      ["Tier","Tiere","das","A1","الحيوان","l'animal","the animal","el animal","المخلوق الحيواني","Welches Tier magst du?","أي حيوان تحب؟","Quel animal aimes-tu ?","Which animal do you like?","¿Qué animal te gusta?"],
+      ["Pferd","Pferde","das","A1","الحصان","le cheval","the horse","el caballo","الخيل","Das Pferd läuft sehr schnell.","الحصان يركض بسرعة كبيرة.","Le cheval court très vite.","The horse runs very fast.","El caballo corre muy rápido."],
+      ["Auge","Augen","das","A1","العين","l'œil","the eye","el ojo","عضو البصر","Sie hat blaue Augen.","عيناها زرقاوان.","Elle a les yeux bleus.","She has blue eyes.","Ella tiene ojos azules."],
+      ["Ohr","Ohren","das","A1","الأذن","l'oreille","the ear","el oído","عضو السمع","Mein linkes Ohr tut weh.","أذني اليسرى تؤلمني.","Mon oreille gauche me fait mal.","My left ear hurts.","Me duele el oído izquierdo."],
+      ["Bein","Beine","das","A1","الساق","la jambe","the leg","la pierna","ساق الإنسان","Nach dem Sport schmerzt mein Bein.","بعد الرياضة تؤلمني ساقي.","Après le sport ma jambe me fait mal.","After sports my leg hurts.","Después del deporte me duele la pierna."],
+      ["Herz","Herzen","das","A1","القلب","le cœur","the heart","el corazón","القلب النابض","Mein Herz schlägt schnell.","قلبي ينبض بسرعة.","Mon cœur bat vite.","My heart beats fast.","Mi corazón late rápido."],
+      ["Haar","Haare","das","A1","الشعر","le cheveu","the hair","el pelo","شعر الرأس","Sie hat lange dunkle Haare.","لديها شعر طويل داكن.","Elle a de longs cheveux foncés.","She has long dark hair.","Tiene el pelo largo y oscuro."],
+      ["Hemd","Hemden","das","A1","القميص","la chemise","the shirt","la camisa","قميص بأزرار","Das weiße Hemd ist sauber.","القميص الأبيض نظيف.","La chemise blanche est propre.","The white shirt is clean.","La camisa blanca está limpia."],
+      ["Kleid","Kleider","das","A1","الفستان","la robe","the dress","el vestido","فستان نسائي","Das Kleid steht dir super!","الفستان يليق بك جداً!","La robe te va à merveille !","The dress suits you great!","¡El vestido te queda genial!"],
+      ["T-Shirt","T-Shirts","das","A1","التي شيرت","le t-shirt","the t-shirt","la camiseta","قميص قطني صيفي","Im Sommer trage ich ein T-Shirt.","في الصيف أرتدي تي شيرت.","En été je porte un t-shirt.","In summer I wear a t-shirt.","En verano llevo camiseta."],
+      ["Licht","Lichter","das","A1","الضوء","la lumière","the light","la luz","الإضاءة","Mach bitte das Licht an!","شغل الضوء من فضلك!","Allume la lumière s'il te plaît !","Please turn on the light!","¡Enciende la luz por favor!"],
+      ["Problem","Probleme","das","A1","المشكلة","le problème","the problem","el problema","العائق أو المعضلة","Das ist gar kein Problem.","هذه ليست مشكلة أبداً.","Ce n'est pas du tout un problème.","That is no problem at all.","Eso no es ningún problema."],
+      ["Glück","","das","A1","الحظ / السعادة","le bonheur","the luck","la suerte","التوفيق والسعادة","Ich wünsche dir viel Glück!","أتمنى لك حظاً سعيداً!","Je te souhaite bonne chance !","I wish you good luck!","¡Te deseo mucha suerte!"],
+      ["Ende","","das","A1","النهاية","la fin","the end","el final","الختام","Am Ende wird alles gut.","في النهاية كل شيء سيكون بخير.","À la fin tout ira bien.","In the end everything will be fine.","Al final todo saldrá bien."],
+      ["Leben","","das","A1","الحياة","la vie","the life","la vida","المعيشة والوجود","Das Leben ist ein Geschenk.","الحياة هدية ثمينة.","La vie est un cadeau.","Life is a gift.","La vida es un regalo."],
+      ["Lied","Lieder","das","A1","الأغنية","la chanson","the song","la canción","النشيد والمقطوعة","Ich singe ein deutsches Lied.","أغني أغنية ألمانية.","Je chante une chanson allemande.","I sing a German song.","Canto una canción alemana."],
+      ["Spiel","Spiele","das","A1","اللعبة / المباراة","le jeu","the game","el juego","المباراة أو اللعب","Das Spiel beginnt um drei.","تبدأ المباراة الساعة الثالثة.","Le match commence à trois heures.","The game starts at three.","El partido empieza a las tres."],
+      ["Hobby","Hobbys","das","A1","الهواية","le passe-temps","the hobby","el pasatiempo","نشاط وقت الفراغ","Mein Hobby ist Fotografieren.","هوايتي هي التصوير.","Mon passe-temps est la photo.","My hobby is photography.","Mi pasatiempo es la fotografía."],
+      ["Geschenk","Geschenke","das","A1","الهدية","le cadeau","the gift","el regalo","عطية المناسبات","Danke für das schöne Geschenk!","شكراً على الهدية الجميلة!","Merci pour ce beau cadeau !","Thanks for the lovely gift!","¡Gracias por el bonito regalo!"],
+      ["Alter","","das","A1","العمر","l'âge","the age","la edad","السن بالسنوات","Das Alter spielt keine Rolle.","العمر لا يهم أبداً.","L'âge ne joue aucun rôle.","Age doesn't matter.","La edad no importa."],
+      ["Datum","Daten","das","A1","التاريخ","la date","the date","la fecha","تاريخ اليوم","Welches Datum haben wir heute?","ما هو تاريخ اليوم؟","Quelle date sommes-nous aujourd'hui ?","What is today's date?","¿Qué fecha es hoy?"],
+      ["Beispiel","Beispiele","das","A1","المثال","l'exemple","the example","el ejemplo","نموذج توضيحي","Geben Sie mir ein Beispiel.","أعطني مثالاً.","Donnez-moi un exemple.","Give me an example.","Deme un ejemplo."],
+      ["Radio","Radios","das","A1","المذياع","la radio","the radio","la radio","جهاز الراديو","Ich höre Nachrichten im Radio.","أسمع الأخبار في الراديو.","J'écoute les infos à la radio.","I listen to news on the radio.","Escucho las noticias en la radio."],
+      ["Fernsehen","","das","A1","التلفاز","la télévision","the television","la televisión","مشاهدة التلفزيون","Ich schaue selten Fernsehen.","أشاهد التلفاز نادراً.","Je regarde rarement la télé.","I rarely watch TV.","Raramente veo la tele."],
+      ["Internet","","das","A1","الإنترنت","l'internet","the internet","el internet","الشبكة العنكبوتية","Das Internet ist heute langsam.","الإنترنت بطيء اليوم.","L'internet est lent aujourd'hui.","The internet is slow today.","El internet está lento hoy."],
+      ["Foto","Fotos","das","A1","الصورة الفوتوغرافية","la photo","the photo","la foto","لقطة الكاميرا","Darf ich ein Foto machen?","هل أستطيع التقاط صورة؟","Puis-je prendre une photo ?","May I take a photo?","¿Puedo hacer una foto?"],
+      ["Fest","Feste","das","A1","الاحتفال / العيد","la fête","the festival","la fiesta","مناسبة سعيدة","Wir feiern heute ein großes Fest.","نحتفل اليوم بعيد كبير.","Nous célébrons une grande fête.","Today we celebrate a big festival.","Hoy celebramos una gran fiesta."],
+      ["Papier","Papiere","das","A1","الورق","le papier","the paper","el papel","ورقة للكتابة","Hast du ein Blatt Papier?","هل لديك ورقة؟","As-tu une feuille de papier ?","Do you have a sheet of paper?","¿Tienes una hoja de papel?"]
     ];
 
-    const LEVELS_CECRL = [
-      { code:"A1", title:"Débutant", color:"#0f7b5b", bg:"#d1fae5", desc:"Phrases très simples." },
-      { code:"A2", title:"Élémentaire", color:"#0284c7", bg:"#e0f2fe", desc:"Situations fréquentes." },
-      { code:"B1", title:"Intermédiaire", color:"#6d4aff", bg:"#f3f0ff", desc:"Voyage et travail." },
-      { code:"B2", title:"Intermédiaire sup.", color:"#4338ca", bg:"#e0e7ff", desc:"Fluidité et spontanéité." },
-      { code:"C1", title:"Avancé", color:"#be185d", bg:"#fce7f3", desc:"Textes longs et exigeants." },
-      { code:"C2", title:"Maîtrise", color:"#b91c1c", bg:"#fee2e2", desc:"Maîtrise totale." }
-    ];
+    // المستويات الإضافية جاهزة للتحميل المرحلي (سيتم ملء A2, B1, B2, C1, C2 في المراحل القادمة)
+    const RAW_BANK_A2 = [];
+    const RAW_BANK_B1 = [];
+    const RAW_BANK_B2 = [];
+    const RAW_BANK_C1 = [];
+    const RAW_BANK_C2 = [];
 
-    const SCENARIOS = [
-      { id:"pause", cat:"Travail", icon:"☕", title:"Bavardage dans la salle de pause", scene:"Deux collègues bavardent dans la salle de pause.", roleAI:"Collègue B", roleUser:"Collègue A" },
-      { id:"hotel", cat:"Voyage", icon:"🏨", title:"Ein Hotelzimmer buchen", scene:"Confirmation de réservation à Berlin.", roleAI:"Réceptionniste", roleUser:"Voyageur" }
-    ];
+    // تجميع البنك بالكامل في مصفوفة واحدة عند الإقلاع
+    const EXPANDED_FALLBACK_POOL = [
+      ...RAW_BANK_A1, ...RAW_BANK_A2, ...RAW_BANK_B1, ...RAW_BANK_B2, ...RAW_BANK_C1, ...RAW_BANK_C2
+    ].map(parseCompactWord);
 
-    const CHANNELS = [
-      { name:"Simply Deutsch", subs:"87 k abonnés", sampleVid:"7uM2bVfC6L4" },
-      { name:"Easy German", subs:"2.1 M abonnés", sampleVid:"7uM2bVfC6L4" }
-    ];
+    // ذاكرة محلية لعدم تكرار الكلمات الـ 21 في البنك المحلي
+    let localSeenWords = new Set(JSON.parse(sessionStorage.getItem("dm_local_seen_v1") || "[]"));
 
-    let savedWords = JSON.parse(localStorage.getItem("dm_saved_v1") || "[]");
-    let customPersoList = JSON.parse(localStorage.getItem("dm_perso_v1") || "[]");
-    let videoHistory = JSON.parse(localStorage.getItem("dm_vid_history_v1") || "[]");
-    let recommendedVideos = JSON.parse(localStorage.getItem("dm_recom_vids_v1") || "null") || [
-      { id:"7uM2bVfC6L4", title:"10 Minuten SPRECHEN mit mir", channel:"Learn German Fast", lvl:"B1" }
-    ];
-    let readerDocs = JSON.parse(localStorage.getItem("dm_docs_v1") || "null") || [{
-      id:"demo-1", title:"Ein neuer Nachbar zieht ein", date:"Exemple", thumb:"",
-      sentences:[
-        { de:"Letzte Woche ist ein neuer Nachbar in unsere Wohnung gezogen.", fr:"La semaine dernière, un nouveau voisin a emménagé.", en:"Last week a new neighbor moved in.", es:"La semana pasada se mudó un nuevo vecino.", ar:"الأسبوع الماضي انتقل جار جديد إلى شقتنا." }
-      ]
-    }];
+    function getLocalWordsStrict(targetArt, lvl, count = 21) {
+      // 1. التصفية حسب المستوى أولاً
+      let levelMatches = EXPANDED_FALLBACK_POOL.filter(x => x.level === lvl);
+      if (levelMatches.length < count) {
+        // لو لم يكن المستوى ممتلئاً بعد نستخدم المتاح منه + المستويات المجاورة
+        levelMatches = [...levelMatches, ...EXPANDED_FALLBACK_POOL.filter(x => x.level !== lvl)];
+      }
+      // 2. التصفية حسب الأداة إذا كتب المستخدم (Der / Die / Das)
+      if (targetArt) {
+        const artMatches = levelMatches.filter(x => x.art === targetArt);
+        if (artMatches.length >= count) levelMatches = artMatches;
+        else {
+          const globalArt = EXPANDED_FALLBACK_POOL.filter(x => x.art === targetArt);
+          levelMatches = globalArt.length >= count ? globalArt : [...globalArt, ...levelMatches];
+        }
+      }
 
-    let sessionGeneratedWords = new Set(JSON.parse(sessionStorage.getItem("dm_sess_words") || "[]"));
-    let chatHistories = JSON.parse(localStorage.getItem("dm_hist_chat_v1") || "{}");
-    let gramHistories = JSON.parse(localStorage.getItem("dm_hist_gram_v1") || "{}");
-    let exHistories   = JSON.parse(localStorage.getItem("dm_hist_ex_v1") || "{}");
+      // 3. استبعاد الكلمات التي ظهرت في الضغطات السابقة
+      let unseen = levelMatches.filter(x => !localSeenWords.has(x.w));
+      if (unseen.length < count) {
+        // إذا انتهت كل كلمات هذا القسم نُصفّر ذاكرة هذا القسم فقط لكي لا يكرر إلا بعد انتهاء جميع الكلمات
+        levelMatches.forEach(x => localSeenWords.delete(x.w));
+        unseen = [...levelMatches];
+      }
 
-    // إظهار 20 كلمة من البنك المحلي عند الدخول بدون مفتاح API
-   // let currentWords = EXPANDED_FALLBACK_POOL.slice(0, 21);
+      const shuffled = [...unseen].sort(() => Math.random() - 0.5);
+      const picked = shuffled.slice(0, count).map(x => enforceStrictArticle(x, targetArt));
+
+      picked.forEach(p => localSeenWords.add(p.w));
+      sessionStorage.setItem("dm_local_seen_v1", JSON.stringify(Array.from(localSeenWords)));
+      return picked;
+    }
+
     let currentWords = getLocalWordsStrict(null, "A1", 21);
     let currentPhrases = currentWords.map(x => ({ de:x.ex, fr:x.exFr, en:x.exEn, es:x.exEs, ar:x.exAr }));
     let currentStory = { de:"Heute kauft der Mann frischen Käse und Brot im Supermarkt.", fr:"Aujourd'hui, l'homme achète du fromage frais et du pain au supermarché.", en:"Today the man buys fresh cheese and bread at the supermarket.", es:"Hoy el hombre compra queso fresco y pan en el supermercado.", ar:"اليوم يشتري الرجل جبناً طازجاً وخبزاً في السوبرماركت." };
