@@ -65,7 +65,7 @@ export default async function handler(req, res) {
     } catch { return []; }
   };
 
-  // دالة مساعدة لاختبار InnerTube بعدة عملاء (IOS و ANDROID و TV_EMBEDDED) بالتوازي لعدم الحظر
+  // دالة مساعدة لاختبار InnerTube بعدة عملاء (IOS و ANDROID و TV و WEB) بالتوازي لعدم الحظر
   const fetchInnerTubeTracks = async (clientPayload, ua) => {
     const ctrl = new AbortController();
     const tid = setTimeout(() => ctrl.abort(), 3500);
@@ -105,7 +105,7 @@ export default async function handler(req, res) {
       ),
       fetchInnerTubeTracks(
         { hl: "de", gl: "DE", clientName: "TVHTML5_SIMPLY_EMBEDDED_PLAYER", clientVersion: "2.0" },
-        "Mozilla/5.0"
+        "Mozilla/5.0 (SmartHub; SMART-TV; U; Linux/SmartTV) AppleWebKit/538.1"
       ),
       fetchInnerTubeTracks(
         { hl: "de", gl: "DE", clientName: "ANDROID", clientVersion: "19.29.37", androidSdkVersion: 30 },
@@ -119,7 +119,7 @@ export default async function handler(req, res) {
     }
 
     // -------------------------------------------------------------
-    // المسار 2 (الاحتياطي السريع < 1.2 ثانية): خوادم Piped + صفحة الويب
+    // المسار 2 (الاحتياطي السريع < 1.2 ثانية): صفحة الويب
     // -------------------------------------------------------------
     try {
       const ctrl = new AbortController();
@@ -196,14 +196,13 @@ export default async function handler(req, res) {
     if (!audioRes.ok) throw new Error("تعذر تحميل ملف الـ MP3.");
     const arrayBuffer = await audioRes.arrayBuffer();
 
-    // حجم أمثل وسريع للرفع (10MB كحد أقصى لتفادي مهلة الـ Timeout في Vercel)
-    const maxBytes = 10 * 1024 * 1024;
-    const safeBuffer = arrayBuffer.byteLength > maxBytes ? arrayBuffer.slice(0, maxBytes) : arrayBuffer;
-
     let lastErr = "";
 
-    // أ) التفريغ السريع جداً عبر Groq Whisper (2-3 ثوانٍ)
+    // أ) التفريغ السريع عبر Groq Whisper
     if (hasGroq) {
+      const maxBytesGroq = 10 * 1024 * 1024;
+      const safeBuffer = arrayBuffer.byteLength > maxBytesGroq ? arrayBuffer.slice(0, maxBytesGroq) : arrayBuffer;
+
       for (const whisperModel of ["whisper-large-v3-turbo", "whisper-large-v3"]) {
         try {
           const formData = new FormData();
@@ -237,19 +236,29 @@ export default async function handler(req, res) {
       }
     }
 
-    // ب) التفريغ عبر Google AI Studio (مع تقليص الحجم لسرعة الاستجابة)
+    // ب) التفريغ الصوتي فائق السرعة عبر Google AI Studio (بأحدث نماذج حسابك المخصصة للصوت)
     if (hasGemini) {
-      const gemBuffer = arrayBuffer.byteLength > (6 * 1024 * 1024) ? arrayBuffer.slice(0, 6 * 1024 * 1024) : arrayBuffer;
+      // تقليص الحجم إلى 3.5MB كحد أقصى لضمان الاستجابة في أقل من 4 ثوانٍ دون انتهاء مهلة Vercel
+      const maxGeminiBytes = 3.5 * 1024 * 1024;
+      const gemBuffer = arrayBuffer.byteLength > maxGeminiBytes ? arrayBuffer.slice(0, maxGeminiBytes) : arrayBuffer;
       const base64Audio = Buffer.from(gemBuffer).toString("base64");
+
+      // إدراج النماذج المتخصصة بالصوت من حسابك في المقدمة
       const geminiAudioModels = [
-        "gemini-flash-lite-latest",
-        "gemini-flash-latest",
+        "gemini-transcribe-1",
         "gemini-3.5-transcribe",
-        "gemini-3.8-flash"
+        "gemini-flash-latest",
+        "gemini-3.8-flash",
+        "gemini-flash-lite-latest"
       ];
 
-      const audioPrompt = `Transcribe this German audio into short timestamped sentences. Return STRICT JSON ONLY:
-{"subtitles":[{"start":0,"duration":4,"de":"..."}]}`;
+      const audioPrompt = `Transcribe this German audio file into timestamped sentences.
+Output STRICT JSON ONLY:
+{
+  "subtitles": [
+    {"start": 0, "duration": 4, "de": "Exact German sentence"}
+  ]
+}`;
 
       for (const gm of geminiAudioModels) {
         try {
@@ -272,8 +281,17 @@ export default async function handler(req, res) {
           const gData = await gRes.json();
           const rawText = gData?.candidates?.[0]?.content?.parts?.[0]?.text;
           if (gRes.ok && rawText) {
-            const parsed = JSON.parse(rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim());
-            const segs = Array.isArray(parsed) ? parsed : (parsed.subtitles || []);
+            let segs = [];
+            try {
+              const cleaned = rawText.replace(/^```json\s*/i, "").replace(/```$/i, "").trim();
+              const parsed = JSON.parse(cleaned);
+              segs = Array.isArray(parsed) ? parsed : (parsed.subtitles || parsed.segments || []);
+            } catch {
+              segs = rawText.split(/(?<=[.!?])\s+|\n+/).filter(Boolean).map((line, i) => ({
+                start: i * 4, duration: 4, de: line.trim()
+              }));
+            }
+
             if (segs.length > 0) {
               const subtitles = segs.map((seg, idx) => {
                 const st = parseFloat(seg.start ?? idx * 4);
