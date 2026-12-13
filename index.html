@@ -2332,9 +2332,16 @@ JSON STRICT: {"suggestion":"...","fr":"...","ar":"..."}`;
           if (oe.ok) { const d = await oe.json(); title = d.title || title; thumb = d.thumbnail_url || thumb; } 
         } catch {}
 
-        const groqKey = getApiKeys().find(k => k.startsWith("gsk_")) || "";
-        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}`);
-        if (!subApiRes.ok) throw new Error("تعذر استخراج النص التلقائي.");
+        const keys = getApiKeys();
+        const groqKey = keys.find(k => k.startsWith("gsk_")) || "";
+        const geminiKey = keys.find(k => !k.startsWith("gsk_")) || "";
+
+        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}&gem=${encodeURIComponent(geminiKey)}`);
+        if (!subApiRes.ok) {
+          const errObj = await subApiRes.json().catch(() => ({}));
+          throw new Error(errObj.error || "تعذر استخراج النص التلقائي.");
+        }
+
         const subData = await subApiRes.json();
         const subs = subData.subtitles || [];
         if (!subs.length) throw new Error("لم يتم العثور على جمل لهذا الفيديو.");
