@@ -5062,11 +5062,17 @@ JSON STRICT:
       updatePlayerUI(); 
     }
 
+    // --- تحديث دالة زر التشغيل لتجهيز صلاحيات الصوت من أول نقرة ---
     function togglePlay() { 
       if (!activeDoc) return; 
+
+      // تفعيل قناة الصوت أولاً بلمسة المستخدم المباشرة
+      ensureKeepAliveAudioActive();
+      activateBackgroundMediaSession();
+
       if (isPlaying) { 
         stopPlayback(); 
-        renderReaderBody(); 
+        if (typeof renderReaderBody === "function") renderReaderBody(); 
       } else {
         playCurrentSentence(); 
       }
