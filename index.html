@@ -2719,137 +2719,133 @@ const TEACHERS = {
       }
     }
 
+/* ==================== BACKGROUND MEDIA SESSION (YOUTUBE NATIVE) ==================== */
+    
     function activateBackgroundMediaSession(titleText = "DeutschMaster", artistText = "محمد عطاءالله • نطق وتعلم") {
       try {
-        // تنشيط قناة الصوت الحافظة
-        ensureKeepAliveAudioActive();
+        if (!("mediaSession" in navigator)) return;
 
-        if ("mediaSession" in navigator) {
-          const displayTitle = currentVideoData?.title || titleText || "DeutschMaster Audio";
-          const displayArtist = currentVideoData ? "YouTube • DeutschMaster" : artistText;
-          
-          navigator.mediaSession.metadata = new MediaMetadata({
-            title: String(displayTitle).slice(0, 70),
-            artist: String(displayArtist),
-            album: "DeutschMaster Pro",
-            artwork: [
-              { src: currentVideoData?.thumbnailUrl || "/icon-192.png", sizes: "192x192", type: "image/png" },
-              { src: currentVideoData?.thumbnailUrl || "/icon-512.png", sizes: "512x512", type: "image/png" }
-            ]
-          });
+        const displayTitle = currentVideoData?.title || titleText || "DeutschMaster";
+        const displayArtist = currentVideoData ? "YouTube • DeutschMaster" : artistText;
 
-          // تحديث الحالة الإجبارية
-          const isVideoPlaying = (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1);
-          navigator.mediaSession.playbackState = (isPlaying || isVideoPlaying || isRecording) ? "playing" : "paused";
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: String(displayTitle).slice(0, 80),
+          artist: String(displayArtist),
+          album: "DeutschMaster Pro",
+          artwork: [
+            { src: currentVideoData?.thumbnailUrl || "/icon-192.png", sizes: "192x192", type: "image/png" },
+            { src: currentVideoData?.thumbnailUrl || "/icon-512.png", sizes: "512x512", type: "image/png" }
+          ]
+        });
 
-          // --- 1. زر التشغيل (Play) من شاشة القفل والإشعار ---
-          navigator.mediaSession.setActionHandler("play", async () => {
-            try {
-              ensureKeepAliveAudioActive();
-              navigator.mediaSession.playbackState = "playing";
+        const isVideoPlaying = ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1;
+        navigator.mediaSession.playbackState = (isPlaying || isVideoPlaying) ? "playing" : "paused";
 
-              if (activeDoc) {
-                if (!isPlaying) togglePlay();
-              } else if (ytPlayer && typeof ytPlayer.playVideo === "function") {
-                ytPlayer.playVideo();
-              } else if (fallbackAudioEl && fallbackAudioEl.paused) {
-                await fallbackAudioEl.play();
-              }
-            } catch (e) {
-              console.error("MediaSession Play Error:", e);
-            }
-          });
+        // تحديث المدى الزمني الحقيقي لشريط الإشعار
+        updateMediaSessionPosition();
 
-          // --- 2. زر الإيقاف المؤقت (Pause) من شاشة القفل والإشعار ---
-          navigator.mediaSession.setActionHandler("pause", () => {
-            try {
-              if (bgKeepAliveAudio && !bgKeepAliveAudio.paused) {
-                bgKeepAliveAudio.pause();
-              }
-              navigator.mediaSession.playbackState = "paused";
-
-              if (activeDoc && isPlaying) {
-                stopPlayback();
-              } else if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
-                ytPlayer.pauseVideo();
-              } else {
-                cancelSpeechSafe();
-              }
-            } catch (e) {
-              console.error("MediaSession Pause Error:", e);
-            }
-          });
-
-          // --- 3. زر التقديم (Next Track / +5 ثوانٍ) ---
-          navigator.mediaSession.setActionHandler("nexttrack", () => {
+        // 1. زر التشغيل Play من شاشة القفل
+        navigator.mediaSession.setActionHandler("play", () => {
+          try {
+            navigator.mediaSession.playbackState = "playing";
             if (activeDoc) {
-              nextSentence();
-            } else if (ytPlayer && typeof vidSeekDelta === "function") {
-              vidSeekDelta(5);
+              if (!isPlaying) togglePlay();
+            } else if (ytPlayer && typeof ytPlayer.playVideo === "function") {
+              ytPlayer.playVideo();
             }
-          });
+          } catch (e) {}
+        });
 
-          // --- 4. زر الترجيع (Previous Track / -5 ثوانٍ) ---
-          navigator.mediaSession.setActionHandler("previoustrack", () => {
-            if (activeDoc) {
-              prevSentence();
-            } else if (ytPlayer && typeof vidSeekDelta === "function") {
-              vidSeekDelta(-5);
+        // 2. زر الإيقاف المؤقت Pause من شاشة القفل
+        navigator.mediaSession.setActionHandler("pause", () => {
+          try {
+            navigator.mediaSession.playbackState = "paused";
+            if (activeDoc && isPlaying) {
+              stopPlayback();
+            } else if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+              ytPlayer.pauseVideo();
+            } else {
+              cancelSpeechSafe();
             }
-          });
+          } catch (e) {}
+        });
 
-          // --- 5. زر الإيقاف النهائي (Stop) ---
-          navigator.mediaSession.setActionHandler("stop", () => {
-            if (activeDoc) stopPlayback();
-            cancelSpeechSafe();
-            deactivateBackgroundMediaSession();
-          });
+        // 3. زر التقديم (5 ثوانٍ)
+        navigator.mediaSession.setActionHandler("seekforward", (details) => {
+          const delta = details.seekOffset || 5;
+          if (ytPlayer && typeof vidSeekDelta === "function") vidSeekDelta(delta);
+        });
+
+        // 4. زر الترجيع (5 ثوانٍ)
+        navigator.mediaSession.setActionHandler("seekbackward", (details) => {
+          const delta = details.seekOffset || 5;
+          if (ytPlayer && typeof vidSeekDelta === "function") vidSeekDelta(-delta);
+        });
+
+        // 5. الانتقال للجملة التالية / السابقة
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+          if (activeDoc) nextSentence();
+          else if (ytPlayer && typeof vidSeekDelta === "function") vidSeekDelta(5);
+        });
+
+        navigator.mediaSession.setActionHandler("previoustrack", () => {
+          if (activeDoc) prevSentence();
+          else if (ytPlayer && typeof vidSeekDelta === "function") vidSeekDelta(-5);
+        });
+
+        // 6. التحكم بشريط الوقت مباشرة عند سحبه من شاشة القفل
+        navigator.mediaSession.setActionHandler("seekto", (details) => {
+          if (ytPlayer && typeof ytPlayer.seekTo === "function" && details.seekTime) {
+            ytPlayer.seekTo(details.seekTime, true);
+            updateMediaSessionPosition();
+          }
+        });
+
+      } catch (err) {}
+    }
+
+    // دالة تحديث الوقت وشريط التقدم الحقيقي على شاشة القفل
+    function updateMediaSessionPosition() {
+      try {
+        if (!("mediaSession" in navigator) || !("setPositionState" in navigator.mediaSession)) return;
+        if (ytPlayer && typeof ytPlayer.getDuration === "function" && typeof ytPlayer.getCurrentTime === "function") {
+          const dur = ytPlayer.getDuration();
+          const cur = ytPlayer.getCurrentTime();
+          if (dur > 0 && cur >= 0 && cur <= dur) {
+            navigator.mediaSession.setPositionState({
+              duration: dur,
+              playbackRate: globalSpeed || 1.0,
+              position: cur
+            });
+          }
         }
-      } catch (err) {
-        console.error("MediaSession Activation Error:", err);
-      }
+      } catch (e) {}
     }
 
     function deactivateBackgroundMediaSession() {
       try {
-        if (bgKeepAliveAudio && !bgKeepAliveAudio.paused) {
-          bgKeepAliveAudio.pause();
-        }
         if ("mediaSession" in navigator) {
           navigator.mediaSession.playbackState = "paused";
         }
       } catch {}
     }
 
-    // --- مراقبة الانتقال إلى الخلفية ومنع تجميد المتصفح ---
+    // مراقبة الانتقال للخلفية مع مشغل اليوتيوب
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
         try {
-          const isVideoPlaying = (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1);
-          
-          if (isVideoPlaying || isPlaying || isRecording) {
-            // تشغيل مسار الصوت الحافظ فوراً لتفادي تجميد نظام أندرويد للتبويب
-            ensureKeepAliveAudioActive();
-
-            if (isVideoPlaying) {
-              activateBackgroundMediaSession(currentVideoData?.title || "Vidéo YouTube", "DeutschMaster Vidéo");
-              // محاولة إبقاء مشغل اليوتيوب مستمراً
-              try { ytPlayer.playVideo(); } catch {}
-            } else {
-              activateBackgroundMediaSession(isRecording ? "🎙️ Microphone actif" : "📖 Lecture en cours");
-            }
-            
+          if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1) {
+            activateBackgroundMediaSession(currentVideoData?.title || "Vidéo YouTube", "YouTube • DeutschMaster");
             navigator.mediaSession.playbackState = "playing";
           }
         } catch {}
       } else {
-        // عند عودة المستخدم للتطبيق
         if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1) {
           navigator.mediaSession.playbackState = "playing";
+          updateMediaSessionPosition();
         }
       }
     });
-
     function cancelSpeechSafe() {
       loopPlayToken++;
       if (ttsSupported()) { try { window.speechSynthesis.cancel(); } catch {} }
