@@ -2677,43 +2677,68 @@ const TEACHERS = {
         if (!bgKeepAliveAudio) {
           bgKeepAliveAudio = new Audio(SILENT_WAV_DATA);
           bgKeepAliveAudio.loop = true;
-          bgKeepAliveAudio.volume = 0.01;
+          bgKeepAliveAudio.volume = 0.05;
         }
         if (bgKeepAliveAudio.paused) {
           bgKeepAliveAudio.play().catch(() => {});
         }
+        
         if ("mediaSession" in navigator) {
+          const displayTitle = currentVideoData?.title || titleText || "DeutschMaster Audio";
+          const displayArtist = currentVideoData ? "YouTube • DeutschMaster" : artistText;
+          
           navigator.mediaSession.metadata = new MediaMetadata({
-            title: (titleText || "DeutschMaster Audio").slice(0, 60),
-            artist: artistText,
+            title: String(displayTitle).slice(0, 70),
+            artist: String(displayArtist),
             album: "DeutschMaster Pro",
             artwork: [
-              { src: "/icon-192.png", sizes: "192x192", type: "image/png" },
-              { src: "/icon-512.png", sizes: "512x512", type: "image/png" }
+              { src: currentVideoData?.thumbnailUrl || "/icon-192.png", sizes: "192x192", type: "image/png" },
+              { src: currentVideoData?.thumbnailUrl || "/icon-512.png", sizes: "512x512", type: "image/png" }
             ]
           });
-          navigator.mediaSession.playbackState = "playing";
+
+          // ضبط حالة التشغيل الفعلي لتضيء أزرار الإشعار
+          const isVideoPlaying = ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1;
+          navigator.mediaSession.playbackState = (isPlaying || isVideoPlaying || isRecording) ? "playing" : "paused";
+
+          // ربط زر التشغيل (Play)
           navigator.mediaSession.setActionHandler("play", () => {
-            if (activeDoc) togglePlay();
-            else if (ytPlayer?.playVideo) ytPlayer.playVideo();
-            else bgKeepAliveAudio?.play().catch(() => {});
+            if (activeDoc) {
+              if (!isPlaying) togglePlay();
+            } else if (ytPlayer?.playVideo) {
+              ytPlayer.playVideo();
+            } else {
+              bgKeepAliveAudio?.play().catch(() => {});
+            }
           });
+
+          // ربط زر الإيقاف المؤقت (Pause)
           navigator.mediaSession.setActionHandler("pause", () => {
-            if (activeDoc && isPlaying) stopPlayback();
-            else if (ytPlayer?.pauseVideo && ytPlayer.getPlayerState?.() === 1) ytPlayer.pauseVideo();
-            else cancelSpeechSafe();
+            if (activeDoc && isPlaying) {
+              stopPlayback();
+            } else if (ytPlayer?.pauseVideo && ytPlayer.getPlayerState?.() === 1) {
+              ytPlayer.pauseVideo();
+            } else {
+              cancelSpeechSafe();
+            }
           });
-          navigator.mediaSession.setActionHandler("previoustrack", () => {
-            if (activeDoc) prevSentence();
-            else if (ytPlayer) vidSeekDelta(-5);
-          });
+
+          // زر التقديم (5 ثوانٍ للأمام)
           navigator.mediaSession.setActionHandler("nexttrack", () => {
             if (activeDoc) nextSentence();
             else if (ytPlayer) vidSeekDelta(5);
           });
+
+          // زر الترجيع (5 ثوانٍ للوراء)
+          navigator.mediaSession.setActionHandler("previoustrack", () => {
+            if (activeDoc) prevSentence();
+            else if (ytPlayer) vidSeekDelta(-5);
+          });
+
           navigator.mediaSession.setActionHandler("stop", () => {
             if (activeDoc) stopPlayback();
             cancelSpeechSafe();
+            deactivateBackgroundMediaSession();
           });
         }
       } catch {}
@@ -2729,7 +2754,6 @@ const TEACHERS = {
     // منع متصفح الجوال من إيقاف الفيديو أو الصوت عند إخفاء الصفحة أو الانتقال للخلفية
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "hidden") {
-        // الحفاظ على تشغيل فيديو اليوتيوب إن كان يعمل قبل إخفاء الصفحة
         try {
           if (ytPlayer && typeof ytPlayer.getPlayerState === "function" && ytPlayer.getPlayerState() === 1) {
             activateBackgroundMediaSession(currentVideoData?.title || "Vidéo YouTube", "DeutschMaster Vidéo");
