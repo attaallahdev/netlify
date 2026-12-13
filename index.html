@@ -1971,7 +1971,7 @@ JSON STRICT:
       
       tutorHistory.forEach(m => {
         if (m.role === "user") {
-          /* USER PHOTO PREVIEW EXACTLY LIKE SCREENSHOT 4 & SCREENSHOT 8 */
+          /* USER PHOTO PREVIEW */
           if (m.img) {
             const wrap = document.createElement("div"); wrap.className = "user-photo-wrap";
             wrap.innerHTML = `<div class="user-photo-img-box"><img src="${m.img}" alt="Photo partagée" /></div><div class="photo-tag-badge">Photo partagée</div>`;
@@ -1980,26 +1980,105 @@ JSON STRICT:
           if (m.de) {
             const u = document.createElement("div"); u.className = "user-bubble"; u.textContent = m.de; box.appendChild(u);
           }
-          /* CORRECTION CARD MATCHING SCREENSHOT 6 & 7 */
+          /* CORRECTION CARD MATCHING SCREENSHOTS + 4 LANGUAGES SELECTION */
           if (m.correction) {
             const c = document.createElement("div"); c.className = "suggestion-card";
-            c.innerHTML = `
-              <div class="sugg-head-bar">
-                <span>💡 Suggestions</span>
-              </div>
-              <div style="font-size:14px;margin-bottom:6px">
-                <span class="sugg-structure-pill">Structure</span>
-                <span class="sugg-strike">${escapeHtml(m.correction.bad)}</span>
-                <span class="sugg-arrow">›</span>
-                <span class="sugg-correct">${escapeHtml(m.correction.good)}</span>
-              </div>
-              <div class="sugg-desc">${escapeHtml(m.correction.explanation)}</div>
-              <div class="sugg-footer">🔄 Enregistré pour révision dans Profil</div>
+            
+            const headDiv = document.createElement("div");
+            headDiv.className = "sugg-head-bar";
+            headDiv.style.justifyContent = "space-between";
+            headDiv.innerHTML = `<span>💡 Suggestions</span>`;
+
+            // أزرار التحكم: نطق التصحيح + اختيار لغة الترجمة (عربية، فرنسية، إنجليزية، إسبانية)
+            const ctrlBox = document.createElement("div");
+            ctrlBox.style.cssText = "display:flex;gap:5px;align-items:center";
+
+            const spkBtn = document.createElement("button");
+            spkBtn.className = "round-speaker-btn";
+            spkBtn.style.cssText = "width:28px;height:28px;font-size:12px";
+            spkBtn.innerHTML = "📢";
+            spkBtn.title = "Écouter la correction";
+            spkBtn.onclick = () => speak(m.correction.good);
+
+            // قائمة اختيار سريعة للغة شرح التصحيح
+            const langSel = document.createElement("select");
+            langSel.style.cssText = "border:1px solid #fcd34d;background:#fff;border-radius:12px;padding:2px 6px;font-size:11px;font-weight:700;color:#b45309;outline:none;cursor:pointer";
+            langSel.innerHTML = `
+              <option value="ALL">🌐 4L</option>
+              <option value="ar">🇸🇦 عربي</option>
+              <option value="fr">🇫🇷 FR</option>
+              <option value="en">🇬🇧 EN</option>
+              <option value="es">🇪🇸 ES</option>
+              <option value="HIDE">🙈 إخفاء</option>
             `;
+            langSel.value = m.suggLang || "ALL";
+            langSel.onchange = () => {
+              m.suggLang = langSel.value;
+              renderTutorMsgs();
+            };
+
+            ctrlBox.appendChild(spkBtn);
+            ctrlBox.appendChild(langSel);
+            headDiv.appendChild(ctrlBox);
+            c.appendChild(headDiv);
+
+            const diffRow = document.createElement("div");
+            diffRow.style.cssText = "font-size:14px;margin-bottom:6px";
+            diffRow.innerHTML = `
+              <span class="sugg-structure-pill">Structure</span>
+              <span class="sugg-strike">${escapeHtml(m.correction.bad)}</span>
+              <span class="sugg-arrow">›</span>
+              <span class="sugg-correct">${escapeHtml(m.correction.good)}</span>
+            `;
+            c.appendChild(diffRow);
+
+            // عرض الترجمة باللغة المختارة أو الأربع لغات
+            const chosenLang = m.suggLang || "ALL";
+            if (chosenLang !== "HIDE") {
+              const langRows = [];
+              const arTxt = m.correction.ar || "";
+              const frTxt = m.correction.fr || m.correction.explanation || "";
+              const enTxt = m.correction.en || "";
+              const esTxt = m.correction.es || "";
+
+              if ((chosenLang === "ALL" || chosenLang === "ar") && arTxt) langRows.push({ txt: arTxt, code: "ar", isRtl: true, flag: "🇸🇦" });
+              if ((chosenLang === "ALL" || chosenLang === "fr") && frTxt) langRows.push({ txt: frTxt, code: "fr", isRtl: false, flag: "🇫🇷" });
+              if ((chosenLang === "ALL" || chosenLang === "en") && enTxt) langRows.push({ txt: enTxt, code: "en", isRtl: false, flag: "🇬🇧" });
+              if ((chosenLang === "ALL" || chosenLang === "es") && esTxt) langRows.push({ txt: esTxt, code: "es", isRtl: false, flag: "🇪🇸" });
+
+              if (langRows.length) {
+                const trWrap = document.createElement("div");
+                trWrap.style.cssText = "margin-top:8px;font-size:13px;color:#475569";
+                langRows.forEach(r => {
+                  const row = document.createElement("div");
+                  row.style.cssText = `display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:5px;${r.isRtl ? "direction:rtl;" : "direction:ltr;"}`;
+                  row.innerHTML = `<span style="flex:1;line-height:1.45">${r.flag} ${escapeHtml(r.txt)}</span>`;
+                  const rSpk = document.createElement("button");
+                  rSpk.className = "round-speaker-btn";
+                  rSpk.style.cssText = "width:26px;height:26px;font-size:11px";
+                  rSpk.innerHTML = "📢";
+                  rSpk.onclick = () => { cancelSpeechSafe(); speakLang(r.txt, r.code); };
+                  row.appendChild(rSpk);
+                  trWrap.appendChild(row);
+                });
+                c.appendChild(trWrap);
+              } else if (m.correction.explanation) {
+                const desc = document.createElement("div");
+                desc.className = "sugg-desc";
+                desc.textContent = m.correction.explanation;
+                c.appendChild(desc);
+              }
+            }
+
+            const footerDiv = document.createElement("div");
+            footerDiv.className = "sugg-footer";
+            footerDiv.textContent = "🔄 Enregistré pour révision dans Profil";
+            c.appendChild(footerDiv);
+
             box.appendChild(c);
           }
         } else {
-          /* TUTOR MESSAGE ROW WITH AVATAR (SCREENSHOT 3, 4, 6, 8) */
+          /* TUTOR MESSAGE ROW WITH AVATAR */
           const row = document.createElement("div"); row.className = "tutor-msg-row";
           const av = document.createElement("img"); av.className = "tutor-avatar-img"; av.src = TEACHERS[currentTeacher].avatar; row.appendChild(av);
 
@@ -2022,13 +2101,13 @@ JSON STRICT:
     }
 
     function toggleTutorKeyboard() { const w = document.getElementById("tr-keyboard-wrap"); w.classList.toggle("hidden"); if (!w.classList.contains("hidden")) document.getElementById("tr-text-input").focus(); }
-    
+
     async function sendTutorText(customTxt = null, attachedImg = null) {
       const inp = document.getElementById("tr-text-input"), txt = customTxt || (inp ? inp.value.trim() : "");
       if (!txt && !attachedImg) return;
       if (inp && !customTxt) inp.value = "";
 
-      const userMsg = { role: "user" };
+      const userMsg = { role: "user", suggLang: document.getElementById("trans-lang")?.value || "ALL" };
       if (txt) userMsg.de = txt;
       if (attachedImg) userMsg.img = attachedImg.dataUrl;
       tutorHistory.push(userMsg); renderTutorMsgs();
@@ -2050,7 +2129,9 @@ JSON STRICT:
           res = await callSmartEngine(prompt, "", attachedImg);
         } else {
           prompt = `L'élève en allemand a dit: "${txt}".
-1. Si l'élève a fait une faute grammaticale ou syntaxique flagrante, fournis obligatoirement l'objet "correction" : {"bad":"partie fausse", "good":"correction", "explanation":"explication courte en français"}. Sinon, "correction": null.
+1. Si l'élève a fait une faute grammaticale, syntaxique ou de ponctuation flagrante, fournis obligatoirement l'objet "correction" avec l'explication complète dans LES 4 LANGUES (ar, fr, en, es):
+{"bad":"partie fausse", "good":"correction", "explanation":"explication en français", "ar":"الشرح بالعربية", "fr":"Explication en français", "en":"Explanation in English", "es":"Explicación en español"}.
+Sinon, "correction": null.
 2. Réponds en tant que Schneider, tuteur d'allemand CECRL ${lcLevel}. Sujet: "${activeLessonTitle}".
 3. Traduis ta réponse en 4 langues (ar, fr, en, es).
 JSON STRICT:
@@ -2063,7 +2144,11 @@ JSON STRICT:
 
         if (res.correction) userMsg.correction = res.correction;
         tutorHistory.push({ role: "ai", ...res, showTr: true });
-        renderTutorMsgs(); speakLang(res.de, "de", null, tutorSpeed);
+        renderTutorMsgs();
+        // تتحدث المعلمة فقط إذا لم يكن الميكروفون قيد التسجيل الآن
+        if (!isRecording) {
+          speakLang(res.de, "de", null, tutorSpeed);
+        }
       } catch (e) {
         tutorHistory.push({ role: "ai", de: "Das ist interessant! Erzähl mir mehr davon.", fr: "C'est intéressant ! Raconte-m'en plus.", showTr: true });
         renderTutorMsgs();
@@ -2115,11 +2200,10 @@ JSON STRICT:
       if (isRecording) {
         stopAndSendRecording();
       } else {
-        startContinuousRecording();
-      }
-    }
+        function startContinuousRecording() {
+      // إيقاف صوت المعلمة فوراً لمنع الميكروفون من تسجيل صوتها
+      cancelSpeechSafe();
 
-    function startContinuousRecording() {
       finalTranscript = ""; isRecording = true; recSeconds = 0;
       const inp = document.getElementById("tr-text-input"); if (inp) inp.value = "";
       
@@ -2137,7 +2221,12 @@ JSON STRICT:
         document.getElementById("rec-timer-txt").textContent = `${m}:${s}`;
       }, 1000);
 
-      try { recognition.start(); } catch {}
+      // مهلة أمان 150ms بعد قطع صوت السماعة لكي لا يلتقط الميكروفون أي صدى متبقٍ
+      setTimeout(() => {
+        if (isRecording) {
+          try { recognition.start(); } catch {}
+        }
+      }, 150);
     }
 
     function stopAndSendRecording() {
