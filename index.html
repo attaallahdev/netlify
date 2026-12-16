@@ -3342,8 +3342,19 @@ const TEACHERS = {
         art = "der";
         rawWord = `der ${cleanBaseWord(rawWord)}`;
       }
+
       const p = (item.plural || "").trim().replace(/^\(|\)$/g, "");
-      const finalW = (p && !rawWord.includes("(")) ? `${rawWord} (die ${cleanBaseWord(p)})` : rawWord;
+      const isNoun = !item.pos || /nomen|nom|noun|substantiv/i.test(item.pos);
+
+      let finalW = rawWord;
+      if (!rawWord.includes("(")) {
+        if (p && !/^ohne\s*plural$/i.test(p)) {
+          finalW = `${rawWord} (die ${cleanBaseWord(p)})`;
+        } else if (isNoun) {
+          finalW = `${rawWord} (ohne Plural)`;
+        }
+      }
+
       return { ...item, art, singular: rawWord, w: finalW };
     }
 
