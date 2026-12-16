@@ -244,12 +244,9 @@ export default async function handler(req, res) {
       const base64Audio = Buffer.from(gemBuffer).toString("base64");
 
       // إدراج النماذج المتخصصة بالصوت من حسابك في المقدمة
-      const geminiAudioModels = [
-        "gemini-transcribe-1",
-        "gemini-3.5-transcribe",
-        "gemini-flash-latest",
-        "gemini-3.8-flash",
-        "gemini-flash-lite-latest"
+     const geminiAudioModels = [
+        "gemini-3-flash-prewiew",
+        "gemini-3-pro-prewiew"
       ];
 
       const audioPrompt = `Transcribe this German audio file into timestamped sentences.
