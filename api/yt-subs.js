@@ -245,8 +245,7 @@ export default async function handler(req, res) {
 
       // إدراج النماذج المتخصصة بالصوت من حسابك في المقدمة
      const geminiAudioModels = [
-        "gemini-3-flash-prewiew",
-        "gemini-3-pro-prewiew"
+        "gemini-flash-lite-latest"
       ];
 
       const audioPrompt = `Transcribe this German audio file into timestamped sentences.
