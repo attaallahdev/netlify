@@ -977,9 +977,10 @@
       const en   = arr[6];
       const es   = arr[7];
       const exp  = arr[8] || ar;
-
       const fullSingular = `${art} ${sing}`;
-      const wDisplay = plur ? `${fullSingular} (die ${plur})` : fullSingular;
+      const wDisplay = plur ? `${fullSingular} (die ${plur})` : `${fullSingular} (ohne Plural)`;
+
+      
       const exDe = arr[9] || (art === "die" ? `Diese ${sing} ist sehr wichtig.` : (art === "das" ? `Das ${sing} ist sehr gut.` : `Dieser ${sing} ist sehr wichtig.`));
       const exAr = arr[10] || `${ar} مفيدة ومهمة جداً.`;
       const exFr = arr[11] || `Ceci concerne ${fr}.`;
