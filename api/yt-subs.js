@@ -245,9 +245,9 @@ export default async function handler(req, res) {
 
       // إدراج النماذج المتخصصة بالصوت من حسابك في المقدمة
       const geminiAudioModels = [
+        "gemini-flash-lite-latest",
         "gemini-flash-latest",
         "gemini-3.8-flash",
-        "gemini-flash-lite-latest",
         "gemini-transcribe-1",
         "gemini-3.5-transcribe"
       ];
