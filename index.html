@@ -430,9 +430,24 @@
     .dialog-box{background:var(--card);color:var(--text);border-radius:20px;padding:22px;width:100%;max-width:360px;box-shadow:var(--shadow)}
     .dialog-btn{display:block;width:100%;text-align:right;background:none;border:none;padding:13px 8px;font-weight:800;font-size:14.5px;color:var(--green);cursor:pointer}
     @media print{body *{visibility:hidden}#pdf-export-area,#pdf-export-area *{visibility:visible}#pdf-export-area{position:absolute;left:0;top:0;width:100%}}
+
+    /* Notifications non bloquantes, au-dessus des modales et adaptées au mobile. */
+    .dm-toasts { position:fixed; top:max(16px, env(safe-area-inset-top)); right:max(16px, env(safe-area-inset-right)); z-index:2147483647; display:flex; flex-direction:column; gap:10px; width:min(380px, calc(100vw - 32px)); pointer-events:none; }
+    .dm-toast { pointer-events:auto; display:flex; align-items:flex-start; gap:12px; padding:14px 14px 14px 16px; border-radius:16px; background:#fff; color:#20233a; box-shadow:0 12px 34px rgba(21,25,49,.22); border:1px solid #e8eaf2; border-inline-start:4px solid #e5484d; animation:dm-toast-in .22s ease-out; }
+    .dm-toast--success { border-inline-start-color:#16a36a; }
+    .dm-toast--info { border-inline-start-color:#6674e8; }
+    .dm-toast__icon { flex:none; font-size:20px; line-height:1.2; }
+    .dm-toast__content { flex:1; min-width:0; }
+    .dm-toast__title { font-weight:800; font-size:14px; margin-bottom:3px; }
+    .dm-toast__message { font-size:13px; line-height:1.45; overflow-wrap:anywhere; white-space:pre-wrap; }
+    .dm-toast__close { flex:none; border:0; background:transparent; color:#656a7f; font-size:22px; line-height:1; cursor:pointer; padding:0 2px; }
+    .dm-toast__close:focus-visible { outline:2px solid #6674e8; border-radius:4px; }
+    @keyframes dm-toast-in { from { opacity:0; transform:translateY(-10px); } to { opacity:1; transform:translateY(0); } }
+    @media (prefers-reduced-motion:reduce) { .dm-toast { animation:none; } }
   </style>
 </head>
 <body>
+  <div id="dm-toasts" class="dm-toasts" aria-live="polite" aria-relevant="additions"></div>
   <!-- TOAST MODEL SUCCESS -->
   <div id="model-success-toast">
     <span>✨</span>
@@ -950,6 +965,36 @@
 
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
+
+    /* Toasts : textContent évite d'interpréter les messages du serveur comme HTML. */
+    function showToast(message, type = "error", options = {}) {
+      if (!message) return;
+      const container = document.getElementById("dm-toasts");
+      if (!container) return;
+      const text = String(message);
+      // Évite les doublons simultanés et limite la pile sur les petits écrans.
+      if (Array.from(container.children).some(el => el.dataset.message === text)) return;
+      while (container.children.length >= 4) container.firstElementChild.remove();
+      const toast = document.createElement("div");
+      toast.className = `dm-toast dm-toast--${type}`;
+      toast.dataset.message = text;
+      toast.setAttribute("role", type === "error" ? "alert" : "status");
+      const icon = document.createElement("span");
+      icon.className = "dm-toast__icon";
+      icon.setAttribute("aria-hidden", "true");
+      icon.textContent = type === "error" ? "⚠️" : type === "success" ? "✅" : "ℹ️";
+      const content = document.createElement("div"); content.className = "dm-toast__content";
+      const title = document.createElement("div"); title.className = "dm-toast__title";
+      title.textContent = options.title || (type === "error" ? "Erreur" : type === "success" ? "Succès" : "Information");
+      const body = document.createElement("div"); body.className = "dm-toast__message";
+      body.dir = "auto"; body.textContent = text;
+      content.append(title, body);
+      const close = document.createElement("button"); close.type = "button";
+      close.className = "dm-toast__close"; close.setAttribute("aria-label", "Fermer la notification"); close.textContent = "×";
+      let timer; close.addEventListener("click", () => { clearTimeout(timer); toast.remove(); });
+      toast.append(icon, content, close); container.appendChild(toast);
+      timer = setTimeout(() => toast.remove(), options.duration || (type === "error" ? 8000 : 5000));
+    }
     /* ==================== THEME ==================== */
     let currentTheme = localStorage.getItem("dm_theme") || "system";
     const sysDarkQuery = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
@@ -2948,7 +2993,7 @@ const TEACHERS = {
 
     async function pasteClipboardToInput(inputId) {
       try { const text = await navigator.clipboard.readText(); if (text) { const inp = document.getElementById(inputId); inp.value = text; inp.dispatchEvent(new Event("input")); } }
-      catch { alert("Veuillez coller manuellement."); }
+      catch { showToast("Veuillez coller manuellement."); }
     }
     /* ==================== API ENGINE (GROQ + GOOGLE AI STUDIO FULL HYBRID) ==================== */
     let keyIndex = 0;
@@ -3014,7 +3059,7 @@ const TEACHERS = {
 
     async function copyApiKeyToClipboard() {
       const val = document.getElementById("api-key-input").value.trim() || localStorage.getItem("dm_api_keys") || "";
-      if (!val) { alert("لا يوجد مفتاح لنسخه."); return; }
+      if (!val) { showToast("لا يوجد مفتاح لنسخه."); return; }
       let copied = false;
       if (navigator.clipboard && navigator.clipboard.writeText) {
         try { await navigator.clipboard.writeText(val); copied = true; } catch (e) {}
@@ -3025,8 +3070,8 @@ const TEACHERS = {
           document.body.appendChild(ta); ta.focus(); ta.select(); copied = document.execCommand("copy"); document.body.removeChild(ta);
         } catch (err) {}
       }
-      if (copied) alert("✅ تم نسخ مفتاح API بنجاح.");
-      else alert("يرجى نسخ المفتاح يدوياً.");
+      if (copied) showToast("تم نسخ مفتاح API بنجاح.", "success");
+      else showToast("يرجى نسخ المفتاح يدوياً.");
     }
 
     function deleteApiKeyConfirm() {
@@ -3036,7 +3081,7 @@ const TEACHERS = {
         updateApiBadge();
         const resBox = document.getElementById("api-test-res");
         if (resBox) resBox.textContent = "";
-        alert("🗑️ تم حذف المفاتيح بنجاح.");
+        showToast("تم حذف المفاتيح بنجاح.", "success");
       }
     }
 
@@ -3258,7 +3303,7 @@ const TEACHERS = {
       if (!c || c.length > 40) return s;
       return s.replace(new RegExp(`(${c.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi"), '<span class="hl">$1</span>');
     }
-    function showError(m) { const b = document.getElementById("error-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
+    function showError(m) { const b = document.getElementById("error-box"); if (b) { b.style.display = "none"; b.textContent = ""; } if (m) showToast(m, "error"); }
     function showStatus(m) { const b = document.getElementById("status-box"); if (b) { b.style.display = m ? "block" : "none"; b.textContent = m; } }
     function closeModal(id, e) { if (e && e.target !== document.getElementById(id)) return; document.getElementById(id).classList.remove("open"); }
 
@@ -3650,7 +3695,7 @@ JSON STRICT:
     }
     function selectPracticeMode(mode) { selectedPracticeMode = mode; ["discussion", "roleplay", "defi"].forEach(m => document.getElementById("pm-" + m).classList.toggle("selected", m === mode)); }
     function startSelectedPractice() {
-      if (!selectedPracticeWords.length) { alert("Choisissez au moins un mot !"); return; }
+      if (!selectedPracticeWords.length) { showToast("Choisissez au moins un mot !"); return; }
       closeModal("practice-tutor-backdrop");
       const listStr = selectedPracticeWords.join(", "), title = selectedPracticeMode === "defi" ? "Défi Vocabulaire" : (selectedPracticeMode === "roleplay" ? "Jeu de rôle" : "Discussion guidée");
       defiWordsQueue = [...selectedPracticeWords]; defiIdx = 0; tutorScore = 0;
@@ -3693,7 +3738,7 @@ JSON STRICT:
         const d = await callSmartEngine(prompt); wordDetailsCache[ck] = d;
         activeSheetItem = { w: d.word || item.w, art: item.art || "", level: lvl, ar_explain: d.ar_explain || "", ar: d.main_ar || "", fr: d.main_fr || "", en: d.main_en || "", es: d.main_es || "", ex: item.ex || "", details: d };
         renderWordDetailsBody(d, activeSheetItem);
-      } catch (e) { renderOfflineSheet(item, e.message); }
+      } catch (e) { showToast(e.message || "Impossible de charger la fiche."); renderOfflineSheet(item, e.message); }
     }
 
     function renderOfflineSheet(item, err = "") {
@@ -3806,7 +3851,7 @@ JSON STRICT:
         const res = await callSmartEngine(q, `${sys} Réponds dans LES 4 LANGUES (ar, fr, en, es). JSON: {"sentences":["..."],${ALL4_SCHEMA}}`);
         store[k].push({ role: "res", res }); saveHistStore(type); renderWordHist(type);
         if (res.sentences?.[0]) speak(res.sentences[0]);
-      } catch (e) { store[k].push({ role: "res", res: { sentences: [], ar: e.message } }); renderWordHist(type); }
+      } catch (e) { showToast(e.message || "Erreur de réponse."); store[k].push({ role: "res", res: { sentences: [], ar: e.message } }); renderWordHist(type); }
     }
     function closeSheet(e) { if (e && e.target !== document.getElementById("word-backdrop")) return; cancelSpeechSafe(); document.getElementById("word-backdrop").classList.remove("open"); }
     function toggleFavFromSheet() {
@@ -4048,6 +4093,7 @@ JSON STRICT:
           speakLang(res.de, "de", null, tutorSpeed);
         }
       } catch (e) {
+        showToast(e.message || "Impossible de contacter le tuteur.");
         tutorHistory.push({ role: "ai", de: "Das ist interessant! Erzähl mir mehr davon.", fr: "C'est intéressant ! Raconte-m'en plus.", showTr: true });
         renderTutorMsgs();
       }
@@ -4079,6 +4125,7 @@ JSON STRICT:
       rec.onerror = e => {
         if (e.error === "no-speech") return;
         console.warn("Speech error:", e.error);
+        showToast("Erreur microphone : " + e.error);
       };
 
       rec.onend = () => {
@@ -4093,7 +4140,7 @@ JSON STRICT:
 
     function handleMicToggle() {
       if (!recognition) recognition = initSpeechEngine();
-      if (!recognition) { alert("Le micro direct n'est pas supporté par ce navigateur. Utilisez le clavier ⌨️."); return; }
+      if (!recognition) { showToast("Le micro direct n'est pas supporté par ce navigateur. Utilisez le clavier ⌨️."); return; }
 
       if (isRecording) {
         stopAndSendRecording();
@@ -4165,7 +4212,7 @@ JSON STRICT:
         document.getElementById("chat-img-preview-target").src = pendingChatImg.dataUrl;
         document.getElementById("chat-img-preview-pop").classList.add("open");
       } catch (err) {
-        alert("Erreur photo: " + err.message);
+        showToast("Erreur photo : " + err.message);
       }
       inp.value = "";
     }
@@ -4367,11 +4414,8 @@ JSON STRICT:
           if (oe.ok) { const d = await oe.json(); title = d.title || title; thumb = d.thumbnail_url || thumb; } 
         } catch {}
 
-        const keys = getApiKeys();
-        const groqKey = keys.find(k => k.startsWith("gsk_")) || "";
-        const geminiKey = keys.find(k => !k.startsWith("gsk_")) || "";
-
-        const subApiRes = await fetch(`/api/yt-subs?v=${vidId}&gsk=${encodeURIComponent(groqKey)}&gem=${encodeURIComponent(geminiKey)}`);
+        // Le backend Spring n'utilise pas de clé IA pour extraire les sous-titres.
+        const subApiRes = await fetch(`/api/yt-subs?v=${encodeURIComponent(vidId)}`);
         if (!subApiRes.ok) {
           const errObj = await subApiRes.json().catch(() => ({}));
           throw new Error(errObj.error || "تعذر استخراج النص التلقائي.");
@@ -4650,6 +4694,7 @@ JSON STRICT:
 
       try {
         if (!getApiKey()) { 
+          showToast("أضف مفتاح Groq أو Google AI Studio في ⚙️ Config لتفعيل التلخيص.");
           b.innerHTML = `<div class="error-msg" style="display:block">أضف مفتاح Groq أو Google AI Studio في ⚙️ Config لتفعيل التلخيص.</div>`; 
           return; 
         }
@@ -4713,6 +4758,7 @@ Retourne STRICTEMENT du JSON sous ce format:
         renderSummaryContent(finalSummary, finalKp);
       } catch (err) {
         const errMsg = err && err.message ? err.message : String(err);
+        showToast("خطأ أثناء التلخيص: " + errMsg);
         b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ أثناء التلخيص: ${escapeHtml(errMsg)}</div>`;
       }
     }
@@ -4786,6 +4832,7 @@ JSON STRICT:
         box.appendChild(b); 
         box.scrollTop = box.scrollHeight; 
       } catch (e) { 
+        showToast(e.message || "Erreur de réponse");
         box.innerHTML += `<div class="error-msg" style="display:block">${escapeHtml(e.message || "Erreur de réponse")}</div>`; 
         box.scrollTop = box.scrollHeight;
       } 
@@ -4842,7 +4889,7 @@ JSON STRICT:
 
     function startPronunciationTest() { 
       const Rec = window.SpeechRecognition || window.webkitSpeechRecognition; 
-      if (!Rec) { alert("Micro non supporté."); return; } 
+      if (!Rec) { showToast("Micro non supporté."); return; } 
       const target = document.getElementById("pron-target-sent").textContent.toLowerCase().replace(/[^a-zäöüß\s]/g, "").split(/\s+/); 
       const r = new Rec(); r.lang = "de-DE"; document.getElementById("pron-mic-btn").classList.add("recording"); 
       r.onresult = e => { 
