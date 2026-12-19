@@ -3711,24 +3711,38 @@ JSON STRICT:
     const wordKey = () => cleanBaseWord(activeSheetItem?.w || "wort").toLowerCase();
 
     async function openWordSheet(item, darkMode = false) {
-      if (isPlaying) stopPlayback();
-      activeSheetItem = item;
-      document.getElementById("word-sheet-box").classList.toggle("dark-sheet", darkMode);
-      document.getElementById("word-backdrop").classList.add("open");
-      document.getElementById("sheet-mini-title").textContent = item.w;
-      switchSheetMode("details");
-      updateFavBtn();
-      speakAll4LanguagesWithLoop(item.w, item);
-
-      const ck = `${wordKey()}||${item.ex || ""}`;
-      if (wordDetailsCache[ck]) { activeSheetItem = { ...item, details: wordDetailsCache[ck] }; renderWordDetailsBody(wordDetailsCache[ck], activeSheetItem); return; }
-
-      const body = document.getElementById("sheet-body");
-      if (!getApiKey()) { renderOfflineSheet(item); return; }
-      const lvl = item.level || item.lvl || document.getElementById("level-select").value;
-      body.innerHTML = `<div style="font-size:22px;font-weight:800;margin-top:8px">${escapeHtml(item.w)}</div><div style="padding:20px;text-align:center;color:var(--purple);font-weight:700">✨ جاري التحليل المعمق لمستوى ${lvl}...</div>`;
       try {
-        const prompt = `Linguiste allemand expert CECRL ${lvl}. Analyse: "${item.w}" ${item.ex ? `(contexte: "${item.ex}")` : ""}.
+        if (isPlaying) stopPlayback();
+        activeSheetItem = item;
+        document.getElementById("word-sheet-box").classList.toggle("dark-sheet", darkMode);
+        document.getElementById("word-backdrop").classList.add("open");
+        document.getElementById("sheet-mini-title").textContent = item.w || "";
+        switchSheetMode("details");
+        updateFavBtn();
+
+        const body = document.getElementById("sheet-body");
+        if (!body) return;
+
+        const ck = `${wordKey()}||${item.ex || ""}`;
+        if (wordDetailsCache[ck]) {
+          activeSheetItem = { ...item, details: wordDetailsCache[ck] };
+          renderWordDetailsBody(wordDetailsCache[ck], activeSheetItem);
+          setTimeout(() => { try { speakAll4LanguagesWithLoop(item.w, activeSheetItem); } catch {} }, 80);
+          return;
+        }
+
+        if (!getApiKey()) {
+          renderOfflineSheet(item);
+          setTimeout(() => { try { speakAll4LanguagesWithLoop(item.w, item); } catch {} }, 80);
+          return;
+        }
+
+        const lvl = item.level || item.lvl || document.getElementById("level-select").value;
+        body.innerHTML = `<div style="font-size:22px;font-weight:800;margin-top:8px">${escapeHtml(item.w)}</div><div style="padding:20px;text-align:center;color:var(--purple);font-weight:700">✨ جاري التحليل المعمق لمستوى ${lvl}...</div>`;
+        setTimeout(() => { try { speakAll4LanguagesWithLoop(item.w, item); } catch {} }, 80);
+
+        try {
+          const prompt = `Linguiste allemand expert CECRL ${lvl}. Analyse: "${item.w}" ${item.ex ? `(contexte: "${item.ex}")` : ""}.
 JSON STRICT:
 {
   "word": "${item.w}", "ipa": "/.../", "pos": "nom / verbe / adj.", "level": "${lvl}",
@@ -3740,10 +3754,17 @@ JSON STRICT:
   "collocations": [{"de":"...","ar":"...","fr":"...","en":"...","es":"..."}],
   "definitions": [{"pos":"...","de_def":"...","ar":"...","fr":"...","en":"...","es":"...","ex":"...","ex_ar":"...","ex_fr":"...","ex_en":"...","ex_es":"..."}]
 }`;
-        const d = await callSmartEngine(prompt); wordDetailsCache[ck] = d;
-        activeSheetItem = { w: d.word || item.w, art: item.art || "", level: lvl, ar_explain: d.ar_explain || "", ar: d.main_ar || "", fr: d.main_fr || "", en: d.main_en || "", es: d.main_es || "", ex: item.ex || "", details: d };
-        renderWordDetailsBody(d, activeSheetItem);
-      } catch (e) { renderOfflineSheet(item, e.message); }
+          const d = await callSmartEngine(prompt);
+          wordDetailsCache[ck] = d;
+          activeSheetItem = { w: d.word || item.w, art: item.art || "", level: lvl, ar_explain: d.ar_explain || "", ar: d.main_ar || "", fr: d.main_fr || "", en: d.main_en || "", es: d.main_es || "", ex: item.ex || "", details: d };
+          renderWordDetailsBody(d, activeSheetItem);
+        } catch (e) {
+          renderOfflineSheet(item, e.message);
+        }
+      } catch (fatalErr) {
+        const b = document.getElementById("sheet-body");
+        if (b) b.innerHTML = `<div class="error-msg" style="display:block">⚠️ خطأ: ${escapeHtml(fatalErr?.message || String(fatalErr))}</div>`;
+      }
     }
 
     function renderOfflineSheet(item, err = "") {
