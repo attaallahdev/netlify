@@ -3268,11 +3268,15 @@ const TEACHERS = {
     function makeTransNode(fr, en, ar, es = "", withAudio = true) {
       const wrap = document.createElement("div");
       const lang = document.getElementById("trans-lang").value;
+
+      const flagImg = (iso, emoji) =>
+        `<img src="https://flagcdn.com/w40/${iso}.png" alt="${emoji}" style="width:20px;height:14px;object-fit:cover;border-radius:3px;flex-shrink:0;vertical-align:middle" onerror="this.outerHTML='${emoji}'">`;
+
       const rows = [];
-      if ((lang === "ALL" || lang === "ar") && ar) rows.push({ txt: ar, code: "ar", isRtl: true, p: "🇸🇦" });
-      if ((lang === "ALL" || lang === "fr") && fr) rows.push({ txt: fr, code: "fr", isRtl: false, p: "🇫🇷" });
-      if ((lang === "ALL" || lang === "en") && en) rows.push({ txt: en, code: "en", isRtl: false, p: "🇬🇧" });
-      if ((lang === "ALL" || lang === "es") && es) rows.push({ txt: es, code: "es", isRtl: false, p: "🇪🇸" });
+      if ((lang === "ALL" || lang === "ar") && ar) rows.push({ txt: ar, code: "ar", isRtl: true, p: flagImg("sa", "🇸🇦") });
+      if ((lang === "ALL" || lang === "fr") && fr) rows.push({ txt: fr, code: "fr", isRtl: false, p: flagImg("fr", "🇫🇷") });
+      if ((lang === "ALL" || lang === "en") && en) rows.push({ txt: en, code: "en", isRtl: false, p: flagImg("gb", "🇬🇧") });
+      if ((lang === "ALL" || lang === "es") && es) rows.push({ txt: es, code: "es", isRtl: false, p: flagImg("es", "🇪🇸") });
 
       rows.forEach(r => {
         const row = document.createElement("div");
@@ -3280,8 +3284,7 @@ const TEACHERS = {
         
         const contentBox = document.createElement("div");
         contentBox.style.cssText = "display:flex;align-items:center;gap:6px;flex:1";
-        // تعيين لون صريح يتبع لون النص العام لكي لا يبهت في الوضع المظلم
-        contentBox.innerHTML = `<span>${r.p}</span><span style="font-weight:600;line-height:1.45;color:inherit">${escapeHtml(r.txt)}</span>`;
+        contentBox.innerHTML = `${r.p}<span style="font-weight:600;line-height:1.45;color:inherit">${escapeHtml(r.txt)}</span>`;
         row.appendChild(contentBox);
 
         if (withAudio) {
