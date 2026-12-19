@@ -2848,8 +2848,14 @@ const TEACHERS = {
         }
       }
     });
+    let nativeTtsToken = 0;
+    const getNativeTts = () => window.Capacitor?.Plugins?.TextToSpeech || null;
+
     function cancelSpeechSafe() {
       loopPlayToken++;
+      nativeTtsToken++;
+      const nTts = getNativeTts();
+      if (nTts) { try { nTts.stop(); } catch {} }
       if (ttsSupported()) { try { window.speechSynthesis.cancel(); } catch {} }
       if (fallbackAudioEl) { try { fallbackAudioEl.pause(); fallbackAudioEl = null; } catch {} }
       if (!isPlaying && !isRecording && (!ytPlayer || ytPlayer.getPlayerState?.() !== 1)) {
