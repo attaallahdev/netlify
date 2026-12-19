@@ -2856,32 +2856,63 @@ const TEACHERS = {
         deactivateBackgroundMediaSession();
       }
     }
-
-    function speakLang(text, shortLang = "de", onEnd = null, customRate = null) {
+function speakLang(text, shortLang = "de", onEnd = null, customRate = null) {
       if (tutorMuted && document.getElementById("tutor-room").classList.contains("open")) { if (onEnd) onEnd(); return; }
       if (!text) { if (onEnd) onEnd(); return; }
       const clean = shortLang === "de" ? text.replace(/\s*\([^)]*\)/g, "").trim() : text.trim();
       if (!clean) { if (onEnd) onEnd(); return; }
 
-      // تفعيل جلسة الخلفية وإشعار القفل ليبقى الصوت شغالاً حتى عند إخفاء الصفحة
-      activateBackgroundMediaSession(clean, `DeutschMaster (${shortLang.toUpperCase()})`);
+      try { activateBackgroundMediaSession(clean, `DeutschMaster (${shortLang.toUpperCase()})`); } catch {}
 
-      // إذا كانت الصفحة في الخلفية: نستخدم ملف صوتي حقيقي MP3 stream لأن متصفحات الجوال قد تعلّق speechSynthesis في الخلفية
-      if (document.visibilityState !== "hidden" && ttsSupported()) {
+      const defaults = { de: "de-DE", ar: "ar-SA", fr: "fr-FR", en: "en-US", es: "es-ES" };
+      const fullLang = defaults[shortLang] || "de-DE";
+      const rateVal = Math.max(0.5, Math.min(2.0, customRate || globalSpeed || 0.95));
+
+      // 1. على تطبيق الأندرويد: استخدام محرك النطق الأصلي للنظام بأمان تام
+      const nTts = getNativeTts();
+      if (nTts) {
+        const myNativeTk = ++nativeTtsToken;
+        (async () => {
+          try {
+            if (typeof nTts.stop === "function") {
+              await nTts.stop();
+            }
+          } catch {}
+          if (myNativeTk !== nativeTtsToken) return;
+          try {
+            await nTts.speak({
+              text: clean,
+              lang: fullLang,
+              rate: rateVal,
+              pitch: 1.0,
+              volume: 1.0,
+              category: "ambient"
+            });
+          } catch (e) {
+            console.warn("TTS speak error:", e);
+          }
+          if (myNativeTk === nativeTtsToken && onEnd) onEnd();
+        })();
+        return;
+      }
+
+      // 2. على متصفح الويب: استخدام محرك المتصفح إذا توفرت أصواته فعلياً
+      const voices = ttsSupported() ? (cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices()) : [];
+      if (document.visibilityState !== "hidden" && ttsSupported() && voices.length > 0) {
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(clean);
-          const defaults = { de: "de-DE", ar: "ar-SA", fr: "fr-FR", en: "en-US", es: "es-ES" };
-          const voices = cachedVoices.length ? cachedVoices : window.speechSynthesis.getVoices();
           const match = voices.find(v => v.lang && v.lang.toLowerCase().startsWith(shortLang.toLowerCase()));
-          u.lang = match ? match.lang : (defaults[shortLang] || "de-DE");
+          u.lang = match ? match.lang : fullLang;
           if (match) u.voice = match;
-          u.rate = customRate || globalSpeed || 0.95;
+          u.rate = rateVal;
           if (onEnd) { u.onend = onEnd; u.onerror = onEnd; }
           window.speechSynthesis.speak(u);
           return;
         } catch {}
       }
+
+      // 3. خطة احتياطية
       try {
         const tl = ["de", "ar", "fr", "en", "es"].includes(shortLang) ? shortLang : "de";
         fallbackAudioEl = new Audio(`https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${tl}&q=${encodeURIComponent(clean.slice(0, 190))}`);
@@ -2890,7 +2921,9 @@ const TEACHERS = {
         fallbackAudioEl.play().catch(() => { if (onEnd) onEnd(); });
       } catch { if (onEnd) onEnd(); }
     }
+
     const speak = t => { cancelSpeechSafe(); speakLang(t, "de"); };
+
     function speakAll4LanguagesWithLoop(deText, obj, repeatCount = null, onAllDone = null) {
       if (!deText) { if (onAllDone) onAllDone(); return; }
       cancelSpeechSafe();
@@ -2939,6 +2972,7 @@ const TEACHERS = {
       }
       document.getElementById("loop-backdrop").classList.add("open");
     }
+    
     function applyCustomLoop() { const v = parseInt(document.getElementById("loop-custom-input").value); if (v && v >= 1) applyLoopValue(v); }
     function applyLoopValue(val) {
       const label = val === "INF" ? "🔁 ∞" : `🔁 ${val}x`;
