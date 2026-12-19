@@ -5157,18 +5157,16 @@ JSON STRICT:
     }
 
     // --- تحديث دالة زر التشغيل لتجهيز صلاحيات الصوت من أول نقرة ---
-    function togglePlay() { 
-      if (!activeDoc) return; 
+    function togglePlay() {
+      if (!activeDoc) return;
 
-      // تفعيل قناة الصوت أولاً بلمسة المستخدم المباشرة
-      ensureKeepAliveAudioActive();
       activateBackgroundMediaSession();
 
-      if (isPlaying) { 
-        stopPlayback(); 
-        if (typeof renderReaderBody === "function") renderReaderBody(); 
+      if (isPlaying) {
+        stopPlayback();
+        if (typeof renderReaderBody === "function") renderReaderBody();
       } else {
-        playCurrentSentence(); 
+        playCurrentSentence();
       }
     }
 
